@@ -1,0 +1,110 @@
+---
+title: Getting started
+description: Make your first calls to the public storefront API in five minutes. No API key, no SDK.
+---
+
+Ponteguai stores sell through a **public storefront API**. A custom storefront (a website, an app, an AI-generated page) only needs
+`fetch`: there is no API key and no SDK to install.
+
+## What you need
+
+| You need | Where it comes from |
+| --- | --- |
+| The **API base URL** | The platform operator. Examples here use `https://api.example.com`. |
+| The store **slug** | The store owner (it is the last part of the store's address, `<platform domain>/<slug>`, and it is in the dashboard). Examples use `minha-loja`. |
+| A way to run your page on an allowed origin | `localhost` works while developing. To publish elsewhere, the owner lists your origin. See [CORS](/docs/public-api/overview/#cors-and-allowed-origins). |
+
+<Callout type="note" title="Placeholders">
+Replace `https://api.example.com` and `minha-loja` with your values. All money amounts are integers in **centavos of BRL**: `priceCents: 12990` is R$ 129,90.
+</Callout>
+
+## 1. Find the store
+
+<Endpoint id="getStore" />
+
+```bash
+curl https://api.example.com/v1/public/stores/minha-loja
+```
+
+The response carries what a header and footer need (name, logo, brand color, contact) and the store's `theme`:
+
+```json schema=StoreProfile
+{
+  "slug": "minha-loja",
+  "name": "Minha Loja",
+  "description": "Handmade ceramics",
+  "logoUrl": "https://cdn.example.com/minha-loja/logo.png",
+  "primaryColor": "#1a2b3c",
+  "contactEmail": "contato@minhaloja.example",
+  "contactPhone": "+55 45 99999-0000",
+  "customDomain": null,
+  "redirectToSlug": null,
+  "theme": null,
+  "testMode": false
+}
+```
+
+A `404` means the slug is unknown or the store is not active. If `redirectToSlug` is set, the slug was renamed: use the new one.
+`testMode: true` means the store's payment gateway uses a sandbox key: orders placed now are **test orders** and no real payment happens.
+Show a visible notice and do not let search engines index the store ([Test mode](/docs/concepts/#test-mode)). The profile is cached for up to 60 seconds.
+
+## 2. List products
+
+<Endpoint id="listProducts" />
+
+```bash
+curl -i "https://api.example.com/v1/public/stores/minha-loja/products?limit=2&q=mug"
+```
+
+The body is a plain array and the header `X-Total-Count` tells how many products match `q` in total (ignoring `limit` and `offset`):
+
+```json schema=Product[]
+[
+  {
+    "id": "0b9f6c8e-5d2a-4c1e-9a77-3f1d2c4b5a60",
+    "sku": "MUG-001",
+    "name": "Stoneware mug",
+    "description": "350 ml, dishwasher safe",
+    "imageUrls": ["https://cdn.example.com/minha-loja/mug.jpg"],
+    "priceCents": 8900,
+    "currency": "BRL"
+  }
+]
+```
+
+## 3. Price a cart
+
+<Endpoint id="quoteCart" />
+
+```bash
+curl -X POST https://api.example.com/v1/public/stores/minha-loja/quote \
+  -H "content-type: application/json" \
+  -d '{"items":[{"productId":"0b9f6c8e-5d2a-4c1e-9a77-3f1d2c4b5a60","quantity":2}]}'
+```
+
+The server prices the cart from the store catalog; the client only chooses products and quantities, so a tampered cart cannot change a price.
+
+## 4. Use the typed client
+
+Everything above, plus checkout and order tracking, is wrapped in a small typed client you can copy into your project.
+It is a real file of this repository: it is type-checked and tested against the API contract.
+
+<CodeFile file="storefront-client.ts" />
+
+```ts
+import { createStorefrontClient, formatBRL } from "./storefront-client";
+
+const shop = createStorefrontClient({ baseUrl: "https://api.example.com", slug: "minha-loja" });
+
+const { items, total } = await shop.listProducts({ limit: 12 });
+console.log(`${items.length} of ${total ?? "?"} products`);
+console.log(formatBRL(items[0]?.priceCents ?? 0));
+```
+
+## Where to go next
+
+- Place an order and track it: [Checkout flow](/docs/public-api/checkout-flow/).
+- Rules that apply to every call: [Public API overview](/docs/public-api/overview/) and [Errors](/docs/public-api/errors/).
+- Understand the vocabulary: [Concepts](/docs/concepts/).
+- Let an AI assistant build the page for you: [MCP server](/docs/mcp/overview/).
+- Every endpoint, interactively: [Public API reference](/reference/public/).

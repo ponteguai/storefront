@@ -1,0 +1,109 @@
+---
+title: Public API overview
+description: The auth-less model, versioning, CORS and allowed origins, rate limits, pagination, caching and the endpoints of the public storefront API.
+---
+
+## The model
+
+The public API is **auth-less**: there is no API key, no token and no cookie. Everything a storefront needs is addressed by the store **slug** or by the
+order **token** that checkout returns. It is designed to be called straight from the buyer's browser.
+
+- **Versioned in the path**: everything lives under `/v1/public`. Breaking changes will ship under a new prefix.
+- **Money** is always an integer in centavos of BRL.
+- **Prices come from the server.** The client chooses products and quantities only.
+- **JSON in, JSON out**, with the error shape described in [Errors](/docs/public-api/errors/).
+- The contract is machine readable: [`public.json`](/openapi/public.json) on this site, and `GET /v1/public/openapi.json` on the API itself.
+
+## Endpoints
+
+| Operation | What it does |
+| --- | --- |
+| [`resolveStore`](/reference/public/#op-resolveStore) | Find the store behind a slug or a host (custom domains). |
+| [`getStore`](/reference/public/#op-getStore) | Public profile and theme, with `testMode` (the store is rehearsing with a payment sandbox). Cacheable for 60 seconds. |
+| [`getThemePreview`](/reference/public/#op-getThemePreview) | Resolve a design preview token (`?preview=`). Never cached. |
+| [`listProducts`](/reference/public/#op-listProducts) | Published products, search and paging. Cacheable for 30 seconds. |
+| [`getProduct`](/reference/public/#op-getProduct) | One published product. |
+| [`quoteCart`](/reference/public/#op-quoteCart) | Price a cart. No side effects. |
+| [`checkout`](/reference/public/#op-checkout) | Place an order. |
+| [`getOrder`](/reference/public/#op-getOrder) | Follow an order with its token. Never cached. |
+| [`createPaymentLink`](/reference/public/#op-createPaymentLink) | Get or renew the payment link of an order. |
+
+## CORS and allowed origins
+
+Browsers may call `/v1/public/*` **per store**, from these origins only:
+
+- the store's verified **custom domains**;
+- the platform domain itself (path mode, `<platform domain>/<slug>`). Other names under the platform domain are not stores and are not allowed;
+- any `https` origin the store owner lists under the store's **allowed origins** in the dashboard (for example a frontend hosted on `https://my-shop.vercel.app`);
+- `localhost` and `127.0.0.1`, on any port, for development.
+
+Other origins get no CORS headers and the browser blocks the call. No credentials are ever involved.
+
+<Callout type="warning" title="Publishing on another address">
+If your page is served from an address that is not in the list, the owner must add that origin to the store's allowed origins first. Nothing in your code
+can work around it, so do not add a proxy or ask users to disable CORS.
+</Callout>
+
+Responses on allowed origins expose the headers a storefront needs, including `X-Total-Count` (and `Retry-After` for rate limiting), so scripts can read them.
+
+## Rate limits
+
+Limits are counted **per client IP**:
+
+| Endpoints | Limit |
+| --- | --- |
+| Reads (profile, resolve, products, product, quote, order tracking) | 120 requests per minute |
+| `checkout` and `createPaymentLink` | 10 requests per minute |
+
+Above the limit the API answers `429` with a `Retry-After` header (seconds). Wait that long before retrying. When the shared counter store is unavailable, reads
+keep working (they fail open) while `checkout` and `createPaymentLink` answer `503` with `Retry-After: 5` (they fail closed, because they create orders and call the payment provider).
+
+Because limits are per IP, **buyer actions must be called from the buyer's browser**, not proxied through your server: otherwise every buyer shares your server's allowance
+and ten checkouts per minute would block your whole store. Server-side rendering of the catalog and profile is fine when you cache it.
+
+<Callout type="warning" title="Server-side calls from a shared address">
+A server (a Next.js or serverless backend, a hosting platform's functions) calls the API from **one address, or a small pool of shared addresses, for all of its visitors**, so the per-IP limits count the server, not the buyer. The platform's **own**
+storefront solves this with a secret shared with the API and a header that names the buyer's address; those headers are **not part of the public contract** and are ignored unless the sender holds that secret, so a third-party storefront
+cannot use them. If you render on a server, cache the reads (the API sends `Cache-Control` hints) and call everything that depends on the buyer from the browser. Do not try to spread requests over addresses to get around a limit.
+</Callout>
+
+## Pagination and totals
+
+`listProducts` takes `limit` (1 to 100, default 24), `offset` (0 or more) and `q` (search by name, up to 100 characters). The body is a **plain array**; the header
+**`X-Total-Count`** is the number of products matching `q`, ignoring `limit` and `offset`.
+
+```bash
+curl -i "https://api.example.com/v1/public/stores/minha-loja/products?limit=24&offset=48"
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+X-Total-Count: 137
+```
+
+Use it for "page 3 of 6" or to hide "load more" on the last page. If the header is missing (not exposed to your origin), fall back to "if you received exactly
+`limit` items, offer another page".
+
+## Caching
+
+| Response | Caching |
+| --- | --- |
+| `getStore` | cacheable for 60 seconds |
+| `listProducts` | cacheable for 30 seconds |
+| `getOrder`, `getThemePreview` | never cached |
+
+A product that disappears returns `404`: handle it (for example by removing it from the cart).
+
+## What an order carries
+
+`getOrder` returns everything the buyer needs to follow an order: status, items, the delivery address, **shipments** (each with carrier, `trackingCode`, `trackingUrl` and a timeline of `events`), the **payment** state and, after a refund, the **`refund`** summary. The fields are described in [Order tracking](/docs/public-api/order-tracking/#refunds-and-order-lifecycle). New fields are only ever added: ignore unknown ones, and treat a missing `trackingUrl`, `events` or `refund` (older deployments) as "none".
+
+Orders also carry **`isTest`** (checkout answer and `getOrder`): `true` when the store was in [test mode](/docs/concepts/#test-mode) at creation. Show a notice and never treat such an order as a sale.
+
+A store whose account was **suspended** by the platform answers `404` on every public route, exactly like an unknown slug. There is no separate error for it.
+
+## Idempotency
+
+`checkout` accepts an `Idempotency-Key` header (8 to 100 characters). Send a fresh UUID **per attempt of the same cart** and reuse it when you retry: you get the same order
+back (and the same token) instead of a second order. When the cart, the buyer's data or the address change, use a new key. See [Checkout flow](/docs/public-api/checkout-flow/#idempotency).

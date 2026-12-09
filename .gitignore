@@ -1,0 +1,22 @@
+/node_modules
+/.next/
+/.vercel
+/out/
+/build
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+*.pem
+npm-debug.log*
+.pnpm-debug.log*
+.env*
+!.env.example
+
+# e2e (Playwright) run output
+/e2e/playwright-report
+/e2e/test-results
+/e2e/blob-report
+
+# scratch folders the documentation tests create (and remove)
+/src/docs/tests/.work-*

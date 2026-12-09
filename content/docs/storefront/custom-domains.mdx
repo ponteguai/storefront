@@ -1,0 +1,132 @@
+---
+title: Custom domains
+description: How a storefront resolves the store from the path or the host, handles former slugs and custom domains, and how a tenant's domain is onboarded.
+---
+
+A store is served at the platform address `<platform domain>/<slug>` (path mode) and, optionally, on the **tenant's own custom domain**. A custom domain is the **only** way to give a store a branded
+address: stores do **not** get a `<slug>.<platform domain>` subdomain. A storefront that serves many stores (like the reference storefront) must find the store from the path or from the
+**host the visitor used**; a single-store storefront can hard-code its slug.
+
+## Resolving the store
+
+<Endpoint id="resolveStore" />
+
+Send `slug` for `<platform>/<slug>` addressing, or `host` (the visitor's `Host` header) for custom domains:
+
+```bash
+curl "https://api.example.com/v1/public/resolve?host=shop.example.org"
+curl "https://api.example.com/v1/public/resolve?slug=minha-loja"
+```
+
+```json schema=Storefront
+{ "slug": "minha-loja", "name": "Minha Loja", "mode": "custom_domain", "customDomain": "shop.example.org", "redirectToSlug": null }
+```
+
+```ts
+const store = await shop.resolveStore({ host: request.headers.get("host") ?? "" });
+```
+
+`404` means there is no active store for that host. Treat it as "store not found" for the visitor. That includes any other name under the platform domain (`anything.<platform domain>`): there are no
+store subdomains, so such hosts are never stores. If the lookup fails for another reason (`429`, `5xx`), do not guess: for a custom domain show a short
+"temporarily unavailable" page with a `Retry-After`, and cache the answers: the API sends advisory CDN headers (`s-maxage=30` when the store is found, `s-maxage=10` when it is not, and `max-age=0` for browsers), and the answer depends only on the `host` and `slug` query parameters, so any cache keyed on the full URL is safe (unknown hosts are the cheapest way to exhaust a per-IP limit).
+
+| Host | Mode | Where the slug comes from |
+| --- | --- | --- |
+| the platform domain (or `www.`) | `path` | the first path segment |
+| any other name under the platform domain | none: not a store (`404`) | n/a |
+| anything else public | `custom_domain` | the API (`resolve?host=`) |
+
+## Former slugs and canonical addresses
+
+- When a slug was renamed, `resolveStore` and `getStore` return the store with `redirectToSlug` set to the current slug. Redirect permanently to the new address.
+- When a store has an active custom domain, `customDomain` is its canonical address: the reference storefront redirects path-mode visits (`<platform domain>/<slug>`) to `https://<customDomain>/...`. Use it for canonical URLs and sitemaps.
+- Keep the visitor's `Host` header when you proxy to your app: routing depends on it.
+
+## Why a custom domain
+
+Without one, a store lives in a **path of one shared domain** (`<platform domain>/<slug>`): search ranking and reputation are pooled with every other store and the address bar shows the platform, not the
+brand. Tenants who care about their brand or about SEO should add a custom domain.
+
+## Onboarding a custom domain
+
+Custom domains are served by the storefront's Vercel project. The tenant adds the domain in the dashboard (Store, **Domains** tab); the API attaches it to that project and returns the **DNS records the tenant must create** (`dnsInstructions`); the tenant creates them at their DNS provider and presses **verify**;
+once Vercel sees the right records it issues and renews the HTTPS certificate by itself and the domain becomes `active`. Nothing is configured on the platform's side by hand, and there is no per-tenant certificate work.
+
+The operations are `listDomains`, `addDomain`, `verifyDomain` and `removeDomain` of the dashboard API (they need a signed-in user with permission to manage the store; at most 5 domains per store, hostnames are unique across the platform).
+
+```json schema=dashboard:StoreDomain
+{
+  "id": "6f1b8e0e-3c1a-4a52-9d0f-0b7f1f6f2a11",
+  "tenantId": "0d6c7a54-52f6-4f3c-8a5f-6a2f9b3e1c01",
+  "storeId": "a3d1c1de-2c8e-4c0b-9d3a-1e7a0c5d9b22",
+  "hostname": "www.shop.example.org",
+  "status": "pending",
+  "statusReason": "DNS for www.shop.example.org does not point to the store yet: add the record below (it can take a while to propagate)",
+  "provider": "vercel",
+  "providerId": "www.shop.example.org",
+  "dnsInstructions": [
+    { "type": "CNAME", "host": "www.shop.example.org", "value": "cname.vercel-dns.com", "purpose": "Points the subdomain to your store" }
+  ],
+  "verifiedAt": null,
+  "createdAt": "2026-12-08T12:00:00.000Z",
+  "updatedAt": "2026-12-08T12:00:00.000Z"
+}
+```
+
+### What the tenant has to publish
+
+`dnsInstructions` holds `{ type, host, value, purpose }` records. They come from Vercel's recommendation for that exact hostname, so **show them as they are and never hard-code a value**: the targets can differ per project and change over time.
+
+| The domain is | Record in `dnsInstructions` |
+| --- | --- |
+| a **subdomain** (`www.shop.example.org`, `loja.example.org`) | a `CNAME` from the subdomain to the target |
+| an **apex** (`shop.example.org` as a registered domain, `example.org`) | one or more `A` records (works at any DNS provider; no CNAME flattening needed) |
+| already **in use on another Vercel account or team** | a `TXT` record at `_vercel.<apex domain>` **first**, to prove ownership (it does not move the domain), then the record above. Each domain gets its own value, and the TXT can be removed once the domain is active |
+
+`host` is the full name of the record; some DNS panels want only the part in front of the domain (`www`). Tell the tenant to leave the records **DNS only** (not proxied) and not to create `AAAA` records, and to remove old records for the same name (a name can only point to one place).
+
+### Statuses and verifying
+
+| `status` | Meaning | What to do |
+| --- | --- | --- |
+| `pending` | Waiting for the tenant's DNS (or for the ownership proof). `statusReason` says what is missing, in short sanitized English; `dnsInstructions` lists what to create | create the records, wait for propagation (minutes to hours), call `verifyDomain` again |
+| `active` | Vercel verified ownership **and** reports the DNS correct, and the certificate is issued. Only active domains resolve a store, pass CORS and show up as `customDomain`. `statusReason` is `null` | nothing; keep the records |
+| `failed` | Vercel refused the hostname (invalid, or held by another project of the platform's account). `dnsInstructions` is empty and `statusReason` says why | remove it and add a valid one, or call `verifyDomain` again |
+
+`verifyDomain` re-reads the state from Vercel, triggers the TXT ownership verification when it is pending, re-attaches a hostname Vercel lost and returns the refreshed `dnsInstructions` and `statusReason`. `listDomains` does **not** contact Vercel: it shows the state stored by the last add or verify.
+Existing domains that were created before the move to Vercel start as `pending` with a reason asking the tenant to press verify and update their DNS.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor T as Tenant
+  participant D as Dashboard
+  participant API as API
+  participant VC as Vercel (storefront project)
+  participant DNS as Tenant DNS
+  actor V as Visitor
+  T->>D: Store, Domains, add shop.example.org
+  D->>API: POST /v1/stores/{storeId}/domains
+  API->>VC: attach the hostname, read the recommended records
+  API-->>T: 201 status pending, dnsInstructions (CNAME or A, TXT if needed)
+  T->>DNS: creates the records
+  T->>D: Verify (repeat until active)
+  D->>API: POST /v1/stores/{storeId}/domains/{domainId}/verify
+  API->>VC: verify ownership and configuration
+  VC-->>API: configured and verified
+  API-->>T: status active
+  V->>VC: https://shop.example.org (certificate issued by Vercel)
+  VC->>API: GET /v1/public/resolve?host=shop.example.org
+  API-->>VC: the store (active domains of active stores only)
+  VC-->>V: storefront for that store
+```
+
+Only **active** domains of **active** stores resolve, so a hostname pointed at the platform without being added serves nothing. **Removing** a domain detaches it from Vercel first; if Vercel cannot be reached the domain stays listed (`502`) and the call can be repeated.
+Adding is idempotent, and Vercel limits domain additions: when the limit is hit the API answers `429` with `Retry-After`. In a production deployment where custom domains are not enabled the API answers `422`.
+
+A domain that is `pending` or `failed` is not an allowed origin: calls from a page on that host are blocked by CORS until it is `active`.
+
+## Hosting your own frontend elsewhere
+
+A frontend that is **not** served from the store's domains (for example `https://my-shop.vercel.app`) is a different origin: the owner must list it under the store's **allowed origins**, otherwise the browser blocks the API
+calls. See [CORS and allowed origins](/docs/public-api/overview/#cors-and-allowed-origins).

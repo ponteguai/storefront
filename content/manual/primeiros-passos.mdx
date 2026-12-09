@@ -1,0 +1,92 @@
+---
+title: Visão geral e primeiros passos
+description: Entenda como a Ponteguai funciona, entre no painel, crie sua empresa e sua primeira loja.
+---
+
+## Para que serve o painel
+
+O **painel** é onde você e sua equipe administram a venda: produtos, preços, pedidos, envios, clientes, a aparência da loja, o domínio, os pagamentos e o atendimento pelo WhatsApp.
+A **loja** (também chamada de vitrine) é a página que o comprador vê: catálogo, carrinho, pagamento e acompanhamento do pedido. Tudo na loja vem do que você cadastra no painel.
+
+Resumo do caminho até a primeira venda:
+
+```mermaid
+flowchart LR
+  A["Entrar e criar a empresa"] --> B["Criar a loja"]
+  B --> C["Cadastrar produtos"]
+  C --> D["Publicar os produtos na loja"]
+  D --> E["Conectar o Pagar.me"]
+  E --> F["Testar uma compra"]
+  F --> G["Divulgar o endereço da loja"]
+```
+
+<Callout type="note" title="Escopo deste manual">
+Este manual descreve o que o painel faz hoje. Quando algo ainda não existe (por exemplo, integração automática com transportadoras), dizemos isso claramente.
+</Callout>
+
+## Como entrar
+
+1. Abra o endereço do painel que a operação da plataforma informou.
+2. Na tela de entrada (em português), crie sua conta ou entre com a conta que você já tem. O login e a senha são cuidados por um serviço de autenticação da plataforma (Clerk), não pelo painel.
+3. Se você foi convidado por alguém da equipe, use o **mesmo e-mail** que recebeu o convite. Veja [Equipe](/manual/equipe/).
+
+## Criar a sua empresa
+
+A **empresa** é a sua conta na plataforma. Ela reúne os produtos, os pedidos, as lojas e a equipe. Quem cria a empresa fica com a função **Proprietário**.
+
+1. No primeiro acesso aparece a tela **Bem-vindo! Vamos começar**.
+2. Preencha **«Nome da empresa»**, por exemplo `Importados Silva`. Esse nome aparece para a sua equipe e pode ser alterado depois.
+3. Clique em **«Criar empresa»**.
+
+Você pode ter mais de uma empresa, cada uma com produtos, pedidos, lojas e equipe separados. Para criar outra, use **«Nova empresa»** no rodapé do menu lateral. Para alternar entre elas, use o seletor de empresa no topo da tela.
+Hoje o limite é de 5 empresas como proprietário.
+
+## Conhecer o menu
+
+O menu fica à esquerda (no celular, abre pelo botão de menu no canto superior). Alguns itens só aparecem para quem tem permissão.
+
+| Grupo | Item | Para que serve |
+| --- | --- | --- |
+| (sem título) | **«Início»** | Resumo do dia, do mês e do que precisa de atenção |
+| | **«Pedidos»** | Lista e detalhes dos pedidos, envios e pagamentos |
+| | **«Produtos»** | Catálogo com preços de varejo e atacado |
+| | **«Clientes»** | Quem compra de você |
+| | **«Lojas»** | Suas lojas: configurações, aparência, produtos publicados, domínios e pagamentos |
+| WhatsApp | **«Canais»** | Números de WhatsApp ligados às lojas (só Proprietário e Administrador) |
+| | **«Agentes»** | Assistentes de IA que atendem pelo WhatsApp (só Proprietário e Administrador) |
+| | **«Conversas»** | Atendimentos do WhatsApp |
+| | **«Pedidos sob consulta»** | Pedidos de itens fora do catálogo, para você precificar |
+| Conta | **«Equipe»** | Quem acessa a empresa e com qual função |
+| | **«Assinatura»** | Plano, limites e taxa sobre o faturamento (só Proprietário e Administrador) |
+
+Os números ao lado de **«Conversas»** e **«Pedidos sob consulta»** mostram quantas conversas estão com a equipe e quantas solicitações aguardam resposta.
+
+## Criar a primeira loja
+
+1. Abra **«Lojas»** no menu.
+2. Na seção **Nova loja**, preencha **«Nome da loja»**. O **«Endereço da loja (slug)»** é sugerido a partir do nome quando você clica no campo.
+3. Confira o endereço: de 3 a 40 caracteres, só letras minúsculas sem acento, números e hífens (por exemplo `minha-loja`). Não pode começar nem terminar com hífen, e alguns nomes são reservados pela plataforma (como `admin` ou `api`). A loja ficará em `ponteguai.com.br/minha-loja`: o campo mostra o endereço completo quando a sua instalação informa o endereço da plataforma ao painel.
+4. Clique em **«Criar loja»**. Você vai para a página da loja.
+
+Só Proprietário e Administrador criam e configuram lojas. O número de lojas depende do seu plano (veja [Assinatura e cobrança](/manual/assinatura/)).
+
+<Callout type="warning" title="Pense bem no endereço da loja">
+O slug faz parte do endereço público da loja (`ponteguai.com.br/slug`). Você pode trocá-lo depois: o endereço antigo continua reservado e os links antigos redirecionam para o novo. Mesmo assim, evite trocar com frequência. Se quiser um endereço com a sua marca, use um [domínio próprio](/manual/dominios/): é a única alternativa ao endereço da plataforma.
+</Callout>
+
+## A tela Início
+
+Ao entrar, o **«Início»** mostra:
+
+- **Receita hoje** e **Receita do mês** (pedidos pagos; compara com o mês anterior). Pedidos de teste não entram nesses números nem nas contagens de pedidos; eles são contados à parte;
+- **Aguardando envio**: pedidos pagos com itens ainda sem envio;
+- **Pedidos sob consulta pendentes** e **Conversas com a equipe**: o que depende de uma pessoa;
+- **Pedidos recentes** e **Pedidos por status**, com atalhos para filtrar;
+- **Ações rápidas**: **«Novo pedido»**, **«Novo produto»**, **«Novo cliente»** e **«Nova loja»** (aparecem conforme a sua função).
+
+## Próximos passos
+
+1. [Cadastre seus produtos](/manual/catalogo/) e publique-os na loja.
+2. [Configure o perfil da loja](/manual/loja/) e a [aparência](/manual/aparencia/).
+3. [Conecte o Pagar.me](/manual/pagamentos/) para receber pelos pedidos. Comece com uma chave de teste (a loja entra em modo de teste) para ensaiar uma compra sem cobrar ninguém e troque para a chave de produção antes de divulgar.
+4. Siga o [checklist de lançamento](/manual/checklist-de-lancamento/) antes de divulgar.

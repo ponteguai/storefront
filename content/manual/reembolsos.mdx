@@ -1,0 +1,150 @@
+---
+title: Reembolsos
+description: Quando e como devolver o dinheiro de um pedido pago, reembolso total ou parcial, Pix, cartão e boleto, reembolso manual, status e efeito na taxa da plataforma.
+---
+
+Quando um cliente pede o dinheiro de volta, você registra o **reembolso** na página do pedido. Para cartão e Pix, a Ponteguai manda o pedido de devolução ao **Pagar.me**, na **sua** conta. Para boleto e para pagamentos feitos fora do Pagar.me, você devolve o dinheiro por outro meio e **registra** o reembolso no painel.
+
+<Callout type="danger" title="O reembolso não pode ser desfeito">
+Depois de confirmado, o reembolso não tem como ser cancelado, nem pela Ponteguai. O dinheiro sai da **conta Pagar.me da sua loja**. A plataforma não paga nem adianta o valor.
+</Callout>
+
+## Quem pode reembolsar
+
+Só **Proprietário** e **Administrador**. Operador e Suporte veem o histórico de reembolsos do pedido, mas não têm o botão **«Reembolsar»**. Veja [Equipe](/manual/equipe/#o-que-cada-função-pode-fazer).
+
+## Quando dá para reembolsar
+
+- O pedido precisa estar **pago** (pelo link de pagamento ou marcado como pago por você).
+- Ainda precisa restar valor a reembolsar. A página mostra "Ainda é possível reembolsar até R$ ...".
+- A loja precisa ter as credenciais do Pagar.me salvas, se o reembolso for feito pelo Pagar.me. Veja [Pagamentos](/manual/pagamentos/).
+
+O botão **«Reembolsar»** só aparece quando essas condições valem e a sua função permite.
+
+Um pedido **cancelado** que foi pago depois continua cancelado, mas o pagamento aparece como pago. É assim que você consegue reembolsá-lo.
+
+## Como reembolsar um pedido
+
+1. Abra o pedido em **«Pedidos»** e clique em **«Reembolsar»**. Abre o diálogo "Reembolsar o pedido #CÓDIGO".
+2. Em **Quanto reembolsar**, escolha entre o valor total que resta ("Valor total restante") ou **Valor parcial**. No parcial, digite o **Valor a reembolsar**.
+3. Em **Motivo**, escolha um dos motivos:
+
+   | Motivo | Quando usar |
+   | --- | --- |
+   | Pedido do cliente | O cliente desistiu ou devolveu |
+   | Cobrança em duplicidade | O cliente pagou duas vezes |
+   | Suspeita de fraude | Você suspeita de uso indevido do cartão |
+   | Item em falta | Você não tem o produto para enviar |
+   | Outro motivo | Qualquer outro caso |
+
+4. Se quiser, escreva uma **Observação (opcional)**, de até 500 caracteres. Ela é **interna**: o comprador não vê.
+5. Marque **Registrar reembolso manual** apenas se você já devolveu (ou vai devolver) o dinheiro fora do Pagar.me. Veja [Reembolso manual](#reembolso-manual).
+6. Clique em **«Continuar»**.
+7. Na confirmação, leia o aviso "Esta ação é irreversível", marque **Entendo que o reembolso não pode ser desfeito.** e clique em **«Reembolsar»**. (No modo manual o botão é **«Registrar reembolso»**.) Para corrigir algo antes de confirmar, clique em **«Voltar»**.
+8. Aparece o resultado "Reembolso enviado" e uma mensagem no topo da tela.
+
+Se a internet cair ou o painel mostrar um erro de comunicação, use **«Tentar de novo»**. O painel repete a **mesma** tentativa, e o reembolso **não é feito duas vezes**. Se você fechar o diálogo e abrir de novo, é uma tentativa nova: antes de refazer, confira o **Histórico de reembolsos** do pedido.
+
+## Total ou parcial
+
+- **Total**: devolve tudo o que ainda resta. O pedido passa a mostrar o pagamento como **Reembolsado**.
+- **Parcial**: devolve só uma parte (por exemplo, um item de um pedido com vários). O pagamento aparece como **Reembolsado em parte**. Você pode fazer novos reembolsos até chegar ao total pago.
+- Não dá para reembolsar mais do que resta. O painel avisa o valor máximo.
+
+## Cartão, Pix e boleto
+
+| Forma de pagamento | O que acontece |
+| --- | --- |
+| **Cartão de crédito** | O Pagar.me confirma na hora. O reembolso fica **Reembolsado** logo em seguida |
+| **Pix** | O Pagar.me pode responder que a devolução está em andamento. O reembolso fica **Em processamento** até o Pagar.me confirmar. O valor fica **reservado** nesse meio-tempo |
+| **Boleto** | O Pagar.me **não reembolsa boleto** por aqui. Devolva por outro meio (por exemplo, transferência) e use o [reembolso manual](#reembolso-manual) |
+| **Pedido marcado como pago por você** | Não passou pelo Pagar.me, então não há o que devolver pelo gateway. Use o reembolso manual |
+
+O tempo que o dinheiro leva para aparecer para o cliente depende do banco ou do cartão dele.
+
+## Reembolso manual
+
+O reembolso manual **só registra** que você devolveu o dinheiro. A Ponteguai **não movimenta nenhum valor**: você faz a devolução por conta própria (transferência, Pix direto, estorno do boleto no banco).
+
+Há dois caminhos:
+
+- Marque **Registrar reembolso manual** no diálogo, desde o início.
+- Tente o reembolso normal. Se o pagamento não puder ser reembolsado pelo Pagar.me, o painel mostra "Este pagamento não pode ser reembolsado pelo Pagar.me (por exemplo boleto, ou pedido pago fora do gateway)..." e oferece o botão "Registrar reembolso manual de R$ ..." (com o valor).
+
+<Callout type="warning" title="Não registre duas vezes">
+Se o dinheiro já foi devolvido **pelo painel do Pagar.me**, não registre um reembolso manual: ele contaria em dobro. Esses reembolsos feitos direto no Pagar.me aparecem sozinhos no histórico, como **Feito direto no Pagar.me**.
+</Callout>
+
+## Status e origem do reembolso
+
+O cartão **Valores e reembolsos**, na página do pedido, mostra **Pago**, **Reembolsado**, **Em processamento** e **Líquido** (o que ficou com a loja), e o **Histórico de reembolsos**.
+
+| Status | Significado |
+| --- | --- |
+| **Em processamento** | Pedido enviado ao Pagar.me, ainda sem confirmação ("Aguardando a confirmação do Pagar.me. O valor fica reservado até lá.") |
+| **Reembolsado** | Concluído. O dinheiro foi devolvido |
+| **Falhou** | O Pagar.me recusou. Nada foi devolvido e o valor reservado foi liberado |
+
+| Origem | Significado |
+| --- | --- |
+| **Pelo Pagar.me** | Feito pelo botão **«Reembolsar»** |
+| **Registro manual** | Registrado por você, sem movimentar dinheiro |
+| **Feito direto no Pagar.me** | Você devolveu no painel do Pagar.me e a plataforma ficou sabendo pelo aviso (webhook) |
+
+Na lista de **«Pedidos»**, o selo de pagamento mostra **Reembolsado** ou **Reembolsado em parte**, e o valor "líquido". Na página do pedido, o total aparece com o **Reembolsado** descontado e o **Líquido**.
+
+### Reembolso preso em "Em processamento"
+
+Reembolsos de Pix podem demorar. Se um reembolso ficar **Em processamento** por muito tempo:
+
+1. Confira no painel do Pagar.me se o dinheiro foi mesmo devolvido.
+2. Confira se o webhook do Pagar.me está configurado (veja [Pagamentos](/manual/pagamentos/)).
+3. Enquanto o reembolso está em processamento, o valor fica reservado e você não consegue reembolsar esse valor de novo.
+4. Se continuar parado, fale com o suporte da plataforma e informe o nome da empresa e o código do pedido. O suporte tem uma ferramenta para resolver reembolsos parados, mas ela **não consulta o Pagar.me por você**: a decisão depende do que você viu lá.
+
+## O que o comprador vê
+
+- Na página de acompanhamento do pedido aparece um aviso: "Reembolso em andamento", "Reembolso parcial" ou "Reembolso concluído", com o valor devolvido e o que ainda está em andamento.
+- O status do pagamento passa a **Reembolsado em parte** ou **Reembolsado**.
+- A **Observação** que você escreveu **não** aparece para o comprador.
+
+### E-mail ao comprador
+
+Quando um reembolso é concluído, o comprador recebe **um e-mail por reembolso**, se o cliente do pedido tem e-mail cadastrado. O e-mail também sai nos reembolsos manuais. Clientes sem e-mail não recebem aviso.
+
+Para desligar:
+
+1. Abra **«Lojas»**, entre na loja e vá à aba **Configurações**.
+2. Na seção **Notificações aos compradores**, desligue **Avisar o comprador por e-mail quando houver reembolso**.
+3. Clique em **«Salvar configurações»**.
+
+Isso vale só para os avisos de reembolso daquela loja.
+
+## Reembolso e a taxa da plataforma
+
+O faturamento usado na taxa da plataforma é **líquido de reembolsos**: valor pago menos o que foi reembolsado. Pedidos cancelados ou totalmente reembolsados não contam. A mesma regra vale para o resumo do painel. **Pedidos de teste** (feitos com a loja em [modo de teste](/manual/pagamentos/#modo-de-teste-e-produção)) não entram nessa base de jeito nenhum, com ou sem reembolso.
+
+<Callout type="warning" title="Reembolso depois da fatura não é devolvido">
+Se você reembolsar um pedido **depois** que a fatura do período já foi emitida, a taxa dessa fatura **não é recalculada nem devolvida**. O reembolso só reduz o faturamento do período em que ele é feito. Veja [Assinatura e cobrança](/manual/assinatura/).
+</Callout>
+
+## Reembolso de pedido de teste
+
+Em um pedido marcado como **Teste**, o reembolso funciona como nos outros, mas acontece no **sandbox** do Pagar.me: nenhum dinheiro real é devolvido (nem havia sido cobrado). O diálogo de reembolso avisa disso, e a confirmação aparece como "Reembolso de teste (sandbox)": ainda assim, não pode ser desfeito. O comprador recebe o e-mail de reembolso com **[TESTE]** no assunto. A marca do pedido segue o mesmo caminho: continua **Teste** mesmo depois que você troca a chave. Use isso para ensaiar o processo (veja o [checklist](/manual/checklist-de-lancamento/)). Faça os reembolsos de teste **antes** de trocar para a chave de produção: o pagamento de um pedido de teste existe só no sandbox do Pagar.me, não na sua conta de produção.
+
+## Todo reembolso fica registrado
+
+Cada pedido de reembolso, sua conclusão ou falha ficam na tela **«Atividade»**, com quem fez e quando. Veja [Atividade](/manual/atividade/).
+
+## Mensagens de erro
+
+| Mensagem | O que fazer |
+| --- | --- |
+| "Só pedidos pagos podem ser reembolsados." | Confirme o pagamento do pedido |
+| "Não há mais valor a reembolsar neste pedido." | O pedido já foi reembolsado por inteiro |
+| "O valor é maior do que ainda pode ser reembolsado (R$ ...)." | Digite um valor menor |
+| "Configure as credenciais do Pagar.me desta loja (aba Pagamentos) antes de continuar..." | Salve as chaves do Pagar.me. Se o dinheiro já foi devolvido por outro meio, registre um reembolso manual |
+| "Este pagamento não pode ser reembolsado pelo Pagar.me..." | Use o [reembolso manual](#reembolso-manual) |
+| "Esta tentativa de reembolso já foi usada com outros dados. Feche o diálogo e abra de novo para gerar uma nova." | Feche o diálogo e comece de novo |
+
+Se o Pagar.me estiver fora do ar, o painel mostra um erro e **nada é reembolsado**. Tente de novo mais tarde, depois de conferir o histórico do pedido.

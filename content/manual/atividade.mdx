@@ -1,0 +1,103 @@
+---
+title: Atividade
+description: O registro de quem fez o quê e quando na sua empresa, com filtros, comparação antes e depois, exportação em CSV e regras de privacidade.
+---
+
+A tela **«Atividade»** é o histórico da empresa: quem fez cada mudança, quando e o que mudou. Serve para conferir um erro, entender uma mudança de preço ou saber quem fez um reembolso.
+
+O registro **só cresce**: nada é apagado nem editado, nem por você nem pela equipe da plataforma.
+
+## Quem pode ver
+
+Só **Proprietário** e **Administrador**. Quem tem outra função não vê o item no menu. Veja [Equipe](/manual/equipe/#o-que-cada-função-pode-fazer).
+
+## O que fica registrado
+
+Cada ação que muda alguma coisa gera uma entrada. Entre elas:
+
+- pedidos: criação, mudança de status, pagamento manual, links de pagamento e de acompanhamento, cancelamento;
+- **reembolsos**: pedido, conclusão ou falha ([Reembolsos](/manual/reembolsos/));
+- envios e eventos da linha do tempo ([Envios e rastreio](/manual/envios/));
+- produtos, clientes, lojas e domínios;
+- credenciais de pagamento salvas (só o fornecedor e o **modo** da chave, `test` ou `live`, nunca a chave): ao trocar a chave, o detalhe mostra o campo `mode` **antes e depois**, o que ajuda a ver quando a loja entrou ou saiu do [modo de teste](/manual/pagamentos/#modo-de-teste-e-produção) e quem fez a troca;
+- equipe e convites, assinatura;
+- agentes, canais e conversas, e pedidos sob consulta;
+- o **acesso por IA**: quando o proprietário liga ou desliga ([Acesso por IA](/manual/acesso-por-ia/));
+- a **exportação** da própria atividade;
+- ações da plataforma sobre a sua empresa, como uma suspensão ([Conta suspensa](/manual/conta-suspensa/)).
+
+Também aparecem ações automáticas: o **Sistema** e as **Integrações (webhook)**, como a confirmação de um pagamento pelo Pagar.me.
+
+E aparecem as mudanças feitas por **assistentes de IA** (Claude, Cursor, VS Code) que alguém da equipe conectou com o [acesso por IA](/manual/acesso-por-ia/): elas são marcadas com o selo **IA**, para você distinguir de uma pessoa clicando no painel. Só as **mudanças** são registradas, não as consultas.
+
+Hoje não há exclusão de produtos nem remoção de credenciais, então essas ações não existem no registro.
+
+## Como ler a lista
+
+Cada entrada mostra:
+
+- a data e a hora (horário de Brasília);
+- quem fez: um selo de tipo (**Membro da equipe**, **Plataforma**, **Sistema**, **Integração (webhook)** ou **IA**) e o nome, ou o e-mail parcialmente escondido. Em uma ação de **IA**, o texto mostra o e-mail parcialmente escondido da pessoa que entrou no assistente e a identificação do assistente usado, e o resumo termina com a ferramenta (por exemplo, "[MCP tool: update_product]");
+- a ação, em português, e um resumo;
+- o tipo do item e um link **«Abrir»** para ir até ele, quando existe;
+- um código curto do item.
+
+Clique em **Ver detalhes e alterações** para abrir o detalhe.
+
+### Detalhes e alterações (antes e depois)
+
+Quando a ação alterou campos, uma tabela mostra **Campo**, **Antes** e **Depois**:
+
+- em uma **edição**, só os campos que mudaram;
+- em uma **criação**, só o valor novo;
+- em uma **remoção**, só o valor antigo.
+
+Textos muito longos são cortados e marcados como "valor truncado". Campos de texto livre longo (como descrições) não guardam o texto, só indicam que mudaram.
+
+Abaixo da tabela, o painel mostra a **Requisição**, o **IP**, o **Navegador** e a **Ação (técnico)**. Essas informações ajudam o suporte a investigar.
+
+### Campos com dados pessoais
+
+Dados pessoais **não são gravados com o valor**. Aparecem só os nomes dos campos, em "Campos alterados (valores não registrados)". Isso vale, por exemplo, para o e-mail e o telefone de contato da loja, o endereço e as observações do pedido, o contato e as observações do envio, e o nome, telefone e e-mail do cliente. Campos que parecem segredos (senhas, chaves) nunca entram, e o corpo das mensagens de conversa também não.
+
+## Como filtrar
+
+1. Abra **«Atividade»**.
+2. Use os filtros:
+
+   | Filtro | O que faz |
+   | --- | --- |
+   | **Tipo de ação** | Escolha um grupo (Pedidos, Reembolsos, Envios, Produtos, Clientes, Lojas, Domínios, Equipe e convites, Assinatura, Agentes e outros) ou uma ação específica |
+   | **Quem fez** | Tipo de quem fez a ação: **Membro da equipe**, **Plataforma**, **Sistema**, **Integração (webhook)** ou **IA** (use esta para conferir o que um assistente de IA mudou) |
+   | **Usuário (ID)** | Um usuário específico |
+   | **Loja** | Ações de uma loja |
+   | **Tipo de item** e **ID do item** | Tudo o que aconteceu com um item (por exemplo, um pedido) |
+   | **De** e **Até** | Período, em datas de Brasília |
+
+3. Clique em **«Filtrar»**. Para voltar a ver tudo, clique em **«Limpar»**.
+
+A lista é paginada, com a mais recente primeiro.
+
+## Como exportar em CSV
+
+1. Aplique os filtros que quiser. A exportação usa **os mesmos filtros**.
+2. Clique em **«Exportar CSV»**. O navegador baixa o arquivo `atividade.csv`.
+
+- O arquivo traz **no máximo 10.000 linhas**. Se houver mais, aparece o alerta "Exportação incompleta": use filtros (por exemplo, por período) e exporte por partes.
+- O CSV é preparado para abrir em planilhas sem executar fórmulas escondidas em textos.
+- A própria exportação é registrada na Atividade.
+
+<Callout type="warning" title="O CSV tem dados da sua equipe">
+O arquivo traz nomes ou e-mails parcialmente escondidos, endereços de IP e navegadores de quem usa o painel. Guarde-o com o mesmo cuidado que os dados de clientes.
+</Callout>
+
+## Por quanto tempo fica guardado
+
+O registro **não tem prazo automático** para sumir. A operação da plataforma pode rodar uma limpeza periódica de entradas muito antigas (por padrão, mais de 2 anos). Essa limpeza não é feita por você nem aparece no painel. Se a sua empresa precisa guardar tudo por mais tempo, **exporte o CSV** de tempos em tempos.
+
+## O que o registro não faz
+
+- Não registra o conteúdo das mensagens de WhatsApp.
+- Não mostra o valor de dados pessoais, só o nome do campo.
+- Não permite apagar ou editar entradas, nem para corrigir um erro: um erro vira uma nova entrada.
+- Não avisa por e-mail quando algo acontece. Você precisa abrir a tela.

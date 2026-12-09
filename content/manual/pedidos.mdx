@@ -1,0 +1,129 @@
+---
+title: Pedidos
+description: Acompanhe pedidos da loja online, crie pedidos pelo painel, gere link de pagamento, marque como pago, cancele e compartilhe o acompanhamento com o cliente.
+---
+
+Os pedidos chegam de dois jeitos: o comprador finaliza a compra **na loja online**, ou você cria o pedido **pelo painel** (por exemplo, uma venda combinada pelo WhatsApp). Os dois aparecem em **«Pedidos»**.
+
+## Quem pode fazer o quê
+
+Proprietário, Administrador e Operador criam, editam, marcam como pago e cancelam pedidos. Suporte só consulta e cuida dos envios. **Reembolsar** é só para Proprietário e Administrador. Veja [Equipe](/manual/equipe/#o-que-cada-função-pode-fazer).
+
+## Como ler a lista
+
+A lista mostra o **Pedido** (código com `#` e 8 caracteres, como `#3F9A21BC`), o **Cliente**, a **Loja**, o **Status**, o **Total**, quando foi **Pago em** e **Criado em**.
+
+- Procure por **Referência ou nome do cliente** no campo de busca.
+- Filtre por **Todos os status** e **Todas as lojas** e clique em **«Filtrar»**. **«Limpar»** remove os filtros.
+- Na tela **Início**, clique em um status da caixa **Pedidos por status** para abrir a lista já filtrada.
+- Os pedidos feitos enquanto a loja estava em [modo de teste](/manual/pagamentos/#modo-de-teste-e-produção) trazem a marca **Teste**. Um seletor de filtro oferece **«Pedidos: todos»** (o padrão: nada some), **«Pedidos: só reais»** e **«Pedidos: só de teste»**; clique em **«Filtrar»** para aplicar. O total mostrado acompanha o filtro.
+
+### Pedidos de teste
+
+Um pedido de teste é o que o comprador fez na loja online (ou pelo agente de WhatsApp) quando a chave do Pagar.me salva era uma chave de teste (`sk_test_...`). Ele aparece na lista e na página com a marca **Teste** (a página também mostra um aviso de que o pagamento é sandbox e não entra no faturamento), e:
+
+- **não entra no faturamento** do painel nem na base da taxa da plataforma; o **«Início»** informa quantos pedidos de teste ficaram de fora e os conta à parte;
+- **continua no histórico** para sempre: trocar para a chave de produção não tira a marca dos pedidos antigos, e a marca nunca muda depois que o pedido é criado;
+- recebe os mesmos e-mails de um pedido real, mas com **[TESTE]** no assunto e uma primeira linha avisando que é um pedido de teste (inclusive os de envio e reembolso);
+- segue o fluxo normal: pagamento no sandbox do Pagar.me, envios, rastreio e reembolso (também no sandbox).
+
+Pedidos criados **por você** no painel, pedidos vindos de **pedidos sob consulta** aprovados e pedidos de lojas **sem credenciais** salvas nunca são de teste.
+
+### Significado dos status do pedido
+
+| Status | O que significa | O que fazer |
+| --- | --- | --- |
+| **Aguardando pagamento** | O pedido existe, mas o pagamento ainda não foi confirmado | Envie o link de pagamento, ou marque como pago se recebeu por fora |
+| **Pago** | O pagamento foi confirmado | Crie os envios |
+| **Em envio** | Há envios criados e nem todos foram entregues | Atualize os envios conforme andam |
+| **Concluído** | Os envios foram entregues | Nada, o pedido terminou |
+| **Cancelado** | O pedido foi cancelado | Não é possível criar nem alterar envios |
+
+### Significado dos status do pagamento
+
+Cada tentativa de pagamento aparece no cartão **Pagamento** do pedido:
+
+| Status | Significado |
+| --- | --- |
+| **Pendente** | O link foi gerado e ainda não foi pago |
+| **Pago** | Pagamento confirmado |
+| **Falhou** | A tentativa não foi aprovada (por exemplo, cartão recusado). O comprador pode tentar de novo no mesmo link |
+| **Cancelado** | A tentativa foi cancelada |
+| **Reembolsado em parte** | Parte do valor foi devolvida ao comprador |
+| **Reembolsado** | Todo o valor foi devolvido ao comprador |
+
+Detalhes sobre valores devolvidos em [Reembolsos](/manual/reembolsos/).
+
+## Como criar um pedido pelo painel
+
+1. Clique em **«Novo pedido»** (em **«Pedidos»** ou no **«Início»**). Antes é preciso ter ao menos uma loja.
+2. Em **Loja e cliente**, escolha a **Loja** e busque o **Cliente** por nome, e-mail ou telefone. O cliente ainda não existe? Use **Cadastrar novo cliente** (abre em outra aba) e volte. Veja [Clientes](/manual/clientes/).
+3. Em **Itens**, clique em **«Item do catálogo»** para escolher um produto pelo nome ou SKU e informar a quantidade (**Qtd.**). O preço vem do catálogo no momento da criação. Para clientes de atacado, produtos com preço de atacado usam esse valor automaticamente.
+4. Para algo fora do catálogo (frete extra, produto sob encomenda), clique em **«Item avulso»**, escreva a **Descrição**, a **Qtd.** e o **Preço unitário**.
+5. Confira o **Total do pedido** no rodapé do cartão de itens.
+6. Em **Endereço de entrega** (opcional), escolha **Sem endereço agora** (retirada, ou você informa depois) ou **Entrega no endereço** e preencha: nome de quem recebe, CEP, rua, número (use `S/N` se não houver), complemento, bairro, cidade e UF. O destinatário começa com o nome do cliente, mas pode ser outra pessoa. A plataforma não consulta CEP: digite o endereço completo.
+7. Use **Observações** para anotações internas (visíveis só para a equipe, até 2000 caracteres).
+8. Clique em **«Criar pedido»**. A página do pedido abre, em **Aguardando pagamento**.
+
+Um produto desativado não pode ser vendido. Se algum produto do carrinho estiver inativo, a tela avisa.
+
+## A página do pedido
+
+A página tem, à esquerda, a tabela de **Itens** (com o selo de quanto de cada item já está em algum envio) e a seção **Envios**. À direita ficam **Cliente**, **Entrega**, **Loja**, **Pagamento** e **Acompanhamento do cliente**.
+
+### Marcar como pago
+
+Use **«Marcar como pago»** quando recebeu fora do link de pagamento: Pix direto, dinheiro, transferência. Só funciona em pedidos **Aguardando pagamento**. Depois disso você já pode criar envios.
+
+<Callout type="warning" title="Pedido marcado como pago conta no faturamento">
+Pedidos que você cria e marca como pagos manualmente **sempre são reais**, mesmo numa loja em modo de teste: entram no faturamento usado para calcular a taxa da plataforma (veja [Assinatura e cobrança](/manual/assinatura/)). Use apenas para vendas reais. Não use esse caminho para "testar".
+</Callout>
+
+### Cancelar um pedido
+
+1. Abra o pedido e clique em **«Cancelar pedido»**.
+2. Leia o aviso e confirme em **«Cancelar pedido»**. Para voltar atrás, clique em **Manter pedido**.
+
+O pedido e os envios que ainda estão **Pendente** são cancelados. **Não dá para desfazer.** O botão só aparece se o pedido não está Cancelado nem Concluído.
+
+Se algum envio já saiu de **Pendente** (foi postado, está em trânsito...), a plataforma não deixa cancelar: "O pedido tem envios em andamento. Cancele ou conclua os envios antes de cancelar o pedido."
+
+Cancelar **não devolve dinheiro**: se o cliente já pagou, faça o reembolso (veja [Reembolsos](/manual/reembolsos/)). Um pedido cancelado que foi pago continua podendo ser reembolsado.
+
+### Reembolsar um pedido
+
+Em pedidos pagos, Proprietário e Administrador veem o botão **«Reembolsar»**. A página mostra o **Total**, o **Reembolsado** e o **Líquido**, e o cartão **Valores e reembolsos** traz o **Histórico de reembolsos**. O passo a passo está em [Reembolsos](/manual/reembolsos/).
+
+### Link de pagamento
+
+Em pedidos **Aguardando pagamento**, o cartão **Pagamento** permite criar o link:
+
+1. Clique em **«Criar link de pagamento»**. Se já existe um link, o botão é **«Opções do link»**.
+2. Em **Formas de pagamento**, marque Pix, Cartão de crédito e/ou Boleto (ao menos uma).
+3. Em **Parcelas (máximo)**, escolha de 1x a 12x.
+4. Clique em **«Gerar link»**. Se ainda houver um link válido, ele é reaproveitado (o botão fica **«Gerar / reutilizar link»**).
+5. Copie o link e envie ao cliente, ou abra em outra aba.
+
+O painel informa que o link usa as credenciais do Pagar.me da loja e vale por 7 dias. Sem as credenciais configuradas, aparece o aviso para configurá-las na aba **Pagamentos** (veja [Pagamentos](/manual/pagamentos/)). Pedidos feitos na loja online já nascem com o link pronto para o comprador.
+
+### Link de acompanhamento do cliente
+
+O cliente pode acompanhar pagamento e envios **sem criar conta**, por um link secreto.
+
+1. No cartão **Acompanhamento do cliente**, clique em **«Gerar link de acompanhamento»**.
+2. Copie o link e envie ao cliente. Ele só é mostrado nesse momento.
+3. Para gerar outro, clique em **«Gerar novo link»**. O link anterior **deixa de funcionar**.
+
+Se o painel avisar "URL da loja não configurada", ele mostra só o código do pedido; peça a quem administra a plataforma para completar a configuração. O link usa o domínio próprio da loja, se houver um ativo.
+
+### Endereço de entrega e observações
+
+No cartão **Entrega**, clique em **«Editar»** (ou **«Informar endereço»** se ainda não há) para corrigir o destinatário, o endereço ou as observações. Use **Copiar endereço** para colar em uma etiqueta. Pedidos **Cancelado** ou **Concluído** não podem mais ser alterados.
+
+## O que o comprador e a equipe recebem por e-mail
+
+- **Confirmação do pedido**: vai para o comprador quando a compra é feita na loja online e ele informou o e-mail, uma única vez por pedido. Pedidos criados à mão no painel não disparam esse e-mail. Em pedidos de teste o assunto começa com **[TESTE]**.
+- **Aviso à equipe**: cada Proprietário e Administrador recebe um e-mail quando entra um novo pedido online (marcado como teste, quando for o caso).
+- **Avisos de envio**: veja [Envios e rastreio](/manual/envios/).
+
+Os e-mails saem em nome da sua loja, e as respostas chegam ao **E-mail de contato** configurado na loja (veja [Loja](/manual/loja/)).

@@ -1,0 +1,63 @@
+---
+title: Glossário
+description: Os termos usados no painel e neste manual, em ordem alfabética.
+---
+
+- **Acesso por IA**: interruptor, só do Proprietário, que permite conectar assistentes de IA (Claude, Cursor, VS Code) à empresa. Vem desligado. Veja [Acesso por IA](/manual/acesso-por-ia/).
+- **Administrador**: função com quase o mesmo poder do Proprietário. Gerencia lojas, pagamentos, equipe, assinatura e canais de WhatsApp. Veja [Equipe](/manual/equipe/).
+- **Agente**: assistente de IA que atende e vende pelo WhatsApp, usando o catálogo da loja. Veja [Agentes](/manual/agentes/).
+- **Assistente de IA**: programa de IA que **você** usa no seu computador (Claude, Cursor, VS Code) e que, com o acesso por IA ligado, cadastra produtos, atualiza envios e consulta pedidos por você, com a sua função. Não é o **Agente** de WhatsApp. Veja [Acesso por IA](/manual/acesso-por-ia/).
+- **Atividade**: tela com o registro de quem fez o quê e quando na empresa. Só cresce: nada é editado nem apagado. Veja [Atividade](/manual/atividade/).
+- **Aguardando pagamento**: status de um pedido que foi criado e ainda não foi pago.
+- **Canal**: um número de WhatsApp ligado a uma loja. Veja [Canais](/manual/whatsapp-canais/).
+- **Catálogo**: o conjunto de produtos da empresa, com preços e imagens. Veja [Catálogo](/manual/catalogo/).
+- **Chave de teste / chave de produção**: a chave secreta do Pagar.me que começa com `sk_test_` é de **teste** (sandbox) e coloca a loja em modo de teste; qualquer outra é tratada como de **produção**. A plataforma identifica o tipo sozinha quando você salva a chave. Veja [Pagamentos](/manual/pagamentos/#modo-de-teste-e-produção).
+- **Chave secreta**: código da sua conta Pagar.me que permite à plataforma criar links de pagamento. É secreta e nunca é exibida de novo. Veja [Pagamentos](/manual/pagamentos/).
+- **Cliente**: pessoa ou empresa que compra de você, de **Varejo** ou de **Atacado**. Veja [Clientes](/manual/clientes/).
+- **CNAME**: tipo de registro de DNS que aponta um **subdomínio** do seu domínio (como `www.`) para o endereço de destino que o painel mostra. Veja [Domínios](/manual/dominios/).
+- **Registro A**: tipo de registro de DNS que aponta o **domínio raiz** (`minhamarca.com.br`, sem prefixo) para o endereço que o painel mostra. Veja [Domínios](/manual/dominios/).
+- **Registro TXT**: registro de DNS que só carrega um texto. O painel pede um quando é preciso **provar que o domínio é seu**; depois que o domínio fica ativo, ele pode ser removido. Veja [Domínios](/manual/dominios/).
+- **Conta suspensa**: empresa suspensa pela plataforma. Só a tela de assinatura continua disponível e a loja sai do ar. Veja [Conta suspensa](/manual/conta-suspensa/).
+- **Conversa**: um atendimento de WhatsApp com um cliente. Pode estar Com o agente, Com a equipe ou Encerrada. Veja [Conversas](/manual/conversas/).
+- **Design (tema)**: conjunto de escolhas visuais da loja, como cores, fonte, cantos, layout e textos da página inicial. Veja [Aparência](/manual/aparencia/).
+- **DNS**: sistema que liga um nome de domínio ao lugar onde o site está. Os registros DNS são criados no painel de quem gerencia o seu domínio (Registro.br, Cloudflare etc.); o painel da plataforma mostra quais criar.
+- **Domínio próprio**: um endereço seu, como `www.minhamarca.com.br`, usado para abrir a sua loja. É a única forma de ter um endereço com a sua marca: sem ele a loja fica em `ponteguai.com.br/slug`. Veja [Domínios](/manual/dominios/).
+- **Empresa**: sua conta na plataforma. Reúne produtos, pedidos, lojas, equipe e assinatura.
+- **Envio**: remessa de parte (ou de todo) um pedido, com transportadora e código de rastreio próprios. Um pedido pode ter vários. Veja [Envios e rastreio](/manual/envios/).
+- **Estúdio de IA**: parte da aba Aparência em que a IA propõe designs a partir de uma descrição, de imagens ou de um site de referência. Veja [Aparência](/manual/aparencia/).
+- **Evento (de envio)**: uma linha da linha do tempo de um envio. Cada mudança de status gera um, e você pode acrescentar eventos manuais, visíveis ao comprador ou internos. Veja [Envios e rastreio](/manual/envios/#linha-do-tempo-do-envio).
+- **Faturamento**: soma dos pedidos pagos em um período, líquida de reembolsos e sem os cancelados **nem os pedidos de teste**. É a base da taxa da plataforma. Veja [Assinatura e cobrança](/manual/assinatura/).
+- **Ferramenta (do agente)**: uma ação que o agente pode executar, como consultar o catálogo ou criar um pedido.
+- **Função**: o papel de uma pessoa na empresa (Proprietário, Administrador, Operador ou Suporte), que define o que ela pode fazer. Veja [Equipe](/manual/equipe/).
+- **Instruções (prompt)**: o texto em que você ensina o agente a atender, com tom de voz, regras da loja e o que fazer em cada caso.
+- **Item avulso**: item de um pedido que não está no catálogo, com descrição e preço digitados à mão.
+- **Link de acompanhamento**: link secreto em que o cliente vê o status do pedido, os envios e o rastreio, sem criar conta. Veja [Pedidos](/manual/pedidos/#link-de-acompanhamento-do-cliente).
+- **Link de pagamento**: link da página de pagamento do Pagar.me para um pedido. Veja [Pedidos](/manual/pedidos/#link-de-pagamento).
+- **Loja (vitrine)**: a página pública em que o comprador vê os produtos e faz o pedido.
+- **MCP**: padrão que permite a um assistente de IA usar ferramentas de outro sistema. O Ponteguai usa o MCP no **acesso por IA**: o endereço que você cola no assistente é o endereço do servidor MCP. Veja [Acesso por IA](/manual/acesso-por-ia/).
+- **OAuth**: forma segura de entrar sem passar a senha ao assistente. Você entra na página do Ponteguai (Clerk), autoriza a conexão, e o assistente recebe uma permissão limitada, só dele, sem ver a sua senha. Veja [Acesso por IA](/manual/acesso-por-ia/#como-conectar-o-assistente).
+- **Operador**: função que cuida do dia a dia, com catálogo, clientes, pedidos e envios.
+- **Origem permitida**: endereço de uma página externa (como uma loja hospedada em outro serviço) autorizado a conversar com a sua loja. Veja [Loja](/manual/loja/).
+- **Modo de teste**: estado de uma loja cuja chave do Pagar.me é de teste (`sk_test_`). Os pedidos feitos nela são pedidos de teste, a loja avisa os compradores e pede aos buscadores para não indexá-la. Volta ao normal ao salvar uma chave de produção. Veja [Pagamentos](/manual/pagamentos/#modo-de-teste-e-produção).
+- **Pagar.me**: serviço de pagamentos em que você tem conta. Os pagamentos dos seus clientes vão direto para ele. Veja [Pagamentos](/manual/pagamentos/).
+- **Pedido**: uma compra, com itens, valor, status de pagamento e envios. Tem uma referência como `#3F9A21BC`.
+- **Pedido de teste**: pedido feito na loja online enquanto ela está em modo de teste. Traz a marca **Teste** para sempre, não entra no faturamento nem na taxa da plataforma e gera e-mails com **[TESTE]** no assunto. Veja [Pedidos](/manual/pedidos/#pedidos-de-teste).
+- **Pedido sob consulta**: solicitação de item fora do catálogo registrada pelo agente, que você precifica e aprova. Veja [Pedidos sob consulta](/manual/pedidos-sob-consulta/).
+- **Plano**: pacote da assinatura, com mensalidade, limites de lojas e membros e a taxa sobre o faturamento. Veja [Assinatura e cobrança](/manual/assinatura/).
+- **Posição**: número que define a ordem de um produto na loja.
+- **Preço de atacado e de varejo**: os dois preços de um produto. O de atacado vale em pedidos feitos pelo painel para clientes de atacado.
+- **Produto ativo**: produto liberado para venda. Desativar esconde o produto de todas as lojas.
+- **Prompt injection**: truque em que um texto escrito por alguém (por exemplo, um comprador, em uma observação de pedido) traz ordens disfarçadas para enganar uma IA. Por isso o texto de compradores deve ser tratado como dado, não como ordem. Veja [Acesso por IA](/manual/acesso-por-ia/#riscos-e-o-que-você-precisa-saber).
+- **Proprietário**: função com controle total da empresa, inclusive assinatura, transferência da propriedade e o interruptor do **acesso por IA**.
+- **Publicar (produto)**: colocar um produto do catálogo em uma loja, com visibilidade, preço e posição.
+- **QR Code**: imagem que você escaneia com o WhatsApp para conectar um número a um canal.
+- **Referência do pedido**: código curto do pedido, mostrado com `#` e 8 caracteres.
+- **Reembolso**: devolução de todo o valor pago, ou de parte dele, ao comprador. Sai da sua conta Pagar.me e não pode ser desfeito. Pode ser registrado de forma manual. Veja [Reembolsos](/manual/reembolsos/).
+- **Reembolso manual**: registro de que você devolveu o dinheiro por fora (boleto, pedido pago fora do Pagar.me). Não movimenta dinheiro. Veja [Reembolsos](/manual/reembolsos/#reembolso-manual).
+- **Renovação**: data mensal em que a assinatura é cobrada de novo e a taxa do período é somada na mesma fatura.
+- **SKU**: código único de um produto, criado por você.
+- **Slug**: a parte do endereço da loja que a identifica, como `minha-loja` em `ponteguai.com.br/minha-loja`.
+- **Suporte**: função de atendimento e expedição. Consulta, atualiza envios e atende conversas.
+- **Taxa sobre o faturamento**: percentual do plano cobrado sobre o faturamento, somado à mensalidade na fatura da renovação.
+- **Transportadora**: empresa que leva o pedido. É escolhida em uma lista (ou digitada, em "Outra") em cada envio. Veja [Envios e rastreio](/manual/envios/).
+- **Webhook**: aviso automático que o Pagar.me envia à plataforma quando um pagamento muda de situação. Veja [Pagamentos](/manual/pagamentos/).

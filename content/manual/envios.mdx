@@ -1,0 +1,129 @@
+---
+title: Envios e rastreio
+description: Divida um pedido em vários envios, escolha a transportadora, informe o código de rastreio, registre eventos na linha do tempo e entenda os avisos por e-mail ao comprador.
+---
+
+Um pedido pode ter **vários envios**, cada um com a sua transportadora, o seu código de rastreio e os seus itens. Isso é útil quando parte do pedido sai agora e o resto depois, ou quando cada parte vai por uma transportadora diferente.
+
+<Callout type="warning" title="O rastreio é manual">
+A integração com as transportadoras é manual hoje. Quem registra o status, o código de rastreio e os eventos é a sua equipe. O painel não consulta a transportadora e não recebe atualizações automáticas. O link **«Rastrear»** apenas abre o site da transportadora, onde o comprador ou você veem a situação real do pacote.
+</Callout>
+
+## Quem pode fazer o quê
+
+Proprietário, Administrador, Operador **e Suporte** criam e atualizam envios. Veja [Equipe](/manual/equipe/#o-que-cada-função-pode-fazer).
+
+## Quando dá para criar um envio
+
+Só em pedidos **Pago** ou **Em envio** que ainda tenham itens sem envio. Em pedidos **Aguardando pagamento** a página avisa que os envios podem ser criados depois do pagamento: envie o link ou marque como pago (veja [Pedidos](/manual/pedidos/)). Em pedidos **Cancelado** não é possível criar nem alterar envios.
+
+## Como criar um envio
+
+1. Abra o pedido e, na seção **Envios**, clique em **«Novo envio»**.
+2. Em **Itens deste envio**, digite a quantidade de cada item que vai neste envio. Cada linha mostra "Restam N para enviar". Para mandar tudo de uma vez, clique em **«Enviar tudo que resta»**; **«Limpar»** zera as quantidades.
+3. Confira o endereço em **Endereço de entrega do pedido** (há o botão **Copiar endereço**). Se o pedido não tem endereço, preencha o contato abaixo ou edite o pedido.
+4. Preencha os dados do envio:
+   - **«Transportadora»**: escolha da lista ou use a opção "Outra (digitar o nome)". É obrigatória para marcar o envio como Postado. Veja [Transportadora e código de rastreio](#transportadora-e-código-de-rastreio).
+   - **«Código de rastreio»**: de 3 a 64 caracteres (letras, números, ponto, hífen e sublinhado). Para as transportadoras da lista, o painel confere o formato.
+   - **«Previsão de entrega»**: uma data.
+   - **«Contato para a entrega»** e **«Telefone do contato»**: já vêm com quem recebe o pedido.
+   - **«Observações»**: anotações do envio.
+5. Clique em **«Criar envio»**. O novo envio nasce como **Pendente**.
+
+Itens que ainda não estão em nenhum envio aparecem com o selo **Sem envio** (ou **Faltam N**) na tabela de itens, e um aviso lista o que falta enquanto o pedido está Pago ou Em envio.
+
+## Atualizar um envio
+
+1. No cartão do envio, abra **Editar envio / atualizar status**.
+2. Em **Status do envio**, escolha o novo status. Só aparecem as mudanças permitidas a partir do status atual.
+3. Ajuste transportadora, código de rastreio, previsão, contato ou observações.
+4. Clique em **«Salvar envio»**.
+
+Cada cartão mostra os itens do envio, a transportadora ("Transportadora não informada" se estiver vazia), o rastreio (com botão de copiar), a previsão e quando foi atualizado.
+
+## Transportadora e código de rastreio
+
+O campo **«Transportadora»** é uma lista. Ela traz, entre outras, Correios, Jadlog, Loggi, Total Express, Azul Cargo, Braspress, Rapidão Cometa, Jamef, Mercado Envios, DHL, FedEx e UPS. Se a sua não estiver lá, escolha "Outra (digitar o nome)" e preencha **«Nome da transportadora»**.
+
+Ao escolher uma transportadora da lista, o painel mostra um exemplo do formato do código. Quando você salva:
+
+- Espaços são removidos e, nas transportadoras que usam letras maiúsculas, as letras são convertidas. O painel avisa como o código será salvo ("Será salvo como ...").
+- O código é conferido com o formato da transportadora. Se não bater, aparece um alerta e o envio **não é salvo**.
+- Se você tem certeza de que o código está certo (por exemplo, um formato novo da transportadora), marque **«Usar mesmo assim»** e salve de novo.
+- Com "Outra (digitar o nome)", o código **nunca é conferido**.
+
+### Link de rastreio
+
+Para algumas transportadoras, o painel monta sozinho o endereço da página de rastreio a partir do código. Nesse caso, o cartão do envio mostra o link **«Rastrear»**, que abre o site da transportadora em outra aba. O comprador vê o mesmo link na página do pedido, como "Rastrear na transportadora".
+
+Nem toda transportadora tem esse endereço direto. Quando não tem, o comprador vê só o código. O link nos e-mails de envio existe apenas para os Correios.
+
+## Linha do tempo do envio
+
+Cada envio tem a seção **«Linha do tempo»**. Toda mudança de status entra nela automaticamente. Você também pode acrescentar **eventos manuais**, por exemplo "Pacote chegou ao centro de distribuição".
+
+1. No cartão do envio, em **«Linha do tempo»**, clique em **«Adicionar evento»**.
+2. Em **O que aconteceu**, descreva o evento.
+3. Se quiser, preencha **Local (opcional)** e **Data e hora (opcional)**. A hora é a de Brasília. Em branco, vale o momento atual. Não é possível usar um horário no futuro.
+4. Deixe marcado **Mostrar ao comprador** para o evento aparecer na página do pedido. Desmarcado, ele vira uma **nota interna**.
+5. Clique em **«Adicionar»**. Aparece a mensagem "Evento adicionado à linha do tempo.".
+
+<Callout type="note" title="Eventos manuais não mudam o status">
+Adicionar um evento **não** altera o status do envio. Para marcar como Postado, Em trânsito ou Entregue, use **Editar envio / atualizar status**.
+</Callout>
+
+Cada item da linha do tempo mostra se foi lançado de forma **Manual** e se está **Visível ao comprador** ou **Interno**. O comprador vê apenas os eventos visíveis, do mais recente para o mais antigo.
+
+Adicionar eventos exige a permissão de editar pedidos (Proprietário, Administrador e Operador). Quem tem a função Suporte vê a linha do tempo e pode editar envios, mas não adiciona eventos. Veja [Equipe](/manual/equipe/#o-que-cada-função-pode-fazer).
+
+### Significado dos status do envio
+
+| Status | Significado | Próximos status possíveis |
+| --- | --- | --- |
+| **Pendente** | Envio criado, ainda não entregue à transportadora | Postado, Cancelado |
+| **Postado** | A transportadora recebeu o pacote (exige transportadora) | Em trânsito, Entregue, Falhou, Cancelado |
+| **Em trânsito** | O pacote está a caminho | Entregue, Falhou |
+| **Entregue** | O comprador recebeu. Fim do envio | (nenhum) |
+| **Falhou** | Houve problema na entrega | Em trânsito, Cancelado |
+| **Cancelado** | O envio foi cancelado. Fim do envio | (nenhum) |
+
+Envios **Entregue** ou **Cancelado** não podem mais ser alterados. Cancelar um envio libera os itens dele para entrarem em um novo envio.
+
+## Avisos automáticos por e-mail
+
+Quando você muda o status de um envio e o cliente do pedido tem **e-mail cadastrado**, ele recebe uma mensagem em português, depois que a mudança é salva:
+
+| Quando o envio fica | O que o comprador recebe |
+| --- | --- |
+| **Postado** ou **Em trânsito** (o que vier primeiro) | "Seu pedido ... foi enviado", com itens, transportadora, código de rastreio, previsão de entrega e, para os Correios, um link de rastreio |
+| **Entregue** | "Pedido ... entregue" |
+| **Falhou** | "Problema na entrega do pedido ..." |
+| **Pendente** ou **Cancelado** | Nenhum e-mail |
+
+Regras que valem para todos os avisos:
+
+- O e-mail sai **em nome da sua loja** e as respostas vão para o **E-mail de contato** da loja.
+- Cada evento de cada envio gera **no máximo um** e-mail. Salvar de novo o mesmo status não reenvia.
+- Se houver uma falha de envio do e-mail, **ele não é reenviado depois**. Os avisos não atrasam nem travam o seu trabalho no painel.
+- Clientes sem e-mail não recebem nada. Cadastre o e-mail do cliente se quiser que ele seja avisado (veja [Clientes](/manual/clientes/)).
+- O e-mail **não traz o link da página do pedido**, porque a plataforma não consegue recuperar o código secreto. Se o cliente precisar acompanhar, gere e envie o link (veja [Pedidos](/manual/pedidos/#link-de-acompanhamento-do-cliente)).
+- Não existe e-mail de "saiu para entrega": esse status não existe na plataforma.
+
+### Como desligar os avisos
+
+1. Abra **«Lojas»**, entre na loja e vá à aba **Configurações**.
+2. Na seção **Notificações aos compradores**, desligue **Avisar o comprador por e-mail quando o envio mudar de status**.
+3. Clique em **«Salvar configurações»**.
+
+Com o interruptor desligado, nenhum aviso de envio é enviado para os pedidos daquela loja. Isso não afeta o e-mail de confirmação do pedido.
+
+## Se aparecer um erro
+
+| Mensagem | O que fazer |
+| --- | --- |
+| "Informe a transportadora antes de marcar o envio como postado." | Preencha **Transportadora** e salve de novo |
+| "Essa mudança de status do envio não é permitida." | Siga a ordem da tabela de status acima |
+| "Envios entregues ou cancelados não podem mais ser alterados." | Esse envio já terminou. Crie um novo envio, se for o caso |
+| "Quantidade acima do disponível: pediu 3, restam 2." | Reduza a quantidade ao que resta no pedido |
+| Alerta de que o código não bate com o formato da transportadora | Confira o código. Se estiver certo, marque **«Usar mesmo assim»** |
+| "Só é possível criar envios para pedidos pagos ou em andamento." | Confirme o pagamento do pedido antes |

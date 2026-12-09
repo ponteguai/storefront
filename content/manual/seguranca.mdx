@@ -1,0 +1,71 @@
+---
+title: Segurança e privacidade
+description: Boas práticas para proteger sua loja, sua equipe e os dados dos seus clientes, e o que a plataforma protege por você.
+---
+
+A segurança é dividida: a plataforma cuida da infraestrutura, e você cuida de **quem tem acesso**, das **chaves** e dos **dados dos clientes**. Esta página lista o que fazer e o que esperar.
+
+## O que você deve fazer
+
+### Contas e equipe
+
+- Cada pessoa usa **a própria conta**. Nunca compartilhe login e senha.
+- A senha e a entrada na conta são tratadas por um serviço de autenticação (Clerk), não pelo painel. Use uma senha forte e única e ative a verificação em duas etapas se o seu login oferecer.
+- Dê a cada pessoa a **menor função** que resolve o trabalho ([Equipe](/manual/equipe/)). Só Proprietário e Administrador veem chaves de pagamento e assinatura.
+- **Remova quem saiu** da empresa no mesmo dia e revogue convites que não foram usados.
+- Confira de vez em quando a tela [Atividade](/manual/atividade/): ela mostra quem mudou o quê, inclusive reembolsos e troca de credenciais, e o que um assistente de IA mudou (selo **IA**).
+- Mantenha ao menos dois Proprietários de confiança.
+
+### Assistentes de IA (Acesso por IA)
+
+O [acesso por IA](/manual/acesso-por-ia/) fica **desligado** até o Proprietário ligar. Se você ligar:
+
+- A IA **lê dados pessoais dos compradores** que a função de quem entrou já enxerga, e esses dados são processados pelo serviço de IA escolhido, fora do Ponteguai. Inclua isso na sua política de privacidade.
+- Conecte o assistente com uma conta de **menor privilégio** (Operador ou Suporte).
+- Textos escritos por compradores (nome, observações, endereço, pedidos sob consulta) podem trazer instruções disfarçadas para enganar a IA. Desconfie quando ela sugerir algo que você não pediu e confirme as ações que não têm volta.
+- Se desconfiar, **desligue o acesso por IA** e confira a **Atividade** filtrando por **IA**.
+
+### Chaves, links e senhas que aparecem uma vez
+
+| O que | Cuidado |
+| --- | --- |
+| **Chave secreta do Pagar.me** | Informe só na aba **Pagamentos**. Nunca por e-mail ou WhatsApp. O painel nunca a mostra de novo. Se suspeitar de vazamento, **troque a chave no próprio Pagar.me** e salve a nova no painel |
+| **Senha do webhook** | Aparece uma vez. Guarde em um gerenciador de senhas. Salvar as credenciais de novo gera outra |
+| **Link de convite** | Aparece uma vez e vale 7 dias. Envie só à pessoa convidada. Se vazou, revogue o convite |
+| **Link de acompanhamento do pedido** | É um segredo do comprador. Não publique em redes sociais. Gerar um novo invalida o anterior |
+| **QR Code do WhatsApp** | Quem escaneia passa a controlar o número. Não compartilhe a tela |
+| **Link de pagamento** | Vale para aquele pedido. Envie só ao cliente dele |
+
+### Mensagens suspeitas
+
+Desconfie de qualquer pedido de chave, senha, código ou "confirmação de conta" por e-mail, WhatsApp ou telefone, mesmo parecendo da plataforma ou do Pagar.me. Em caso de dúvida, entre direto pelo endereço do painel que você já conhece.
+
+### Dados dos seus clientes
+
+As informações que seus clientes dão (nome, e-mail, telefone, endereço, pedidos, conversas) são dados pessoais. Cuide deles:
+
+- Acesse apenas o que precisa para atender e enviar o pedido.
+- Não copie listas de clientes para planilhas soltas, e não envie dados por e-mail sem necessidade.
+- Cuidado com o que escreve nas **Observações** de pedidos, envios e instruções dos agentes: não coloque dados sensíveis ou senhas.
+- As conversas do WhatsApp com o agente são processadas por um **provedor de IA externo** para gerar as respostas. Avise seus clientes, se a sua política de privacidade exigir.
+- **Ainda não há autoatendimento da LGPD**: o painel não tem exportação nem exclusão de dados de um cliente por conta própria. Se um titular pedir isso, fale com quem administra a plataforma.
+
+## O que a plataforma protege
+
+- **Separação entre empresas**: os dados de cada empresa ficam isolados no banco de dados. Uma empresa não enxerga a outra.
+- **Preços no servidor**: o valor de um pedido vem do seu catálogo; o comprador não consegue alterar o preço no carrinho.
+- **Chaves do Pagar.me**: guardadas criptografadas e vinculadas à sua empresa. A plataforma não guarda o dinheiro das suas vendas.
+- **Códigos secretos**: o código do link de acompanhamento e as senhas de webhook são guardados de forma embaralhada (só a versão embaralhada), por isso a plataforma não consegue mostrá-los de novo.
+- **Pagamentos conferidos**: um aviso do Pagar.me não basta. A plataforma confirma o pedido no Pagar.me com a sua chave, antes de marcá-lo como pago.
+- **Textos como texto**: nomes de produtos, descrições e o design da loja são tratados como texto simples, nunca como código. A IA propõe só escolhas de design, não HTML.
+- **Limites de uso**: há limites de tentativas por pessoa nas ações públicas da loja (checkout, link de pagamento, consulta de pedido) para barrar abuso.
+- **Registros sem dados pessoais**: os registros técnicos mascaram chaves, códigos e dados pessoais.
+- **Reembolsos só para quem decide**: apenas Proprietário e Administrador reembolsam. Cada reembolso exige uma confirmação, não pode ser repetido por engano e fica registrado.
+- **Registro de atividade**: toda mudança importante é gravada com quem fez e quando, em um registro que só cresce. Nada é editado nem apagado pelo painel ([Atividade](/manual/atividade/)).
+- **Suspensão pela plataforma**: em caso de abuso, a plataforma pode suspender uma empresa. É reversível e o motivo fica registrado ([Conta suspensa](/manual/conta-suspensa/)). A equipe da plataforma **não entra na sua conta se passando por você** e não lê os seus clientes nem os seus pedidos.
+- **Assistente de IA com trilhos**: o agente só enxerga a loja, o contato e a conversa do atendimento, e as regras da plataforma vêm antes das suas instruções.
+- **Acesso por IA com trilhos**: desligado por padrão e só o Proprietário liga; cada pessoa entra com a própria conta e a IA só faz o que a função dela permite, conferida a cada ação; a IA **nunca** faz reembolsos, mexe em assinatura, equipe, domínios nem credenciais; o texto escrito por compradores é marcado como dado; e tudo o que a IA muda fica em **Atividade** com o selo **IA** ([Acesso por IA](/manual/acesso-por-ia/)).
+
+## Se você encontrar um problema de segurança
+
+Não divulgue publicamente. Avise quem administra a plataforma e descreva o que viu, sem incluir senhas ou dados reais de clientes. A política de divulgação responsável da plataforma está descrita na [documentação para desenvolvedores](/docs/security/) (em inglês).

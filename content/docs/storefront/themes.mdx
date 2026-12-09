@@ -1,0 +1,115 @@
+---
+title: Store themes
+description: The StoreTheme design tokens, how a storefront applies them, preview tokens and limits.
+---
+
+A store's design is a **theme**: structured design tokens, not HTML or CSS. It is returned as `theme` by [`getStore`](/reference/public/#op-getStore). A storefront can apply it with a few
+CSS variables and presets. `theme: null` means the owner has not chosen a design: use the default look and `primaryColor` as the accent.
+
+<Callout type="note" title="Why tokens">
+Unknown fields, values outside the allowed lists and markup in texts are rejected when the theme is saved, and text colors are corrected to WCAG AA. A model's output (see the
+[AI design studio](/docs/ai-design-studio/)) can therefore never inject markup or scripts into a storefront. Render every theme text as plain text.
+</Callout>
+
+## `StoreTheme`
+
+```json schema=StoreTheme
+{
+  "version": 1,
+  "palette": {
+    "primary": "#7c2d12",
+    "accent": "#d97706",
+    "background": "#fffbeb",
+    "surface": "#ffffff",
+    "text": "#1c1917",
+    "muted": "#57534e"
+  },
+  "fontPair": "classic-serif",
+  "radius": "md",
+  "density": "comfortable",
+  "layout": { "header": "centered", "hero": "split", "grid": "grid-3", "card": "bordered", "footer": "columns" },
+  "hero": { "headline": "Ceramics made by hand", "subheadline": "Small batches from Foz do Iguacu", "ctaLabel": "See products" },
+  "sections": ["featured", "about", "benefits", "contact"],
+  "about": "A family workshop since 2012.",
+  "benefits": [
+    { "title": "Handmade", "text": "Every piece is unique" },
+    { "title": "Free pickup", "text": "At our workshop" }
+  ]
+}
+```
+
+| Field | Values and limits |
+| --- | --- |
+| `version` | `1` |
+| `palette` | `primary`, `accent`, `background`, `surface`, `text`, `muted`: each `#rrggbb` (lowercase) or `null` (use your default). |
+| `fontPair` | `modern-sans`, `classic-serif`, `humanist`, `rounded`, `elegant`, `tech`. System font stacks: no webfonts needed. |
+| `radius` | `none`, `sm`, `md`, `lg`, `full` |
+| `density` | `compact`, `comfortable`, `spacious` |
+| `layout.header` | `left`, `centered`, `minimal` |
+| `layout.hero` | `none`, `banner`, `split`, `centered` |
+| `layout.grid` | `grid-2`, `grid-3`, `grid-4`, `list` |
+| `layout.card` | `flat`, `bordered`, `shadow`, `overlay` |
+| `layout.footer` | `simple`, `columns` |
+| `hero` | `headline` (up to 80 characters), `subheadline` (up to 160, nullable), `ctaLabel` (up to 24) |
+| `sections` | Home sections below the hero, in order: `featured`, `about`, `benefits`, `contact` |
+| `about` | up to 500 characters, nullable |
+| `benefits` | up to 4 items: `title` (up to 30), `text` (up to 80) |
+
+## Applying a theme
+
+Map the palette to CSS variables on the store's root element and map the presets to classes or values of your own. Fall back to your defaults for every `null`.
+
+```ts title="apply-theme.ts"
+import type { StoreTheme } from "./storefront-client";
+
+const RADIUS: Record<StoreTheme["radius"], string> = { none: "0", sm: "4px", md: "8px", lg: "16px", full: "9999px" };
+
+const FONT_STACKS: Record<StoreTheme["fontPair"], string> = {
+  "modern-sans": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  "classic-serif": "Georgia, 'Times New Roman', serif",
+  humanist: "'Gill Sans', Seravek, Candara, sans-serif",
+  rounded: "ui-rounded, 'Hiragino Maru Gothic ProN', Quicksand, sans-serif",
+  elegant: "'Palatino Linotype', Palatino, 'Book Antiqua', serif",
+  tech: "ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace",
+};
+
+export function themeToCssVariables(theme: StoreTheme | null, fallbackPrimary: string | null): Record<string, string> {
+  if (!theme) return fallbackPrimary ? { "--brand": fallbackPrimary } : {};
+  const { palette } = theme;
+  const variables: Record<string, string | null> = {
+    "--brand": palette.primary ?? fallbackPrimary,
+    "--accent": palette.accent ?? palette.primary ?? fallbackPrimary,
+    "--bg": palette.background,
+    "--surface": palette.surface,
+    "--text": palette.text,
+    "--muted": palette.muted,
+    "--radius": RADIUS[theme.radius],
+    "--font": FONT_STACKS[theme.fontPair],
+  };
+  return Object.fromEntries(Object.entries(variables).filter((entry): entry is [string, string] => entry[1] !== null));
+}
+```
+
+```tsx
+// Server component: the variables are set on ONE element, never injected into a <style> tag
+<div style={themeToCssVariables(store.theme, store.primaryColor)} data-density={store.theme?.density}>
+  {children}
+</div>
+```
+
+The font stacks above are an example; the platform only fixes the six pair names. Density usually scales grid gaps, card padding and section spacing (`comfortable` is the neutral spacing).
+The `hero`, `grid`, `card`, `header` and `footer` presets pick the component variant, and `sections` is the order of the home page blocks below the hero; drop a section that has no content (for example `about` can
+fall back to the store `description`).
+
+## Design previews
+
+The dashboard lets owners see an unsaved design on the real storefront. It opens a page with `?preview=<token>`; the storefront resolves it with
+
+<Endpoint id="getThemePreview" />
+
+```bash
+curl "https://api.example.com/v1/public/stores/minha-loja/theme-preview?token=$PREVIEW_TOKEN"
+```
+
+The answer is `{ "theme": StoreTheme }`. Tokens are signed, short-lived (30 minutes) and valid for one store. Rules for a storefront: never cache the answer, show a clear "preview" banner,
+mark the page `noindex`, keep `?preview=` on internal links, and when the API answers `401` fall back to the published theme. Only allow your page to be framed by the dashboard's origin during a preview.

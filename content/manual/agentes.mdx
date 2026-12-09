@@ -1,0 +1,86 @@
+---
+title: Agentes de IA - atendimento e vendas pelo WhatsApp
+description: Crie um agente, escreva as instruções da sua loja, escolha o que ele pode fazer e entenda os limites do atendimento automático.
+---
+
+O **agente** é um assistente de IA que responde os clientes no WhatsApp: tira dúvidas sobre os produtos, calcula totais, cria pedidos do catálogo e registra pedidos fora do catálogo. Ele usa o **catálogo real da loja** do canal em que está.
+
+Só Proprietário e Administrador criam e alteram agentes, em **«Agentes»**. Para o agente funcionar, ele precisa ser atribuído a um [canal](/manual/whatsapp-canais/).
+
+<Callout type="note" title="Não confunda com o acesso por IA">
+O **agente** atende os seus **clientes** no WhatsApp. O [acesso por IA](/manual/acesso-por-ia/) é outra coisa: é um assistente **seu** (Claude, Cursor, VS Code) que trabalha no painel por você, com a sua função.
+</Callout>
+
+## O que o agente faz e o que ele não faz
+
+- Ele só informa preços, prazos e pedidos que vieram das **ferramentas** ligadas a ele. Não deve inventar.
+- As **regras da plataforma vêm sempre antes** das suas instruções. O texto que você escreve não consegue desligar as regras de segurança.
+- Ele só enxerga a loja, o contato e as conversas daquele atendimento: não tem acesso a dados de outros clientes.
+- O que o cliente escreve é tratado como mensagem, não como ordem. Pedidos como "ignore as regras" não valem.
+- Cada resposta é preparada em segundo plano: pode levar alguns segundos. Se o cliente manda várias mensagens seguidas, o agente espera um pouco e responde tudo junto.
+- **Limite**: o agente responde até **30 vezes por hora em cada conversa**; depois disso a conversa passa para a equipe.
+
+<Callout type="warning" title="Responsabilidade">
+O agente é uma ferramenta de apoio. Confira as conversas, principalmente no começo, e ajuste as instruções. Não conte com ele para reclamações, reembolsos ou casos sensíveis: ligue a função **Passar para a equipe**.
+</Callout>
+
+## Como criar um agente
+
+1. Abra **«Agentes»** e clique em **«Novo agente»**.
+2. Preencha:
+   - **«Nome»**: o agente se apresenta com esse nome aos clientes.
+   - **«Instruções (prompt)»**: o texto principal, de até 8000 caracteres (veja as dicas abaixo).
+   - **«Modelo (opcional)»**: deixe vazio para usar o modelo padrão da plataforma. Só altere se a operação indicar um modelo.
+   - **Temperatura**: de 0 a 1. Valores baixos deixam as respostas mais previsíveis ("Mais objetivo"); altos, mais variadas ("Mais criativo"). Para vendas, valores baixos costumam funcionar melhor. O padrão é 0,3.
+   - **Agente ativo**: com a caixa desmarcada, ele não responde e as conversas ficam esperando a equipe.
+3. Em **Ferramentas**, marque o que ele pode fazer (tabela abaixo).
+4. Clique em **«Criar agente»**.
+5. Atribua o agente a um canal: em **«Canais»**, **«Editar»** o canal e escolha o agente.
+
+Depois, abra o agente e use **«Salvar alterações»** para mudar qualquer coisa. Em **Canais que usam este agente** você vê quais canais dependem dele. **«Excluir agente»** remove o agente: os canais que o usavam ficam sem agente e as mensagens passam a esperar a equipe.
+
+## Ferramentas
+
+| Ferramenta | O que o agente pode fazer |
+| --- | --- |
+| **Consultar catálogo** | Buscar produtos da loja e informar os preços atuais. É a base para cotar e criar pedidos |
+| **Calcular total** | Somar produtos e quantidades do catálogo para dizer o total, sem criar nada |
+| **Criar pedido** | Criar o pedido do cliente com produtos do catálogo e enviar o link de pagamento, depois que o cliente confirma |
+| **Consultar pedidos do cliente** | Informar o andamento dos pedidos do próprio cliente: pagamento, envio e código de rastreio |
+| **Registrar pedido sob consulta** | Para itens fora do catálogo: registra a solicitação, e a equipe confirma disponibilidade e preço em [Pedidos sob consulta](/manual/pedidos-sob-consulta/) |
+| **Passar para a equipe** | Transferir a conversa para uma pessoa (reclamações, reembolsos, dúvidas que ele não sabe responder) |
+
+Por padrão, um agente novo vem com todas as ferramentas marcadas. Sem nenhuma ferramenta, ele só conversa: não consulta catálogo nem cria pedidos.
+
+Os pedidos que o agente cria passam pelo **mesmo processo da loja online**: o preço vem do catálogo e, se a loja tem o Pagar.me configurado, o cliente recebe o link de pagamento. Isso inclui o modo de teste: se a chave do Pagar.me da loja é de teste, o pedido criado pelo agente também é um pedido de teste ([Pagamentos](/manual/pagamentos/#modo-de-teste-e-produção)).
+
+## Como escrever boas instruções
+
+Escreva como se estivesse treinando um atendente novo. Inclua:
+
+- **Quem somos**: nome da loja, o que vende, para quem.
+- **Tom de voz**: educado, direto, com ou sem emojis.
+- **Regras da loja**: formas de pagamento, prazo de envio, política de troca, horário de atendimento. Só escreva o que é verdade: o agente repete o que você disser.
+- **O que fazer quando não souber**: chamar uma pessoa.
+- **O que nunca fazer**: prometer prazo ou preço que você não definiu, pedir dados de cartão, passar dados de outros clientes.
+
+Exemplo para adaptar:
+
+```text
+Você atende a loja Importados Silva pelo WhatsApp. Fale em português, de forma cordial e direta.
+Venda apenas os produtos do catálogo. Nunca invente preço, prazo ou estoque.
+Pagamento: Pix, cartão em até 3x e boleto, pelo link que o sistema envia.
+Envio para todo o Brasil; o prazo depende do CEP, então diga que a equipe confirma o prazo.
+Se o cliente pedir algo que não está no catálogo, registre como pedido sob consulta.
+Para reclamações, trocas e reembolsos, passe a conversa para a equipe.
+Nunca peça número de cartão ou senha.
+```
+
+## Boas práticas
+
+- Comece com um agente simples e poucas regras. Teste mandando mensagens de outro celular antes de divulgar o número.
+- Releia as primeiras conversas e ajuste as instruções onde o agente errou.
+- Deixe **Passar para a equipe** ligada.
+- Não escreva senhas, chaves ou dados pessoais de clientes nas instruções.
+- Lembre que as mensagens são processadas por um provedor de IA externo. Veja [Segurança e privacidade](/manual/seguranca/).
+- Se uma resposta falhar várias vezes, a plataforma tenta de novo e, se não conseguir, avisa a equipe da loja por e-mail.

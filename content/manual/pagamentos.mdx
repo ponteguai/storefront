@@ -1,0 +1,113 @@
+---
+title: Pagamentos - conectar o Pagar.me
+description: Como informar as chaves da sua conta Pagar.me, configurar o webhook, testar antes de vender e o que fazer com estornos e fraude.
+---
+
+Na Ponteguai o dinheiro das vendas vai **direto para a sua conta no Pagar.me**. A plataforma nunca recebe nem guarda o valor das suas vendas: ela usa a sua chave apenas para criar os links de pagamento e para conferir se o pagamento foi feito.
+
+Cada loja tem as suas próprias credenciais. Quem cuida disso é Proprietário ou Administrador, na aba **Pagamentos** da loja.
+
+## Antes de começar
+
+- Tenha uma conta ativa no Pagar.me.
+- Descubra a **chave secreta** da sua conta. Fica na área de chaves de API do painel do Pagar.me; o nome do menu pode mudar, então siga a ajuda do próprio Pagar.me. Chaves de teste (sandbox) começam com `sk_test_` e colocam a loja em [modo de teste](#modo-de-teste-e-produção); qualquer outra chave é tratada como de produção.
+- Peça a quem administra a plataforma para confirmar que o endereço público dela está configurado: é ele que aparece como "URL do webhook".
+
+<Callout type="warning" title="Cuide da chave secreta">
+Quem tem a chave secreta pode criar cobranças na sua conta. Não envie por e-mail nem por WhatsApp, e informe-a só nesta tela. A plataforma guarda a chave criptografada e **nunca mais a mostra**.
+</Callout>
+
+## Como conectar
+
+1. Abra **«Lojas»**, entre na loja e clique na aba **Pagamentos**.
+2. Em **Salvar credenciais**, preencha **«Chave secreta»** (a que começa com `sk_`). Opcionalmente, preencha **«Chave pública (opcional)»** (começa com `pk_`).
+3. Clique em **«Salvar credenciais»**.
+4. O selo no topo muda de **Não configurado** para **Configurado**, e aparece o cartão **Configure o webhook no Pagar.me** com três dados: **URL do webhook**, **Usuário do webhook** e **Senha do webhook**.
+5. **Copie os três dados agora.** A senha só aparece uma vez. Use os botões de copiar.
+6. No painel do Pagar.me, abra a área de webhooks e cadastre um endpoint com essa URL, usando **autenticação básica (Basic auth)** com o usuário e a senha copiados. Marque os eventos `order.paid`, `order.payment_failed`, `order.canceled`, `charge.paid`, `charge.payment_failed` e `charge.refunded`. Marque também `charge.partial_canceled`, usado nos reembolsos parciais.
+
+### Para que serve o webhook
+
+É o aviso que o Pagar.me manda para a plataforma quando um pagamento muda de situação. Sem ele, o pedido não vira **Pago** sozinho. Por segurança, a plataforma não confia só no aviso: ela consulta o pedido no Pagar.me com a sua chave e só marca como pago se a situação, a loja e o valor conferem.
+
+<Callout type="warning" title="Salvar de novo gera uma senha nova">
+Se você clicar em **«Salvar credenciais»** outra vez (por exemplo, para trocar a chave), o painel gera um novo usuário e uma nova senha de webhook. Atualize os dados no Pagar.me logo em seguida, ou os pagamentos deixarão de ser reconhecidos. Se perder a senha, é o mesmo caminho: salve de novo para gerar outra.
+</Callout>
+
+Depois de configurado, a tela mostra a chave secreta mascarada, a chave pública, o usuário do webhook e a data da última atualização.
+
+## Modo de teste e produção
+
+A Ponteguai tem um só ambiente para as empresas: a loja que você publica já é a de produção. Para ensaiar uma compra sem cobrar ninguém, use uma **chave de teste** do Pagar.me. A plataforma reconhece o tipo da chave sozinha, no momento em que você a salva:
+
+- chave que **começa com `sk_test_`** (em minúsculas, sem espaços na frente): a loja entra em **modo de teste**;
+- **qualquer outra** chave: a loja é de **produção**. Isso inclui chaves digitadas com outras letras maiúsculas ou em outro formato: na dúvida, a plataforma trata como produção.
+
+A plataforma guarda apenas esse tipo (teste ou produção) junto da chave criptografada; a chave em si continua sem nunca ser mostrada. Salvar a chave de novo calcula o tipo outra vez.
+
+### Como testar
+
+1. Conecte uma **chave de teste** do Pagar.me e cadastre o webhook como descrito acima. Ao salvar, o painel mostra o resultado da detecção (por exemplo, que a loja está em modo de teste). Na aba **Pagamentos** aparece o selo **«Chave de teste (sandbox)»** com uma explicação do que muda, e a loja ganha o selo **«Modo de teste»** no topo da página e na lista **«Lojas»**.
+2. Publique um produto e faça uma compra na loja, como se fosse um cliente (veja o [checklist de lançamento](/manual/checklist-de-lancamento/)). A loja mostra um aviso de modo de teste para quem compra.
+3. Pague na página do Pagar.me com um meio de pagamento de teste, conforme a documentação do Pagar.me.
+4. Volte ao painel: o pedido, marcado como **Teste**, deve passar de **Aguardando pagamento** para **Pago**, e o pagamento aparece como **Pago** no cartão Pagamento do pedido.
+5. Quando estiver tudo certo, volte à aba **Pagamentos**, salve a **chave de produção** e atualize o webhook no Pagar.me com os novos dados (veja o aviso acima). Ao salvar, o painel avisa que a loja saiu do modo de teste e que os pedidos novos serão reais; a aba passa a mostrar o selo **«Chave de produção»**.
+
+<Callout type="warning" title="Loja aberta com chave de teste">
+Se a loja está **Ativa** e acessível a clientes (por endereço da plataforma ou domínio próprio) enquanto a chave é de teste, o painel avisa: "Esta loja ainda usa chave de teste: compras reais não serão cobradas". Compras feitas por clientes de verdade nessa situação **não são cobradas**. Troque para a chave de produção antes de divulgar a loja.
+</Callout>
+
+### O que muda no modo de teste
+
+- **Pedido de teste**: todo pedido feito pela loja online enquanto ela está em modo de teste nasce marcado como **Teste**. A marca é definida na criação do pedido e **nunca muda depois**, nem se você trocar a chave.
+- **Dinheiro**: pedidos de teste **não entram no faturamento** do painel (a **Receita** e as contagens de pedidos do **«Início»**; os pedidos de teste são contados à parte) e **não entram na base da taxa da plataforma**. Veja [Assinatura e cobrança](/manual/assinatura/).
+- **Quem compra vê o aviso**: a página da loja e o acompanhamento do pedido avisam que é um teste e que nenhum pagamento real é cobrado.
+- **Buscadores**: a página da loja em modo de teste pede aos buscadores para não ser indexada (`noindex`). Isso deixa de valer depois que você troca para a chave de produção, mas a atualização pelos buscadores não é imediata.
+
+### O que não muda
+
+- **Os e-mails continuam saindo** para o comprador (confirmação, envio, reembolso), porque você precisa ver como ficam. Os de pedidos de teste têm o assunto começando por **[TESTE]** e uma primeira linha dizendo que é um pedido de teste. O aviso de novo pedido para a equipe também é marcado.
+- **O pagamento é no sandbox do Pagar.me**: nenhum dinheiro real é cobrado. Os **reembolsos** de um pedido de teste também são feitos no sandbox.
+- O fluxo é o mesmo da produção: webhook, link de pagamento, envios, rastreio e histórico de **«Atividade»** funcionam normalmente.
+- Pedidos criados **por você ou pela equipe** no painel (e os que vêm de pedidos sob consulta aprovados) **nunca são de teste**, mesmo numa loja em modo de teste: são informados por quem os cria, e entram no faturamento como qualquer pedido manual. O mesmo vale para lojas sem credenciais salvas.
+
+### Trocar de chave
+
+Salve a nova chave na aba **Pagamentos**; e lembre de atualizar o webhook no Pagar.me, porque a senha muda (veja o aviso acima). Os pedidos **novos** seguem o tipo da nova chave. Os pedidos **antigos mantêm a marca** que tinham: um pedido de teste continua **Teste** no histórico para sempre, e um pedido real continua real.
+
+O aviso de teste na loja pública pode demorar **até 1 minuto** para sumir (ou aparecer) depois da troca.
+
+<Callout type="note" title="Contas anteriores ao modo de teste">
+Chaves salvas antes do lançamento do modo de teste são tratadas como de produção até a operação da plataforma fazer a conferência delas. Se a sua loja usa uma chave `sk_test_` e não mostra o modo de teste, salve a chave de novo ou fale com quem administra a plataforma.
+</Callout>
+
+### Ver e filtrar os pedidos de teste
+
+Em **«Pedidos»**, os pedidos de teste trazem a marca **Teste** na lista e na página do pedido (que também mostra um aviso de pedido de teste: pagamento sandbox, fora do faturamento). Um filtro permite ver **«Pedidos: todos»** (o padrão: nada some da lista), **«Pedidos: só reais»** ou **«Pedidos: só de teste»**. O **«Início»** informa quantos pedidos de teste ficaram de fora dos números. Veja [Pedidos](/manual/pedidos/).
+
+## Quais formas de pagamento o comprador vê
+
+Quem escolhe é o link de pagamento. Os pedidos feitos na loja online recebem o link pronto. Nos pedidos criados por você, ao gerar o link você escolhe Pix, Cartão de crédito e Boleto, e o máximo de parcelas (veja [Pedidos](/manual/pedidos/#link-de-pagamento)). Quais meios realmente funcionam depende do que está ativo na sua conta Pagar.me.
+
+## Estornos, reembolsos e fraude
+
+Tudo isso acontece **na sua conta Pagar.me**, não na Ponteguai:
+
+- **Estorno ou reembolso**: use o botão **«Reembolsar»** na página do pedido (Proprietário e Administrador). A Ponteguai manda o pedido de devolução ao Pagar.me, com a chave desta loja, e o dinheiro sai da **sua conta Pagar.me**. Veja [Reembolsos](/manual/reembolsos/). Se você devolver o dinheiro direto no painel do Pagar.me, a plataforma fica sabendo pelo webhook e registra o reembolso como **Feito direto no Pagar.me**.
+- **Webhook de reembolso**: para a plataforma receber esses avisos, o webhook no Pagar.me precisa ter os eventos `charge.refunded` e `charge.partial_canceled`. O painel da loja lista só `charge.refunded`, mas a plataforma também usa `charge.partial_canceled` (reembolsos parciais). Marque os dois.
+- **Pedidos reembolsados e a taxa**: o faturamento da taxa da plataforma é líquido de reembolsos. Veja [Assinatura e cobrança](/manual/assinatura/).
+- **Pedido cancelado, mas pago depois**: se um pedido já cancelado for pago pelo link, ele **continua cancelado**, e o pagamento aparece como pago para que você saiba que precisa reembolsar.
+- **Fraude e contestação (chargeback)**: a análise de risco e as contestações são do Pagar.me. A Ponteguai não tem telas para isso. Acompanhe pelo painel do Pagar.me.
+- **Entrega e atendimento**: continuam sendo de vocês. Pagamento aprovado não significa envio feito.
+
+## O que fazer se algo der errado
+
+| Mensagem ou sintoma | O que fazer |
+| --- | --- |
+| "Configure as credenciais do Pagar.me desta loja (aba Pagamentos) antes de gerar o link." | Salve a chave secreta na aba **Pagamentos** da loja do pedido |
+| "O provedor externo não respondeu como esperado. Tente novamente em instantes." | Tente de novo. Se persistir, confirme se a chave está correta e se é do ambiente certo (teste ou produção) e salve de novo |
+| "Itens com preço zero não podem ser cobrados por link de pagamento." | Corrija o preço do item, ou marque o pedido como pago manualmente se foi pago por fora |
+| O cliente pagou e o pedido continua **Aguardando pagamento** | Confira no Pagar.me se o webhook foi entregue (deve responder com sucesso). Se a URL, o usuário ou a senha estiverem errados, atualize e peça o reenvio do evento. Enquanto isso, você pode usar **«Marcar como pago»** no pedido |
+| O webhook não chega ao Pagar.me | A URL precisa ser pública. Se a "URL do webhook" aparecer incompleta ou o painel disser que a URL pública não está configurada, fale com quem administra a plataforma |
+
+Para os pedidos que você recebe por fora do link (Pix direto, dinheiro, transferência), use **«Marcar como pago»** no pedido.

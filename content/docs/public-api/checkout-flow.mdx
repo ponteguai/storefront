@@ -1,0 +1,257 @@
+---
+title: Checkout flow
+description: List and search products, quote a cart, place an order with an idempotency key, send the buyer to pay and follow the order, end to end.
+---
+
+## Overview
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor B as Buyer (browser)
+  participant S as Your storefront
+  participant API as Ponteguai public API
+  participant PG as Payment page (tenant's Pagar.me)
+  B->>S: open the store
+  S->>API: GET /v1/public/stores/{slug} (profile and theme)
+  S->>API: GET /v1/public/stores/{slug}/products?limit=24&q=...
+  API-->>S: products + X-Total-Count
+  B->>S: change the cart
+  S->>API: POST /v1/public/stores/{slug}/quote
+  API-->>S: lines and totalCents (server prices)
+  B->>S: fill name, contact and address, press "Place order"
+  S->>API: POST /v1/public/stores/{slug}/checkout (Idempotency-Key)
+  API-->>S: 201 reference, token (shown once), checkoutUrl
+  S->>S: save the token in the browser, then clear the cart
+  S->>PG: redirect the buyer to checkoutUrl
+  B->>PG: pays (card, Pix or boleto)
+  B->>S: opens /order page
+  S->>API: GET /v1/public/orders/{token}
+  API-->>S: status, shipments (tracking code, link, timeline), payment, refund
+```
+
+Everything the buyer does against the API (quote, checkout, tracking, payment link) should be called **from the browser**: rate limits are per client IP,
+see [Rate limits](/docs/public-api/overview/#rate-limits).
+
+The examples use the [typed client](/docs/getting-started/#4-use-the-typed-client). Set it up once:
+
+```ts
+import { createStorefrontClient } from "./storefront-client";
+
+const shop = createStorefrontClient({ baseUrl: "https://api.example.com", slug: "minha-loja" });
+```
+
+## 1. List and search products
+
+<Endpoint id="listProducts" />
+
+```bash
+curl -i "https://api.example.com/v1/public/stores/minha-loja/products?q=mug&limit=24&offset=0"
+```
+
+```ts
+const page = await shop.listProducts({ q: "mug", limit: 24, offset: 0 });
+// page.items: Product[]; page.total: number | null (X-Total-Count)
+```
+
+Debounce the search box (for example 300 ms) and keep `limit` at 24 or less per request. For a detail page use [`getProduct`](/reference/public/#op-getProduct):
+
+```bash
+curl https://api.example.com/v1/public/stores/minha-loja/products/0b9f6c8e-5d2a-4c1e-9a77-3f1d2c4b5a60
+```
+
+## 2. Quote the cart
+
+<Endpoint id="quoteCart" />
+
+```bash
+curl -X POST https://api.example.com/v1/public/stores/minha-loja/quote \
+  -H "content-type: application/json" \
+  -d '{"items":[{"productId":"0b9f6c8e-5d2a-4c1e-9a77-3f1d2c4b5a60","quantity":2}]}'
+```
+
+```json schema=QuoteRequest
+{ "items": [{ "productId": "0b9f6c8e-5d2a-4c1e-9a77-3f1d2c4b5a60", "quantity": 2 }] }
+```
+
+```json schema=Quote
+{
+  "lines": [
+    {
+      "productId": "0b9f6c8e-5d2a-4c1e-9a77-3f1d2c4b5a60",
+      "name": "Stoneware mug",
+      "quantity": 2,
+      "unitPriceCents": 8900,
+      "lineTotalCents": 17800
+    }
+  ],
+  "totalCents": 17800,
+  "currency": "BRL"
+}
+```
+
+```ts
+const quote = await shop.quoteCart([{ productId: "0b9f6c8e-5d2a-4c1e-9a77-3f1d2c4b5a60", quantity: 2 }]);
+```
+
+A quote has no side effects, so call it whenever the cart changes (debounced) and show the **returned** lines and total, never numbers computed locally.
+Limits: 1 to 50 lines, 1 to 1000 units per product; repeated products are merged. A `400` means the cart is empty, a quantity is invalid or a product is no longer available in this store.
+
+## 3. Place the order
+
+<Endpoint id="checkout" />
+
+At least a `customer.name` and one of `customer.email` or `customer.phone` (with country code) are required. `shippingAddress` is optional: omit it for pickup at the store.
+
+```bash
+curl -X POST https://api.example.com/v1/public/stores/minha-loja/checkout \
+  -H "content-type: application/json" \
+  -H "Idempotency-Key: 6f1c1a52-6c0e-4c63-8d79-0f8a5a1b7c11" \
+  -d @checkout.json
+```
+
+```json schema=CheckoutRequest title="checkout.json"
+{
+  "items": [{ "productId": "0b9f6c8e-5d2a-4c1e-9a77-3f1d2c4b5a60", "quantity": 2 }],
+  "customer": { "name": "Maria Souza", "email": "maria@example.com", "phone": "+55 45 99999-0000" },
+  "notes": "Please gift wrap",
+  "shippingAddress": {
+    "recipientName": "Maria Souza",
+    "postalCode": "85851-000",
+    "street": "Av. Brasil",
+    "number": "1000",
+    "complement": "Apto 12",
+    "neighborhood": "Centro",
+    "city": "Foz do Iguacu",
+    "state": "PR"
+  }
+}
+```
+
+```json schema=CheckoutResult
+{
+  "reference": "A1B2C3D4",
+  "token": "k3Jq8vZ0mR2xN7bYtP5wL9cHdA4sUeG1fXoV6iKnTzE",
+  "status": "pending_payment",
+  "totalCents": 17800,
+  "items": [{ "description": "Stoneware mug", "quantity": 2, "unitPriceCents": 8900 }],
+  "checkoutUrl": "https://pay.example.com/link/abc123",
+  "paymentIssue": null,
+  "isTest": false
+}
+```
+
+```ts
+import { rememberOrderToken } from "./cart";
+
+const idempotencyKey = crypto.randomUUID(); // once per attempt of this exact cart
+
+const order = await shop.checkout(
+  {
+    items: [{ productId: "0b9f6c8e-5d2a-4c1e-9a77-3f1d2c4b5a60", quantity: 2 }],
+    customer: { name: "Maria Souza", email: "maria@example.com" },
+  },
+  idempotencyKey,
+);
+
+rememberOrderToken("minha-loja", order.token); // first: it is shown only once
+// then clear the cart, then send the buyer to pay (next section)
+```
+
+`isTest` tells whether this order was placed while the store was in [test mode](/docs/concepts/#test-mode): the store's gateway key is a sandbox key, no real
+payment is charged, and the order never counts as revenue or toward the platform fee. Decide it **from the answer** (and from `testMode` of the store profile you
+loaded to render the page), not from your own configuration: the tenant can switch keys at any time and a profile can lag a switch by up to 60 seconds.
+
+```ts
+if (order.isTest) showNotice("Test order: no real payment will be charged.");
+```
+
+### Idempotency
+
+Create the `Idempotency-Key` **once per attempt** and keep it (for example in `sessionStorage`) so a double click, a network retry or a page reload re-sends the same key.
+The API then returns the original order (including its `token`) instead of creating another one. Because the *original* order is replayed for a repeated key, **any change**
+to the cart, the contact data, the address or the notes needs a **new** key. A key is 8 to 100 characters.
+
+## 4. Pay
+
+When `checkoutUrl` is set, send the buyer there:
+
+```ts
+if (order.checkoutUrl) {
+  window.location.assign(order.checkoutUrl);
+} else {
+  // paymentIssue is "not_available" (the store has no online payment) or "gateway_error" (temporary)
+  window.location.assign(`/order?ref=${encodeURIComponent(order.reference)}`);
+}
+```
+
+The order exists either way. With `paymentIssue` set, show the `reference`, explain that the store will get in touch, and offer a retry on the order page. To get a new
+link (also when the old one expired) call `createPaymentLink`:
+
+<Endpoint id="createPaymentLink" />
+
+```bash
+curl -X POST https://api.example.com/v1/public/orders/$TOKEN/payment-link \
+  -H "content-type: application/json" -d '{"acceptedMethods":["pix","credit_card"],"maxInstallments":3}'
+```
+
+```json schema=PaymentLinkRequest
+{ "acceptedMethods": ["pix", "credit_card"], "maxInstallments": 3 }
+```
+
+```ts
+const url = await shop.createPaymentLink(order.token, { acceptedMethods: ["pix", "credit_card"], maxInstallments: 3 });
+if (url) window.location.assign(url);
+```
+
+`422` means the order is not waiting for payment or the store has no gateway; `502` means the payment provider is unavailable, so try again later. Both body fields are optional.
+
+## 5. Track the order
+
+<Endpoint id="getOrder" />
+
+```bash
+curl https://api.example.com/v1/public/orders/$TOKEN
+```
+
+```ts
+const current = await shop.getOrder(order.token);
+console.log(current.status, current.payment?.status, current.refund?.status ?? "no refund");
+for (const shipment of current.shipments) {
+  console.log(shipment.trackingCode, shipment.trackingUrl, shipment.events[0]?.description);
+}
+```
+
+Statuses, shipments (tracking link and timeline), refunds and the tracking page are covered in [Order tracking](/docs/public-api/order-tracking/). After checkout the order moves from `pending_payment` to `paid` when the payment provider confirms it, then follows the shipments; if the store refunds it, the payment becomes `partially_refunded` or `refunded` and the `refund` object appears ([Refunds and order lifecycle](/docs/public-api/order-tracking/#refunds-and-order-lifecycle)).
+
+## Test mode
+
+When `GET /v1/public/stores/{slug}` answers `testMode: true`, the tenant is rehearsing with a Pagar.me sandbox key. Your checkout keeps working unchanged (same calls, same
+`Idempotency-Key` rules), but:
+
+- show a visible notice on every page and next to the "Place order" button ("Test mode: no real payment is charged");
+- add `<meta name="robots" content="noindex">` (or the equivalent header) to the store's pages;
+- the checkout answer and [`getOrder`](/reference/public/#op-getOrder) carry `isTest: true`; show it on the confirmation and on the tracking page;
+- the buyer e-mails are still sent, with `[TESTE] ` in the subject.
+
+Do not cache the profile for more than a minute on your side, or the notice will outlive the switch to the production key. See [Test mode](/docs/concepts/#test-mode) and [Building a storefront](/docs/storefront/building/#test-mode).
+
+## Putting it together
+
+```ts title="place-order.ts"
+import { rememberOrderToken } from "./cart";
+import { StorefrontError, type CheckoutRequest, type StorefrontClient } from "./storefront-client";
+
+export async function placeOrder(shop: StorefrontClient, slug: string, input: CheckoutRequest, idempotencyKey: string): Promise<string> {
+  try {
+    const order = await shop.checkout(input, idempotencyKey);
+    rememberOrderToken(slug, order.token);
+    return order.checkoutUrl ?? `/order?ref=${order.reference}`;
+  } catch (error) {
+    if (error instanceof StorefrontError && error.status === 429) {
+      throw new Error(`Too many attempts. Try again in ${error.retryAfterSeconds ?? 30} seconds.`);
+    }
+    throw error;
+  }
+}
+```

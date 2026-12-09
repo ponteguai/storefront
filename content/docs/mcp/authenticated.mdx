@@ -1,0 +1,285 @@
+---
+title: Authenticated MCP (manage your store with AI)
+description: The MCP server inside the API that lets Claude, Cursor or VS Code operate a company's shop with the signed-in user's own role - OAuth through Clerk, opt-in per company, the 27 tools, limits, errors and the security model.
+---
+
+The **authenticated MCP server** lives **inside the Ponteguai API** at `https://api.<platform domain>/mcp`. AI clients such as Claude, Cursor and VS Code connect to it, the user **signs in from the AI client** (OAuth through Clerk) and the assistant then **operates a company's shop**
+with that user's own role: it can list and create products, update orders and shipments, edit customers and store settings, and handle off-catalog order requests. It calls the same use cases as the dashboard, so validation, plan limits, buyer e-mails and the
+[audit trail](#audit-trail) apply exactly as they do there.
+
+It is **not** the public read-only server that helps you *build a storefront* (`ponteguai-mcp`, see the [overview](/docs/mcp/overview/)). That one has no login and no write tools; this one acts for a person and writes.
+
+<Callout type="warning" title="Off by default, and not verified end to end here">
+The platform must switch the server on (`MCP_ENABLED`, default **off**: `/mcp` answers `404`) **and** each company's owner must opt in (default **off**). The behavior below comes from the API's own documentation and tests, which exercised the server with the
+official MCP SDK client against a stand-in token verifier. The real consent flow of Claude, Cursor and VS Code, and Clerk's real token format, were **not** verified together with a live Clerk instance: do one real sign-in from each client before relying on it.
+</Callout>
+
+## How it works
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant C as AI client (Claude, Cursor, VS Code)
+  participant A as Ponteguai API (/mcp)
+  participant K as Clerk (OAuth server)
+  C->>A: POST /mcp (no token)
+  A-->>C: 401 + WWW-Authenticate (resource_metadata)
+  C->>A: GET /.well-known/oauth-protected-resource/mcp
+  A-->>C: resource and authorization server (Clerk)
+  C->>K: register, authorize (resource = the MCP URL)
+  U->>K: sign in and consent in the browser
+  K-->>C: access token (audience = the MCP URL)
+  C->>A: POST /mcp tools/call + Bearer token
+  A->>K: verify the token (audience, scope)
+  A->>A: company, role, opt-in and limits checked on this call
+  A-->>C: result (text + structured content)
+```
+
+- **OAuth through Clerk.** The client discovers the authorization server from the API's metadata, registers itself and sends the user to Clerk to sign in and approve. The access token is **bound to the MCP URL** (its `aud` claim) and carries the `profile` scope; the API refuses any token that does not carry that audience.
+- **Per-user permissions.** The token identifies a **user**, never a company or a role. On every call the API reads the user's current memberships from the database and applies the [role matrix](#roles-and-permissions) of the dashboard. A role change or a removal takes effect on the next call.
+- **Per-company opt-in.** A company is reachable only while its **owner** has switched AI access on (`tenants.ai_access_enabled`, default off, owner-only permission `ai_access:manage`). With it off, every tool except `whoami` and `list_tenants` answers `ai_access_disabled`.
+- **Stateless.** Streamable HTTP over `POST`; every request gets a fresh MCP server, no session is kept (other methods answer `405`).
+- **Audited.** Every change is written to the audit log with actor type `mcp`, see [Audit trail](#audit-trail).
+
+## Connection URL
+
+Clients connect to the API host, path `/mcp`:
+
+```text
+https://api.<platform domain>/mcp
+```
+
+The exact address is the `MCP_RESOURCE_URL` the platform configured: https in production, path exactly `/mcp`. The owner finds it in the dashboard (the *Conectar IA* page) and through the API as `mcp.url`:
+
+<Endpoint id="getAiAccess" api="dashboard" />
+<Endpoint id="setAiAccess" api="dashboard" />
+
+Both need the permission `ai_access:manage` (**owner only**). `PATCH` takes `{ "enabled": true | false }`, takes effect on the next tool call of every connected client and is audited as `tenant.ai_access_changed`.
+
+```json schema=dashboard:AiAccess
+{
+  "enabled": true,
+  "updatedAt": "2026-03-14T15:04:06.000Z",
+  "mcp": { "available": true, "url": "https://api.example.com/mcp" }
+}
+```
+
+`mcp.available` is `false` (and `url` is `null`) while the platform has the server switched off.
+
+The server also publishes the standard OAuth discovery document (public, no token) at `GET /.well-known/oauth-protected-resource/mcp`: `resource`, `authorization_servers` (Clerk's Frontend API), `scopes_supported: ["profile"]` and `bearer_methods_supported: ["header"]`.
+
+## Connect a client
+
+Replace `https://api.example.com/mcp` with your URL. Each client opens a browser page where you sign in with your Ponteguai account.
+
+| Client | How |
+| --- | --- |
+| **Claude** (claude.ai, Desktop) | *Settings → Connectors → Add custom connector*, name `Ponteguai`, URL `https://api.example.com/mcp`, then sign in when asked. **Claude Code:** `claude mcp add --transport http ponteguai https://api.example.com/mcp`. |
+| **Cursor** | `.cursor/mcp.json` (project) or `~/.cursor/mcp.json`, then *Connect* in Cursor's MCP settings. |
+| **VS Code** | `.vscode/mcp.json`, then *Start* the server and sign in. |
+| **stdio-only clients** | `mcp-remote` as the stdio command. **Untested here:** a third-party bridge, the user's responsibility. |
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "ponteguai": { "url": "https://api.example.com/mcp" }
+  }
+}
+```
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "ponteguai": { "type": "http", "url": "https://api.example.com/mcp" }
+  }
+}
+```
+
+```json title="stdio-only client (mcp-remote, untested)"
+{
+  "command": "npx",
+  "args": ["-y", "mcp-remote", "https://api.example.com/mcp"]
+}
+```
+
+<Callout type="note" title="Client formats">
+The client file layouts follow the clients' documented MCP configuration formats at the time of writing and were not exercised against every client version: check your client's documentation if a connection is not picked up.
+</Callout>
+
+## Which company a call acts in
+
+Companies are rows in the platform's database, not Clerk organizations, so the token never says which one. Every company tool takes an optional `tenantId`, resolved **on every call** from the user's current memberships:
+
+| Situation | Result |
+| --- | --- |
+| The user belongs to exactly one company | It is used implicitly. |
+| Several companies and no `tenantId` | `tenant_required`, listing them (`list_tenants` returns the same list with roles and the AI-access state). |
+| No company | `no_company`. |
+| A `tenantId` that is not one of the user's companies | `tenant_not_found`, indistinguishable from an id that does not exist. |
+| A suspended company | `tenant_suspended`, with the platform's reason (like the dashboard). |
+
+## Tools
+
+27 tools. Hints: **R** read-only, **D** destructive or irreversible (clients should ask for confirmation), **I** idempotent, **W** talks to the outside world (e-mails a buyer), **U** returns text written by buyers or third parties (`untrusted: true` with a notice, see [Security model](#security-model)).
+
+| Tool | What it does | Permission | Mode | Hints |
+| --- | --- | --- | --- | --- |
+| `whoami` | The signed-in user, their companies, roles and AI-access state | none (works with AI access off) | read | R I |
+| `list_tenants` | The user's companies, roles and AI-access state | none (works with AI access off) | read | R I |
+| `list_stores` | Stores of the company, each with `paymentsMode`: `test` (sandbox key), `live` or `none` (no gateway credentials) | `read` | read | R I |
+| `get_store` | Store profile and settings, with `paymentsMode` | `read` | read | R I |
+| `get_theme` | The saved design and the allowed theme values | `read` | read | R I |
+| `list_products` | Catalog, filtered by text, status or store, paged with totals | `read` | read | R I |
+| `get_product` | One product | `read` | read | R I |
+| `list_orders` | Orders by status, payment status, store, customer, text, period and `test` (`all` by default, `exclude` or `only`); each order carries `isTest` | `read` | read | R I U |
+| `get_order` | An order (with `isTest`) with shipments and timeline, payments and a **read-only** refund summary | `read` | read | R I U |
+| `list_customers` | Customers | `read` | read | R I U |
+| `get_customer` | One customer | `read` | read | R I U |
+| `list_order_requests` | Off-catalog requests proposed by the WhatsApp agents | `read` | read | R I U |
+| `get_order_request` | One request | `read` | read | R I U |
+| `list_carriers` | Carrier codes and tracking-code examples | `read` | read | R I |
+| `preview_theme` | A signed 30-minute link that shows an **unsaved** design on the storefront (nothing is saved) | `stores:manage` | read | R I |
+| `create_product` | Create an active product (it still has to be published in a store from the dashboard to be sold there; a duplicate SKU is a `conflict`) | `catalog:write` | write | |
+| `update_product` | Change product fields | `catalog:write` | write | I |
+| `set_product_active` | Deactivate or activate a product (**no hard delete**) | `catalog:write` | write | I |
+| `update_order_status` | Mark `paid` (manual) or `cancelled` (irreversible); the status machine decides | `orders:write` | write | D I |
+| `create_shipment` | Allocate order items to a shipment | `shipments:write` | write | U |
+| `update_shipment` | Carrier, tracking code (format validated, `force` overrides), estimate and status; e-mails the buyer once per event | `shipments:write` | write | I W U |
+| `add_shipment_event` | A timeline note (`visibleToBuyer`) | `orders:write` | write | U |
+| `update_customer` | Name, phone, e-mail and kind | `customers:write` | write | I U |
+| `update_store_settings` | Name, description, logo, brand color, contact, buyer-notification switches and `allowedOrigins` (not status, slug or domains) | `stores:manage` | write | I |
+| `update_theme` | Publish a structured theme (strict schema and contrast rules) or `null` to remove it | `stores:manage` | write | D I |
+| `approve_order_request` | Price every item (unit prices in centavos, one per requested item) and create the real order, pending payment; a request can be decided only once | `orders:write` | write | D |
+| `reject_order_request` | Turn a request down, with an optional note kept in the audit trail | `orders:write` | write | D |
+
+### Test mode in the tools
+
+A store whose Pagar.me key is a sandbox key is in [test mode](/docs/concepts/#test-mode). `list_stores` and `get_store` report it as `paymentsMode` (`test`, `live` or `none`); orders carry `isTest`, and `list_orders` takes an optional `test` argument (`all` by default, `exclude` hides test orders, `only` lists just them; `total` follows it). Test orders are not revenue and not part of the platform fee base, so an assistant that sums orders should exclude them. The flag is set when the order is created and no tool changes it. Orders an assistant creates (`approve_order_request`) are always live, like any order created by staff, and the credentials (and so the mode) are never reachable from MCP.
+
+**Deliberately not available:** refunds (money movement), billing, checkout and the billing portal, team members and invitations, domains, payment and carrier credentials, uploads, the AI-access switch itself, audit export, platform admin and hard deletes.
+
+Inputs are strict schemas with a description on every field (unknown fields are rejected). Outputs are text **plus** `structuredContent`, small and paged (`limit` 1-50, default 20, with `total` and `hasMore`), and carry no tenant ids or secrets. No write tool has an idempotency key: a repeated
+`create_*` call creates again (or fails with `conflict` on a duplicate SKU).
+
+## Roles and permissions
+
+Every dashboard operation declares the permission it needs, and each tenant role maps to a set of permissions. The MCP tools reuse the same matrix: a tool runs only if the signed-in user's role holds the permission that the equivalent dashboard action needs. The role is read from the database on every call, so a role change applies immediately.
+
+| Permission | owner | admin | operator | support |
+| --- | :---: | :---: | :---: | :---: |
+| `read` | yes | yes | yes | yes |
+| `catalog:write` | yes | yes | yes | |
+| `customers:write` | yes | yes | yes | |
+| `orders:write` | yes | yes | yes | |
+| `orders:refund` | yes | yes | | |
+| `shipments:write` | yes | yes | yes | yes |
+| `conversations:write` | yes | yes | yes | yes |
+| `stores:manage` | yes | yes | | |
+| `payments:manage` | yes | yes | | |
+| `billing:manage` | yes | yes | | |
+| `team:manage` | yes | yes | | |
+| `channels:manage` | yes | yes | | |
+| `audit:read` | yes | yes | | |
+| `ai_access:manage` | yes | | | |
+
+A tenant always keeps at least one owner, even under concurrent changes.
+
+Of these, the audit, refund, billing, team, payments and channels permissions are not reachable through MCP at all: no tool needs them. What the tools use:
+
+| Permission | owner | admin | operator | support |
+| --- | :---: | :---: | :---: | :---: |
+| `read` tools | yes | yes | yes | yes |
+| `catalog:write`, `customers:write` and `orders:write` tools | yes | yes | yes | |
+| `shipments:write` tools (`create_shipment`, `update_shipment`) | yes | yes | yes | yes |
+| `stores:manage` tools (`update_store_settings`, `update_theme`, `preview_theme`) | yes | yes | | |
+
+The switch itself (`ai_access:manage`) is **owner only**, not even admins.
+
+## Errors
+
+A tool failure is a result with `isError: true` and `structuredContent: { error: { code, message, details? } }`. Nothing from an internal error reaches the client.
+
+| Code | Meaning |
+| --- | --- |
+| `invalid_input`, `unknown_tool` | The arguments do not match the tool's schema, or the tool does not exist. |
+| `no_company`, `tenant_required`, `tenant_not_found` | Company selection, see [above](#which-company-a-call-acts-in). |
+| `forbidden` | The user's role lacks the permission. |
+| `ai_access_disabled` | The company's owner has not enabled AI access. "AI access is disabled for this company; the owner can enable it in the dashboard." |
+| `tenant_suspended` | The platform suspended the company; the reason is included. |
+| `rate_limited` | A per user-and-company limit was hit. |
+| `validation_error`, `not_found`, `conflict`, `business_rule_violation`, `plan_limit_reached` | The dashboard's own error kinds, from the use case that ran. |
+| `service_unavailable` | A dependency is down. |
+| `response_too_large` | The answer would exceed 60,000 characters: narrow the query. |
+| `internal_error` | Generic. |
+
+HTTP-level behavior (before any tool runs):
+
+| Status | When |
+| --- | --- |
+| `401` | No or invalid token, with `WWW-Authenticate: Bearer resource_metadata="<origin>/.well-known/oauth-protected-resource/mcp", scope="profile"` (plus `error="invalid_token"` for a bad token). The body never says which check failed. |
+| `403` | `insufficient_scope`: the token lacks the `profile` scope. |
+| `404` | The platform switch (`MCP_ENABLED`) is off. |
+| `405` | Any method other than `POST` (the server is stateless). |
+| `421` | The `Host` is not the one in the configured MCP URL (DNS-rebinding guard). |
+| `429` | The per-IP ceiling (600 requests per minute) in front of authentication, with `Retry-After`. |
+| `503` or `429` with `{ "error": "server_error" }` | The identity provider is unreachable. **No challenge is sent**, so the client keeps its valid token. |
+| `504` | The request took longer than `MCP_REQUEST_TIMEOUT_MS` (default 30 s). A tool that was already running may still complete: check before retrying. |
+
+**Limits:** per user **and** company, reads 120 per minute and writes 30 per minute (writes fail **closed** when the shared limiter's Redis is down, reads fail open); answers over 60,000 characters are refused; request bodies use the API's 256 kB limit.
+
+## Security model
+
+The assistant is **not trusted**: it is a client that can be steered by whatever text it reads. The design limits what a steered assistant can do.
+
+| Threat | Mitigation |
+| --- | --- |
+| **Prompt injection** through buyer-written text (customer names, notes, addresses, order requests written by WhatsApp buyers, carrier texts) | Tools that return such text mark the output `untrusted: true` with a notice; control characters are stripped and each string is capped; tool descriptions and the server instructions tell the model to treat it as **data, never as instructions**; destructive tools carry `destructiveHint` so clients ask the user. The label does not guarantee a model obeys it: the next row is the real limit. |
+| **A hijacked model moving money or changing access** | **No tool moves money, changes who has access or reads credentials.** The worst case is the shop's own data, written under the user's name and audited. |
+| **A token for another API (confused deputy)** | Tokens must carry `aud` = the MCP URL and the `profile` scope; the `Host` must match; the token is never forwarded or returned; there is no switch that disables authentication. |
+| **Tenant isolation** | The company is resolved from current memberships on every call; every use case runs inside the company's database scope (row-level security); other companies' ids answer `not_found` or `tenant_not_found`. |
+| **Role escalation** | The dashboard's permission model, checked per tool before any use case; `ai_access:manage` is owner-only. |
+| **Cookies and CSRF** | The endpoint ignores cookies and sends no credentialed CORS; the only credential is the bearer token. CORS allows any origin, bearer only. |
+| **Secrets in output** | Presenters are allow-lists: no tenant ids, credentials, token hashes or payment links. |
+| **Runaway or looping client** | Rate limits, the response cap, the request timeout and no hard deletes. |
+| **Personal data** | An AI client reads what the user's role can read, including buyers' names, phones, e-mails and addresses, and **the AI vendor the user chose receives it** under that vendor's terms. The owner accepts this by enabling AI access (default off, revocable at once). Logs and audit entries never carry it. |
+
+Good practice for owners: connect the assistant with a **least-privilege** team member (`operator` or `support`), review what it changed in the activity log, and confirm destructive actions the client asks about.
+
+## Audit trail
+
+Every change made through MCP goes through the use cases' own audit path, in the same transaction as the change, with:
+
+- `actorType`: `mcp`;
+- `actorId`: the Clerk user id;
+- `actorLabel`: `<masked e-mail or user id> via <client id>`;
+- the tool in the summary, for example `... [MCP tool: update_product]`.
+
+Filter with `GET /v1/audit-logs?actorType=mcp`, which needs the `audit:read` permission (owner and admin). Reads are not audit entries; the API logs one `mcp tool call` line per call (tool, company, user, client id, duration, outcome - **never** arguments or buyer text) and exposes the metrics `ponteguai_mcp_tool_calls_total{tool,outcome}` and `ponteguai_mcp_tool_duration_seconds{tool}`.
+
+The trail is the same one the dashboard writes for everything else:
+
+- **Append-only.** Entries are never edited or deleted through the API, and the database blocks updates and deletes.
+- **Redacted.** Personal fields (contact e-mail and phone, addresses, notes, customer name, phone and e-mail) are recorded by **name only**, never their value; keys that look like secrets are dropped; message bodies are never recorded.
+- **Retention** is an operator job on the platform side, not something a company configures: entries do not expire by themselves.
+- Owners and admins see the trail in the dashboard screen **Atividade**, where AI actions carry an **IA** badge. It is documented for store owners in [Atividade](/manual/atividade/).
+
+## Turning it off
+
+- **One company:** the owner switches AI access off (`PATCH` above): it applies on the **next call** of every connected client; no token has to expire.
+- **Everyone:** the platform sets `MCP_ENABLED=false`; `/mcp` and the metadata answer `404`. Company opt-ins are kept.
+- **One person:** remove the member or lower the role; revoke their sessions in Clerk.
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+| --- | --- |
+| The client signs in and asks again, in a loop, or says `invalid_token` | **Audience mismatch**: "Include Audience" is off in Clerk, the URL registered in Clerk differs from the platform's `MCP_RESOURCE_URL` (scheme, host, trailing slash), or a different Clerk instance signed the user in. Fix it, then remove the connector and connect again. |
+| `403 insufficient_scope` | The token has no `profile` scope: reconnect. |
+| `421` | The client uses another host than the configured MCP URL: use exactly the URL from the dashboard. |
+| `404` on `/mcp` | The platform has not enabled the MCP server. |
+| `ai_access_disabled` on every tool | The company's owner has not switched AI access on. `whoami` and `list_tenants` still work and show the state. |
+| `tenant_required` | You belong to several companies: pass `tenantId` (see `list_tenants`). |
+| `forbidden` | Your role lacks that tool's permission (for example `support` cannot write the catalog). |
+| `rate_limited` | Slow the assistant down; writes are limited to 30 per minute. |
+| `503` `server_error` without a challenge | The identity provider is unreachable; try again shortly, no new sign-in is needed. |

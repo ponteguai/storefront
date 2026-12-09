@@ -1,0 +1,48 @@
+---
+title: Webhooks and e-mails
+description: What buyers receive by e-mail, the sender rules, and what the platform does (and does not) offer as webhooks.
+---
+
+## Webhooks
+
+The platform **receives** webhooks from its providers (Clerk for users, Pagar.me for payments, Stripe for billing, Evolution for WhatsApp). They are internal: each one is authenticated
+(signatures, per-store credentials or per-channel secrets) and the payload is never trusted on its own (for Pagar.me the order is re-read from the provider with the tenant's key before it is marked paid).
+
+There is **no outbound webhook subscription for storefront developers** in the public contract. To learn that an order changed, follow it with its token ([Order tracking](/docs/public-api/order-tracking/)) or rely on the e-mails below.
+
+## E-mails buyers receive
+
+Transactional e-mail is sent with the platform's multi-provider service. Sending never blocks or fails the request that triggered it: notifications are fire and forget.
+
+| Message | When | To |
+| --- | --- | --- |
+| Order confirmation | Online checkout, when the buyer gave an e-mail address. Once per order: not repeated on idempotent retries. | the buyer |
+| "Seu pedido ... foi enviado" | A shipment becomes `posted` or `in_transit` (whichever comes first): items, carrier, tracking code, estimated delivery and, for Correios, a tracking link | the buyer |
+| "Pedido ... entregue" | A shipment becomes `delivered` | the buyer |
+| "Problema na entrega do pedido ..." | A shipment becomes `failed` | the buyer |
+| Refund confirmation | A refund is completed (`succeeded`), including manual refunds and refunds resolved by platform staff | the buyer |
+
+Shipments in `pending` (and cancelled ones) send nothing. There is no "out for delivery" status, so no such e-mail. Buyer e-mails are written in Brazilian Portuguese. Nothing is sent for a refund that is still `pending` or that failed, and nothing is sent while the account is suspended.
+
+Rules:
+
+- **Sender name and Reply-To.** Messages are sent under the **store's name**, and the store's public contact e-mail is the **Reply-To**, so a reply reaches the store.
+- **One e-mail per shipment event.** Repeated requests or two instances never send twice. Delivery is **at most once**: if the process crashes between claiming and sending, that e-mail is lost, never repeated.
+- **Opt-out per store.** Owners can disable shipment e-mails with `notifyBuyersOnShipment: false` and refund e-mails with `notifyBuyersOnRefund: false` (both default to `true`). Orders without a buyer e-mail are skipped.
+- **No order page link.** The shipment e-mail cannot link to the buyer's order page, because order tokens are stored hashed and cannot be recovered. Only Correios shipments get a carrier tracking link (in the e-mail; the public API returns `trackingUrl` for every carrier that has a deep link).
+- **Test orders.** E-mails of a [test order](/docs/concepts/#test-mode) (confirmation, shipment, refund) are **still sent**, because tenants need to see them, but the subject is prefixed with `[TESTE] ` and the first line says `Este é um pedido de TESTE: a loja está em modo de teste e nenhum pagamento real foi cobrado.` The staff alert for a new online test order is marked the same way.
+- **Safe content.** Subjects, names and headers are sanitized to a single line, forbidden headers are dropped, links are limited to `http(s)` and all dynamic text is HTML-escaped.
+
+If you build your own storefront, tell buyers to **save their order link**: the e-mails will not provide it.
+
+## Sender domain rules
+
+- There is one platform-level sender address, configured with `EMAIL_FROM` (display name `EMAIL_FROM_NAME`, default `Ponteguai`). It must be an address on a **domain the platform has verified (SPF and DKIM)**.
+- `EMAIL_FROM` must be an **authorized sender at every provider** that is enabled. Providers are tried in the order of `EMAIL_PROVIDERS` (default `brevo,mailjet,resend,sendpulse,smtp`) and the ones without credentials are skipped; a provider that failed recently moves to the end of the queue, so an outage costs one timeout, not one per message.
+- If an address is not authorized at a provider the message can be rejected or silently re-written, so add SPF, DKIM and DMARC records for the `EMAIL_FROM` domain at **each** provider.
+- The documented model has no per-tenant sender domain: tenants brand the message through the store name and Reply-To, not through the `From` domain.
+
+## Staff e-mails
+
+Besides buyer e-mails the platform sends team invitations (single-use token, valid 7 days), and alerts to each owner and admin of a store for new online orders, agent hand-overs to a person, new off-catalog order requests and AI jobs that died after
+their retries.

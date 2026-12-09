@@ -1,0 +1,63 @@
+---
+title: WhatsApp - conectar um número (canais)
+description: Ligue um número de WhatsApp a uma loja por QR Code, escolha o agente que atende e acompanhe se a conexão está ativa.
+---
+
+Um **canal** é um número de WhatsApp ligado a **uma loja**. É por ele que os clientes falam com você e que o [agente de IA](/manual/agentes/) responde e vende usando o catálogo daquela loja. As conversas aparecem em [Conversas](/manual/conversas/).
+
+Só Proprietário e Administrador criam e alteram canais. Quem não tem essa função nem vê **«Canais»** e **«Agentes»** no menu.
+
+## Antes de começar
+
+- Crie a [loja](/manual/loja/) e publique produtos nela. Sem loja o painel avisa: "Crie uma loja antes de conectar um canal de WhatsApp."
+- Separe um **número dedicado** para o atendimento e o celular com o WhatsApp instalado.
+- Crie o [agente](/manual/agentes/) antes, se já quiser atribuí-lo. Dá para escolher depois.
+- A conexão depende de um serviço de WhatsApp (Evolution API) configurado pela operação da plataforma. Se ao criar o canal aparecer um erro do provedor, fale com quem administra a plataforma.
+
+## Dois tipos de conexão
+
+| Tipo | Como conecta | Pontos de atenção |
+| --- | --- | --- |
+| **WhatsApp comum (QR Code)** | Você escaneia um QR Code com o celular, como no WhatsApp Web | É a forma mais rápida, mas é **não oficial**: fica fora dos termos do WhatsApp, o número pode ser **banido**, e a sessão pode cair e pedir um novo QR Code. Use um número dedicado |
+| **API oficial do WhatsApp (Cloud)** | Você informa credenciais da Meta: **Token de acesso**, **Phone Number ID** e, opcionalmente, o **ID da conta business** | Exige conta Meta Business e número verificado, e mensagens fora da janela de 24 horas exigem modelos aprovados. Segundo a documentação da plataforma, essa opção ainda não foi validada com contas reais: combine com a operação antes de usar |
+
+## Como criar e conectar um canal
+
+1. Abra **«Canais»** e clique em **«Novo canal»**.
+2. Preencha **«Nome do canal»** (só para você identificar, por exemplo "Atendimento Loja Centro"), escolha a **Loja** e o **Tipo de conexão**.
+3. Se escolheu a API oficial, preencha as credenciais da Meta que aparecem.
+4. Em **Agente**, escolha quem atende ou deixe **Sem agente (só a equipe responde)**. Pode mudar depois.
+5. Clique em **«Criar canal»**. A janela de conexão abre.
+6. No celular, abra o WhatsApp e vá em **Aparelhos conectados** → **Conectar um aparelho**.
+7. Aponte a câmera para o QR Code na tela (ou use o **código de pareamento**, quando aparecer).
+8. Aguarde. O painel confere a conexão a cada poucos segundos. Quando conecta, aparece "WhatsApp conectado!" e a janela fecha.
+
+O QR Code expira em cerca de **um minuto**. Se o WhatsApp não aceitar, clique em **«Novo QR code»**. Se a verificação automática parar (depois de cerca de 3 minutos), a janela avisa "Ainda não conectou": depois de escanear, clique em **«Continuar verificando»**.
+
+A verificação só roda **enquanto a janela está aberta**. Para reabrir, clique em **«Conectar»** no cartão do canal (**«Ver conexão»** se já está conectado).
+
+### Significado dos status do canal
+
+| Status | Significado | O que fazer |
+| --- | --- | --- |
+| **Criado** | O canal existe, mas ainda não foi conectado | Clique em **«Conectar»** e escaneie o QR Code |
+| **Conectando** | Esperando você escanear o QR Code | Escaneie, ou peça um **Novo QR code** |
+| **Conectado** | Pronto para receber e responder mensagens | Nada |
+| **Desconectado** | A sessão caiu (por exemplo, o aparelho foi desconectado no celular) | Clique em **«Conectar»** e escaneie de novo |
+
+## O cartão do canal
+
+Cada canal mostra o **Número** (ou "ainda não conectado"), a **Loja**, o **Agente** (ou o selo **Sem agente**) e quando foi criado.
+
+- **«Editar»** muda o nome e o agente. Sem agente, as mensagens recebidas ficam esperando a equipe responder.
+- **«Excluir»** desconecta o número e **apaga todas as conversas e mensagens do canal**. Não dá para desfazer.
+
+## O que o agente não entende
+
+Áudios e imagens sem legenda não são interpretados: o agente pede que o cliente escreva. Mensagens do próprio número e reações são ignoradas.
+
+## Cuidados
+
+- Use um número só para o atendimento da loja, e não o seu pessoal.
+- Não compartilhe o QR Code com ninguém: quem escaneia passa a controlar o número.
+- Fique de olho no status do canal. Se ficar **Desconectado**, as mensagens deixam de chegar.

@@ -1,0 +1,79 @@
+---
+title: Errors
+description: The error model, request ids, status codes per endpoint and how to retry safely.
+---
+
+## Shape
+
+Every error has the same JSON body:
+
+```json schema=Error
+{
+  "error": {
+    "code": "validation_error",
+    "message": "shippingAddress.postalCode must have 8 digits"
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `error.code` | A stable machine-readable code: `validation_error`, `not_found`, `business_rule_violation`, `gateway_error`, `http_error` or `internal_error`. |
+| `error.message` | A human-readable message. Validation messages name the offending field (`shippingAddress.postalCode ...`): show them next to that input. |
+| `error.requestId` | The id of the request, when present. The API also returns it in the `X-Request-Id` response header. |
+
+Branch on the **HTTP status** first (and on `Retry-After`), then on `error.code`. Do not parse `message`.
+
+<Callout type="note" title="Codes you will not see here">
+The dashboard API has more codes (`refund_not_supported`, `tenant_suspended`, and an `error.details` object). They never occur on `/v1/public`: a suspended account simply answers `404` ("not found"), and refunds are a store-side operation. The dashboard API is internal and not a public contract.
+</Callout>
+
+## Request ids
+
+Every response carries an `X-Request-Id` header and every log line of that request carries the same id; error bodies include it as `error.requestId`. Quote it when you ask for support: it
+lets the team find the exact request. You can supply your own: the API accepts an `X-Request-Id` request header of 8 to 100 characters from `[A-Za-z0-9._:-]` and generates one otherwise.
+
+<Callout type="note" title="requestId in the public contract">
+The public OpenAPI file lists `code` and `message` only; the dashboard contract documents `requestId` explicitly. Treat `requestId` as optional in the body and read
+the `X-Request-Id` header as the reliable source.
+</Callout>
+
+## Status codes
+
+| Status | When | What to do |
+| --- | --- | --- |
+| `400` | Empty cart, invalid quantity, a product that is not available in this store, invalid customer or address | Show the message, refresh the cart (check products one by one with `getProduct`) and let the buyer fix the form. |
+| `401` | `getThemePreview` with an invalid or expired token | Fall back to the published theme. |
+| `404` | Unknown or inactive store (also a store of a suspended account), unknown product, unknown order token | Show "not found". Do not reveal more. |
+| `422` | `createPaymentLink` when the order is not waiting for payment, or the store has no payment gateway | Show the order page without a pay button. |
+| `429` | Rate limit exceeded | Wait `Retry-After` seconds, then retry. Disable the button meanwhile. |
+| `502` | `createPaymentLink` when the payment provider is unavailable | Try again later. |
+| `503` | A limiter that fails closed while its counter store is down (`Retry-After: 5`) | Retry after the delay. Not listed in the OpenAPI file, but possible. |
+
+Responses for `400`, `404`, `422` and `502` follow the error shape above. `429` and `503` always carry `Retry-After`.
+
+## Handling errors in a client
+
+The typed client turns every failure into a `StorefrontError` with `status`, `code`, `requestId` and `retryAfterSeconds`; `status` is `0` when the request never got an answer
+(offline, blocked by CORS). A small retry helper for **safe** calls (reads and quotes) honoring `Retry-After`:
+
+```ts title="retry.ts"
+import { StorefrontError } from "./storefront-client";
+
+export async function withRetry<T>(call: () => Promise<T>, attempts = 3): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await call();
+    } catch (error) {
+      const retryable = error instanceof StorefrontError && [0, 429, 502, 503].includes(error.status);
+      if (!retryable || attempt >= attempts) throw error;
+      const waitMs = (error.retryAfterSeconds ?? 2 ** attempt) * 1000;
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
+  }
+}
+```
+
+<Callout type="warning" title="Retrying checkout">
+Only retry `checkout` with the **same** `Idempotency-Key` you used for the first attempt. A retry without it can create a second order.
+</Callout>

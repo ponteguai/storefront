@@ -1,0 +1,153 @@
+---
+title: Order tracking
+description: Follow an order by token - statuses, shipments with tracking codes, payment state - and how to build the tracking page.
+---
+
+<Endpoint id="getOrder" />
+
+The order **token** returned by checkout is the buyer's only access to the order. `GET /v1/public/orders/{token}` needs nothing else: no login, no store slug.
+
+```bash
+curl https://api.example.com/v1/public/orders/k3Jq8vZ0mR2xN7bYtP5wL9cHdA4sUeG1fXoV6iKnTzE
+```
+
+```json schema=PublicOrder
+{
+  "reference": "A1B2C3D4",
+  "status": "in_fulfillment",
+  "totalCents": 17800,
+  "createdAt": "2026-03-14T15:04:05.000Z",
+  "store": { "name": "Minha Loja", "slug": "minha-loja" },
+  "shippingAddress": {
+    "recipientName": "Maria Souza",
+    "postalCode": "85851-000",
+    "street": "Av. Brasil",
+    "number": "1000",
+    "complement": null,
+    "neighborhood": "Centro",
+    "city": "Foz do Iguacu",
+    "state": "PR"
+  },
+  "items": [{ "description": "Stoneware mug", "quantity": 2, "unitPriceCents": 8900 }],
+  "shipments": [
+    {
+      "status": "in_transit",
+      "carrier": "Correios",
+      "trackingCode": "AA123456789BR",
+      "trackingUrl": "https://rastreamento.correios.com.br/app/index.php?objetos=AA123456789BR",
+      "estimatedDeliveryDate": "2026-03-20",
+      "items": [{ "description": "Stoneware mug", "quantity": 1 }],
+      "events": [
+        { "occurredAt": "2026-03-16T13:20:00.000Z", "status": "in_transit", "description": "Package is on its way", "location": null },
+        { "occurredAt": "2026-03-15T18:02:00.000Z", "status": "posted", "description": "Handed to the carrier", "location": "Foz do Iguacu - PR" }
+      ]
+    },
+    {
+      "status": "pending",
+      "carrier": null,
+      "trackingCode": null,
+      "trackingUrl": null,
+      "estimatedDeliveryDate": null,
+      "items": [{ "description": "Stoneware mug", "quantity": 1 }],
+      "events": []
+    }
+  ],
+  "payment": { "status": "partially_refunded", "checkoutUrl": null },
+  "refund": { "status": "partial", "refundedCents": 3000, "pendingCents": 0 },
+  "isTest": false
+}
+```
+
+## Statuses
+
+| Field | Values |
+| --- | --- |
+| `status` (order) | `pending_payment`, `paid`, `in_fulfillment`, `completed`, `cancelled` |
+| `shipments[].status` | `pending`, `posted`, `in_transit`, `delivered`, `failed` |
+| `shipments[].events[].status` | The shipment statuses above, plus `cancelled`, or `null` for a plain note |
+| `payment.status` | `pending`, `paid`, `failed`, `canceled`, `refunded`, `partially_refunded` |
+| `refund.status` | `pending`, `partial`, `full` |
+
+- `payment` is `null` when there is no payment, otherwise `{ status, checkoutUrl }`; `checkoutUrl` is only set while payment is pending.
+- An order can have **several shipments**, possibly with different carriers. Show every one, with its own `trackingCode`, and say which items travel in which shipment.
+- `carrier`, `trackingCode` and `estimatedDeliveryDate` are `null` until the store fills them in. `estimatedDeliveryDate` is a plain date (`YYYY-MM-DD`).
+- `shippingAddress` is `null` for pickup orders.
+- `isTest` is `true` for an order placed while the store was in [test mode](/docs/concepts/#test-mode): no real payment was charged. Show a visible "test order" notice on the tracking page. The flag is set at creation and never changes, so an old test order keeps it after the store switched to a production key.
+- There is no "out for delivery" status.
+- A `cancelled` shipment status can show up in `events` but is not in the `shipments[].status` enum of the public contract: handle unknown values by showing the raw text instead of failing.
+
+## Tracking links and the timeline
+
+- `trackingUrl` is the **carrier's own tracking page** for the code, built by the platform from the carrier chosen by the store. It is `null` when the carrier is free text or has no deep link: then show the `trackingCode` alone. Open it in a new tab with `rel="noopener noreferrer"`, and only follow `https:` links.
+- `events` is the **shipment timeline, newest first**. Every status change the store makes writes an event, and the store can add its own notes (for example "Arrived at the distribution center"). Only events the store marked as visible to buyers are returned; internal notes never are.
+- An event has `occurredAt`, a `status` (or `null` for a note), a `description` and an optional `location`. Show the status in words, not only by color, and mark the first item as the latest.
+- **The tracking is manual today.** The platform does not poll the carriers: the timeline and the shipment status change only when the store registers them. Do not promise real-time tracking; link to `trackingUrl` for the carrier's own view.
+
+## Refunds and order lifecycle
+
+A paid order can be refunded by the store, fully or in part, from the dashboard. The buyer's view of it is the `refund` object and the payment status:
+
+| `refund` | `payment.status` | Meaning |
+| --- | --- | --- |
+| `null` | `paid` | Nothing was refunded and nothing is in progress |
+| `{ status: "pending", ... }` | still `paid` or `partially_refunded` | A refund was requested; `pendingCents` is waiting for the payment gateway (for example a Pix refund). `refundedCents` is what already returned |
+| `{ status: "partial", ... }` | `partially_refunded` | Part of the money was returned. The rest stays paid |
+| `{ status: "full", ... }` | `refunded` | Everything was returned |
+
+- `refundedCents` is money already returned; `pendingCents` is requested and not yet confirmed. The buyer's net payment is `totalCents - refundedCents`.
+- Refunds are reported through `refund` and `payment.status` only. Do not infer one from the order `status`: a refunded order can still be `paid`, `in_fulfillment`, `completed` or `cancelled`. A **cancelled** order that was paid afterwards stays `cancelled` and shows the payment as paid, so the store can refund it. Refunds of test orders happen in the payment sandbox.
+- Show the refund next to the payment, for example "R$ 30,00 refunded" and, while `pendingCents > 0`, "R$ X in progress". The refund is decided and executed by the store on its own payment account; the platform only reports it.
+- Buyers with an e-mail address receive one message per completed refund, unless the store switched that off: see [E-mails](/docs/emails/).
+- Orders of a **suspended** account (a platform measure) answer `404` like unknown tokens: show "order not found".
+- Older API versions may omit `trackingUrl`, `events` or `refund`. Treat missing as "none" and ignore unknown fields.
+
+The store side of this lifecycle (the refund endpoints, idempotency and permissions) belongs to the dashboard API, which is internal and not a public contract. Store owners find it in the manual: [Reembolsos](/manual/reembolsos/).
+
+## Paying a pending order
+
+While the order is `pending_payment`, offer a "Pay now" button using `payment.checkoutUrl`. If there is no link, or it expired, call
+[`createPaymentLink`](/reference/public/#op-createPaymentLink) and redirect to the returned `checkoutUrl`. `422` means the order is no longer waiting for payment.
+
+## Building the tracking page
+
+```ts title="order-page.ts"
+import { formatBRL, type PublicOrder, type ShipmentEvent, type StorefrontClient } from "./storefront-client";
+import { recallOrderToken } from "./cart";
+
+export async function loadOrder(shop: StorefrontClient, slug: string): Promise<PublicOrder | null> {
+  const token = recallOrderToken(slug);
+  if (!token) return null;
+  return shop.getOrder(token);
+}
+
+export const describeShipment = (shipment: PublicOrder["shipments"][number]): string =>
+  [shipment.carrier ?? "Carrier to be defined", shipment.trackingCode ?? "no tracking code yet", shipment.status].join(" · ");
+
+export const totalLabel = (order: PublicOrder): string => formatBRL(order.totalCents);
+
+/** The API sends the timeline newest first; sort defensively and drop malformed items. */
+export const timeline = (events: ShipmentEvent[]): ShipmentEvent[] =>
+  events
+    .filter((event) => event.description && !Number.isNaN(Date.parse(event.occurredAt)))
+    .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));
+
+/** Only https links are rendered as links: anything else is dropped. */
+export const safeTrackingUrl = (url: string | null): string | null => (url && url.startsWith("https://") ? url : null);
+
+export function refundLabel(order: PublicOrder): string | null {
+  const { refund } = order;
+  if (!refund) return null;
+  const parts = [`${formatBRL(refund.refundedCents)} refunded`];
+  if (refund.pendingCents > 0) parts.push(`${formatBRL(refund.pendingCents)} in progress`);
+  return parts.join(" · ");
+}
+```
+
+Guidelines:
+
+- Make the page `/order/<token>` (or use a query parameter) on the store's own site so the buyer can bookmark it, and **treat that URL as private**: add `noindex`, set `Referrer-Policy: no-referrer`, and keep the token out of analytics and logs.
+- When `order.isTest` is true, show a banner such as "Test order: no real payment was charged" (the e-mails the buyer receives start with `[TESTE]`).
+- Also remember the last order token of this browser (see `rememberOrderToken` in the [cart helpers](/docs/storefront/building/#cart-helpers)) so the buyer can come back without the link.
+- Orders do not auto-refresh: provide a "Refresh" button, or poll gently (not more than every 30 seconds).
+- Unknown tokens return `404`. Say "order not found" and nothing more.
+- Buyers with an e-mail address also receive messages when a shipment is posted, delivered or fails: see [E-mails](/docs/emails/). Those e-mails do not contain a link to your order page, because the platform cannot recover the token.

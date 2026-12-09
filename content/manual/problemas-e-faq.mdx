@@ -1,0 +1,233 @@
+---
+title: Solução de problemas e perguntas frequentes
+description: Mensagens de erro reais do painel e o que fazer, problemas comuns por área e respostas às dúvidas mais frequentes.
+---
+
+## Quando algo não funciona
+
+1. Leia a mensagem na tela: quase sempre diz o campo ou a regra com problema.
+2. Atualize a página e tente de novo.
+3. Veja se a sua função tem permissão para aquela ação ([Equipe](/manual/equipe/#o-que-cada-função-pode-fazer)).
+4. Procure a mensagem nas tabelas abaixo.
+5. Se continuar, fale com quem administra a plataforma e informe a página, o que você fez e o texto exato do erro.
+
+## Mensagens gerais
+
+| Mensagem | O que significa e o que fazer |
+| --- | --- |
+| "Dados inválidos. Revise os campos e tente novamente." | Algum campo está errado. Confira os campos destacados em vermelho |
+| "Sua sessão expirou. Entre novamente." | Faça login de novo |
+| "Você não tem permissão para realizar esta ação." | Sua função não permite. Peça a um Administrador |
+| "Seu perfil não tem acesso a esta área. Peça a um administrador da empresa para alterar sua função." | A tela é restrita a outras funções |
+| "Registro não encontrado." | O item foi removido ou o endereço está errado. Volte à lista |
+| "Já existe um registro com esses dados." | Há duplicidade (por exemplo, SKU ou domínio já usado) |
+| "Esta ação não é permitida no estado atual do registro." | O item está em um estado que não aceita a mudança (por exemplo, pedido já cancelado) |
+| "Você atingiu o limite do seu plano." | Atingiu o limite de lojas ou membros. Veja [Assinatura e cobrança](/manual/assinatura/) |
+| "Muitas tentativas em pouco tempo. Aguarde um instante e tente novamente." (ou "…em N segundos") | Espere o tempo indicado |
+| "O provedor externo não respondeu como esperado. Tente novamente em instantes." | Um serviço de terceiros (Pagar.me, WhatsApp, IA) falhou. Tente de novo; se persistir, veja a área correspondente |
+| "O serviço está temporariamente indisponível. Tente novamente em instantes." | Instabilidade passageira |
+| "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente." | Sua internet caiu ou a plataforma está fora do ar |
+| "O servidor demorou demais para responder. Tente novamente." | Tente de novo. Se o problema for ao gerar design com IA, aguarde antes de repetir |
+| "Ocorreu um erro inesperado. Tente novamente." | Erro não previsto. Se repetir, avise a operação |
+| "Não foi possível carregar esta página" (com o botão **Tentar novamente**) | Clique em **Tentar novamente** |
+| "Página não encontrada" | O endereço não existe ou o registro foi removido. Volte ao início |
+
+## Por área
+
+### Lojas e produtos
+
+| Mensagem | O que fazer |
+| --- | --- |
+| "Esse endereço da loja (slug) já está em uso. Escolha outro." | Troque o slug |
+| "Este endereço (slug) é reservado. Escolha outro." | Palavras como `admin`, `api` ou `www` são reservadas. Use outro nome |
+| "O slug deve ter de 3 a 40 caracteres: letras minúsculas, números e hífens simples." | Ajuste o slug (sem acento, espaço ou hífen duplo) |
+| "Já existe um produto com esse SKU." | O SKU precisa ser único |
+| "O preço de atacado não pode ser maior que o de varejo." | Corrija os preços |
+| O produto não aparece na loja | Confira: produto **ativo**; **publicado** na loja; **Visível na loja** marcado; loja **Ativa** |
+| "Formato de imagem não aceito. Use JPEG, PNG, WebP ou AVIF." | Converta a imagem |
+| "A imagem é grande demais: o máximo é N MB." | Reduza o tamanho do arquivo |
+| "O envio de imagens não está configurado neste servidor. Use a URL da imagem (opção avançada)." | Use **Avançado: adicionar por URL** ou fale com a operação |
+| "O armazenamento de imagens está temporariamente indisponível. Tente novamente em instantes." | Tente depois |
+| "Uma das imagens ainda não foi enviada. Envie-a de novo antes de salvar." / "Uma das imagens não pertence a esta conta. Envie a imagem novamente." | Remova a imagem da lista e envie de novo |
+| "Falha de rede durante o envio" da imagem | Verifique a internet. Se persistir, pode ser uma configuração do servidor de imagens: avise a operação |
+
+### Aparência e IA
+
+| Mensagem | O que fazer |
+| --- | --- |
+| "A IA de design não está disponível" | A operação precisa configurar a IA. Use o editor manual |
+| "Você atingiu o limite de sugestões por hora. Tente novamente em N minutos." | Espere o tempo indicado |
+| "A IA não conseguiu gerar um design agora. Tente novamente em instantes ou com outra descrição." | Tente de novo, com uma descrição diferente |
+| "Não foi possível ler o site de referência (redirecionamentos demais). Envie um print da página." | Envie um print como imagem de referência |
+| A pré-visualização fica em branco | Depende da configuração da instalação. Avise a operação. Veja [Aparência](/manual/aparencia/) |
+
+### Pedidos, envios e pagamentos
+
+| Mensagem | O que fazer |
+| --- | --- |
+| "O pedido precisa de pelo menos um item." | Adicione um item |
+| "Um dos produtos está inativo e não pode ser vendido." | Reative o produto ou remova-o do pedido |
+| "Endereço de entrega inválido. Revise os campos destacados." | Confira CEP (8 dígitos), UF e campos obrigatórios |
+| "Só pedidos aguardando pagamento podem ser marcados como pagos." | O pedido já foi pago ou cancelado |
+| "O pedido tem envios em andamento. Cancele ou conclua os envios antes de cancelar o pedido." | Resolva os envios primeiro ([Envios e rastreio](/manual/envios/)) |
+| "O pedido já está cancelado ou concluído." | Nada a fazer |
+| "Só pedidos aguardando pagamento podem receber link de pagamento." | Link só para pedidos em **Aguardando pagamento** |
+| "Configure as credenciais do Pagar.me desta loja (aba Pagamentos) antes de gerar o link." | Veja [Pagamentos](/manual/pagamentos/) |
+| "Itens com preço zero não podem ser cobrados por link de pagamento." | Corrija o preço ou marque como pago |
+| Minha loja mostra um aviso de modo de teste e os pedidos têm a marca **Teste** | A chave do Pagar.me salva começa com `sk_test_`. Salve a chave de produção na aba **Pagamentos** e atualize o webhook ([Modo de teste](/manual/pagamentos/#modo-de-teste-e-produção)) |
+| Troquei para a chave de produção e a loja ainda mostra o aviso de teste | A página pública pode levar até 1 minuto para atualizar. Recarregue depois disso; se continuar, confira se a chave salva é a de produção |
+| O faturamento do painel está menor do que eu esperava | Pedidos de teste não entram no faturamento, e pedidos cancelados ou reembolsados também não. Filtre **«Pedidos»** por pedidos reais e de teste para conferir |
+| "Informe a transportadora antes de marcar o envio como postado." | Preencha a transportadora |
+| "Quantidade acima do disponível: pediu N, restam M." | Reduza a quantidade do envio |
+| "Só é possível criar envios para pedidos pagos ou em andamento." | Confirme o pagamento antes |
+| "Envios entregues ou cancelados não podem mais ser alterados." | O envio terminou. Crie outro, se for o caso |
+| Alerta de que o código de rastreio não bate com o formato da transportadora | Confira o código. Se estiver certo, marque **«Usar mesmo assim»** ([Envios e rastreio](/manual/envios/#transportadora-e-código-de-rastreio)) |
+
+### Reembolsos
+
+| Mensagem | O que fazer |
+| --- | --- |
+| "Só pedidos pagos podem ser reembolsados." | Confirme o pagamento do pedido |
+| "Não há mais valor a reembolsar neste pedido." | O pedido já foi reembolsado por inteiro |
+| "O valor é maior do que ainda pode ser reembolsado (R$ ...)." | Digite um valor menor ou igual ao que resta |
+| "Este pagamento não pode ser reembolsado pelo Pagar.me (por exemplo boleto, ou pedido pago fora do gateway). Devolva o dinheiro ao comprador por outro meio e registre como reembolso manual." | Devolva o dinheiro por fora e use o [reembolso manual](/manual/reembolsos/#reembolso-manual) |
+| "Este pedido não foi pago pelo Pagar.me, então o reembolso não pode ser feito pelo gateway..." | Mesmo caso: reembolso manual |
+| "Configure as credenciais do Pagar.me desta loja (aba Pagamentos) antes de continuar..." | Salve as chaves em **Pagamentos** ([Pagamentos](/manual/pagamentos/)) |
+| "Esta tentativa de reembolso já foi usada com outros dados. Feche o diálogo e abra de novo para gerar uma nova." | Feche o diálogo e comece de novo |
+| "Não foi possível identificar a tentativa de reembolso. Feche o diálogo e tente de novo." | Feche o diálogo e tente de novo |
+| O botão **«Reembolsar»** não aparece | Só Proprietário e Administrador veem o botão, e o pedido precisa estar pago e ter valor a reembolsar |
+| Reembolso parado em **Em processamento** | Veja [Reembolso preso em "Em processamento"](/manual/reembolsos/#reembolso-preso-em-em-processamento) |
+
+### Atividade e conta suspensa
+
+| Mensagem ou sintoma | O que fazer |
+| --- | --- |
+| Não vejo **«Atividade»** no menu | A tela é só para Proprietário e Administrador ([Atividade](/manual/atividade/)) |
+| "Exportação incompleta" | O CSV traz no máximo 10.000 linhas. Use filtros e exporte por partes |
+| "Esta conta está suspensa pela plataforma. Fale com o suporte para reativá-la." | A empresa foi suspensa. Veja [Conta suspensa](/manual/conta-suspensa/) |
+| "A conta “...” está suspensa" (tela cheia) | Mesmo caso: anote o motivo mostrado e fale com o suporte |
+
+### Acesso por IA
+
+| Mensagem ou sintoma | O que fazer |
+| --- | --- |
+| Não vejo **«Acesso por IA»** ou **«Conectar IA»** no menu | **«Acesso por IA»** é só do Proprietário. **«Conectar IA»** só aparece com o acesso por IA ligado. Veja [Acesso por IA](/manual/acesso-por-ia/#problemas-comuns) |
+| "Não disponível neste ambiente" | A plataforma ainda não ativou o servidor de IA. Fale com quem administra a plataforma |
+| O assistente diz que o acesso por IA está desativado | O proprietário precisa ligar em **«Acesso por IA»** |
+
+### Equipe
+
+| Mensagem | O que fazer |
+| --- | --- |
+| "Convite inválido, expirado ou já utilizado." | Peça um novo convite |
+| "Confirme seu e-mail antes de aceitar o convite." | Confirme o e-mail da conta e tente de novo |
+| "Essa pessoa já é membro ou já foi convidada." | Veja a lista de membros e de convites pendentes |
+| "Você pode ser dono de no máximo 5 empresas." | Você chegou ao limite de empresas como proprietário |
+
+### Domínios
+
+| Mensagem | O que fazer |
+| --- | --- |
+| "Esse domínio já está cadastrado." | Está em uso. Veja [Domínios](/manual/dominios/) |
+| "Cada loja pode ter no máximo 5 domínios." | Remova um domínio que não usa |
+| "O provedor de domínios está limitando novas adições no momento." | Espere o tempo indicado e tente de novo |
+| "Ainda pendente: o DNS pode levar um tempo para propagar. Tente de novo em alguns minutos." | Aguarde e clique em **«Verificar»** de novo; confira os registros da tabela |
+| "O domínio foi recusado. Remova-o e adicione outro, ou fale com o suporte." | A hospedagem não aceitou o nome. Veja [Domínios](/manual/dominios/#significado-dos-status-do-domínio) |
+
+## Perguntas frequentes
+
+### A loja controla estoque, calcula frete ou tem cupons de desconto?
+
+Hoje não. O catálogo não tem quantidade em estoque, a loja online não calcula frete e não há cupons. Para cobrar frete em um pedido criado no painel, use um **Item avulso** (por exemplo, "Frete").
+
+### A plataforma se integra aos Correios ou a outras transportadoras?
+
+Não. Você escolhe a transportadora em uma lista, digita o código de rastreio e a previsão, e atualiza o status do envio à mão. A plataforma monta o link de rastreio para algumas transportadoras, mas não consulta nem recebe atualizações delas. Você também pode registrar eventos na linha do tempo do envio. Veja [Envios e rastreio](/manual/envios/).
+
+### Como devolvo o dinheiro de um pedido?
+
+Na página do pedido, com o botão **«Reembolsar»** (Proprietário e Administrador). O reembolso sai da sua conta Pagar.me e não pode ser desfeito. Para boleto ou pagamentos feitos por fora, use o reembolso manual. Veja [Reembolsos](/manual/reembolsos/).
+
+### O reembolso diminui a taxa da plataforma?
+
+Sim, se for feito dentro do período: o faturamento da taxa é líquido de reembolsos. Reembolsos feitos **depois** que a fatura foi emitida não são devolvidos. Veja [Reembolsos](/manual/reembolsos/#reembolso-e-a-taxa-da-plataforma).
+
+### Como sei quem mudou algo na loja?
+
+Na tela **«Atividade»** (Proprietário e Administrador). Veja [Atividade](/manual/atividade/).
+
+### Recebi a mensagem de que a conta está suspensa.
+
+A plataforma suspendeu a empresa. Leia o motivo na tela e fale com o suporte. Veja [Conta suspensa](/manual/conta-suspensa/).
+
+### Quais formas de pagamento posso usar?
+
+Os pagamentos online passam pelo **Pagar.me** (Pix, cartão e boleto, conforme a sua conta). Pagamentos recebidos por fora podem ser registrados com **Marcar como pago**. Veja [Pagamentos](/manual/pagamentos/).
+
+### Meus clientes pagam para a Ponteguai?
+
+Não. O pagamento do cliente vai para a sua conta Pagar.me. Você paga à Ponteguai a assinatura e a taxa sobre o faturamento. Veja [Assinatura e cobrança](/manual/assinatura/).
+
+### Como testo a loja antes de divulgar?
+
+Salve uma chave de **teste** do Pagar.me (começa com `sk_test_`) na aba **Pagamentos**: a loja entra em modo de teste e os pedidos feitos nela ficam marcados como **Teste**. Antes de divulgar, troque para a chave de produção e confira que o aviso de teste sumiu da loja (pode levar até 1 minuto). Veja [Modo de teste](/manual/pagamentos/#modo-de-teste-e-produção) e o [checklist de lançamento](/manual/checklist-de-lancamento/).
+
+### Por que meus pedidos de teste não aparecem no faturamento?
+
+Porque pedidos de teste são contados à parte: não entram no faturamento do painel nem na taxa da plataforma. Eles continuam na lista de **«Pedidos»** com a marca **Teste**. Use o filtro de teste (todos, só reais ou só de teste) para separá-los. Veja [Pedidos](/manual/pedidos/#pedidos-de-teste).
+
+### Troquei a chave. Os pedidos antigos mudam de marca?
+
+Não. A marca de teste é definida quando o pedido é criado e não muda depois. Os pedidos novos seguem a chave atual.
+
+### Como tiro um produto do ar?
+
+Desmarque **Produto ativo** (some de todas as lojas) ou use **Remover desta loja** (some de uma loja). Não há exclusão de produtos. Veja [Catálogo](/manual/catalogo/).
+
+### O cliente perdeu o link de acompanhamento. E agora?
+
+Gere outro no pedido, em **Gerar link de acompanhamento** (o anterior para de funcionar). Veja [Pedidos](/manual/pedidos/#link-de-acompanhamento-do-cliente).
+
+### O cliente diz que não recebeu o e-mail de envio.
+
+Confira se o cliente tem **e-mail cadastrado**, se o interruptor de avisos da loja está ligado, se o status do envio é **Postado**, **Em trânsito**, **Entregue** ou **Falhou** (os outros não geram e-mail) e se o e-mail não foi para o spam. Os avisos são enviados uma única vez, sem nova tentativa. Veja [Envios e rastreio](/manual/envios/#avisos-automáticos-por-e-mail).
+
+### Posso ter mais de uma loja?
+
+Sim, até o limite do plano. Cada loja tem catálogo publicado, aparência, domínios e credenciais de pagamento próprios, mas os produtos e clientes são da empresa.
+
+### Preciso de um domínio próprio?
+
+Não. A loja funciona no endereço da plataforma, `ponteguai.com.br/slug`. O domínio próprio é opcional, mas é a **única** forma de ter um endereço com a sua marca (não existe `slug.ponteguai.com.br`) e de ter a loja ranqueada no Google pelo seu próprio nome. Para usar um, você cria no seu provedor de DNS os registros que o painel mostra (CNAME para um subdomínio como `www.`, registro A para o domínio raiz e, às vezes, um TXT) e clica em **«Verificar»**. Veja [Domínios](/manual/dominios/).
+
+### O meu domínio próprio parou de abrir a loja. O que houve?
+
+Se ele aparece como **Pendente** na aba **«Domínios»**, é por causa da mudança de hospedagem dos domínios próprios: os endereços de destino mudaram. Crie no seu DNS os registros que o painel mostra agora (substituindo o CNAME antigo) e clique em **«Verificar»**. Enquanto isso a loja abre em `ponteguai.com.br/slug`. Veja [Domínios](/manual/dominios/).
+
+### Posso excluir um cliente ou os dados dele?
+
+Hoje não há exclusão nem exportação de dados por conta própria no painel. Fale com quem administra a plataforma. Veja [Segurança e privacidade](/manual/seguranca/).
+
+### O agente de IA vende sozinho?
+
+Ele cria pedidos do catálogo depois que o cliente confirma e envia o link de pagamento. Itens fora do catálogo viram solicitações para você precificar. Veja [Agentes](/manual/agentes/).
+
+### Posso deixar o Claude, o Cursor ou o VS Code cuidar da loja?
+
+Pode, se o Proprietário ligar o **acesso por IA** (vem desligado). Cada pessoa entra com a própria conta e a IA faz só o que a função dela permite no painel. Veja [Acesso por IA](/manual/acesso-por-ia/).
+
+### A IA pode fazer reembolsos ou mexer na assinatura?
+
+Não. Nem para o Proprietário: reembolsos, assinatura e cobrança, equipe, domínios e credenciais ficam fora do alcance da IA. Ela só consulta o status de reembolso que aparece no pedido. Veja [Acesso por IA](/manual/acesso-por-ia/#o-que-a-ia-pode-e-não-pode-fazer).
+
+### Os dados dos meus clientes vão para a empresa de IA?
+
+Os dados que o assistente **lê** (nome, telefone, e-mail e endereço dos compradores que a sua função enxerga) são processados pelo serviço de IA que você usa, fora do Ponteguai. Por isso o acesso por IA é uma decisão do Proprietário. Veja [Privacidade e LGPD](/manual/acesso-por-ia/#privacidade-e-lgpd).
+
+### Como sei o que a IA mudou?
+
+Em **«Atividade»**, filtrando **Quem fez** por **«IA»**. Veja [Atividade](/manual/atividade/).
+
+### Onde vejo a lista completa de termos?
+
+No [Glossário](/manual/glossario/).

@@ -1,0 +1,211 @@
+---
+title: Building a storefront
+description: Architecture choices, a plain JavaScript page, a Next.js App Router storefront, cart helpers, error states and the reference storefront.
+---
+
+## Architecture
+
+A storefront is an ordinary frontend. The rules that shape it:
+
+1. **Buyer actions go from the browser straight to the API.** `quote`, `checkout`, `getOrder` and `createPaymentLink` are limited per client IP; proxying them through your server makes
+   every buyer share one IP (the same goes for any server that renders on behalf of many visitors: the per-IP limits see the server). See [Rate limits](/docs/public-api/overview/#rate-limits).
+2. **Reads can be rendered on the server** (catalog and profile) if you cache them: the profile for 60 seconds and the catalog for 30 seconds match the API's own caching.
+3. **The cart lives in the browser** and has no prices; prices only come from `quoteCart`.
+4. **The page's origin must be allowed** by the store (custom domain, the platform domain, an allowed origin listed by the owner, or `localhost`).
+5. **Catalog text is data.** Names and descriptions are written by store owners: render them as text, never as HTML.
+
+## Plain JavaScript
+
+One HTML file, no build step. It lists products, supports search and shows the total from `X-Total-Count`.
+
+```html title="index.html"
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Minha Loja</title>
+  </head>
+  <body>
+    <h1 id="name">Minha Loja</h1>
+    <input id="search" type="search" placeholder="Search products" aria-label="Search products" />
+    <p id="status" role="status"></p>
+    <ul id="products"></ul>
+
+    <script type="module">
+      const API = "https://api.example.com";
+      const SLUG = "minha-loja";
+      const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+      async function load(q = "") {
+        const params = new URLSearchParams({ limit: "24" });
+        if (q) params.set("q", q);
+        const response = await fetch(`${API}/v1/public/stores/${SLUG}/products?${params}`);
+        if (!response.ok) {
+          document.querySelector("#status").textContent =
+            response.status === 429 ? "Too many requests, try again in a moment." : "Could not load the catalog.";
+          return;
+        }
+        const products = await response.json();
+        const total = response.headers.get("X-Total-Count");
+        document.querySelector("#status").textContent = `${products.length} of ${total ?? "?"} products`;
+        document.querySelector("#products").replaceChildren(
+          ...products.map((product) => {
+            const item = document.createElement("li");
+            item.textContent = `${product.name} - ${money.format(product.priceCents / 100)}`; // text, never HTML
+            return item;
+          }),
+        );
+      }
+
+      let timer;
+      document.querySelector("#search").addEventListener("input", (event) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => load(event.target.value), 300);
+      });
+
+      const store = await fetch(`${API}/v1/public/stores/${SLUG}`).then((r) => r.json());
+      document.querySelector("#name").textContent = store.name;
+      load();
+    </script>
+  </body>
+</html>
+```
+
+Open it from a local dev server (`localhost` is always allowed). To publish it elsewhere, ask the store owner to add your origin to the store's allowed origins.
+
+## Next.js (App Router)
+
+Server-render the catalog with the API's caching, and keep buyer actions in client components.
+
+```tsx title="app/page.tsx"
+import type { Product, StoreProfile } from "@/lib/storefront-client";
+
+const API = process.env.NEXT_PUBLIC_API_URL!;
+const SLUG = process.env.NEXT_PUBLIC_STORE_SLUG!;
+
+export default async function Home() {
+  const [store, products] = await Promise.all([
+    fetch(`${API}/v1/public/stores/${SLUG}`, { next: { revalidate: 60 } }).then((r) => r.json() as Promise<StoreProfile>),
+    fetch(`${API}/v1/public/stores/${SLUG}/products?limit=24`, { next: { revalidate: 30 } }).then((r) => r.json() as Promise<Product[]>),
+  ]);
+
+  return (
+    <main>
+      <h1>{store.name}</h1>
+      <ul>
+        {products.map((product) => (
+          <li key={product.id}>{product.name}</li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+```
+
+```tsx title="app/checkout/place-order-button.tsx"
+"use client";
+
+import { useRef, useState } from "react";
+import { createStorefrontClient, StorefrontError, type CheckoutRequest } from "@/lib/storefront-client";
+import { rememberOrderToken } from "@/lib/cart";
+
+const shop = createStorefrontClient({ baseUrl: process.env.NEXT_PUBLIC_API_URL!, slug: process.env.NEXT_PUBLIC_STORE_SLUG! });
+
+export function PlaceOrderButton({ request }: { request: CheckoutRequest }) {
+  const key = useRef(crypto.randomUUID()); // one key per attempt; replace it when the cart or the form changes
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    setBusy(true);
+    setError(null);
+    try {
+      const order = await shop.checkout(request, key.current);
+      rememberOrderToken(process.env.NEXT_PUBLIC_STORE_SLUG!, order.token);
+      window.location.assign(order.checkoutUrl ?? `/order/${order.token}`);
+    } catch (e) {
+      setError(e instanceof StorefrontError && e.status === 429 ? "Too many attempts. Wait a moment." : "Could not place the order.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <button onClick={submit} disabled={busy}>Place order</button>
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
+}
+```
+
+Copy `storefront-client.ts` from [Getting started](/docs/getting-started/#4-use-the-typed-client) and `cart.ts` from below into `lib/`.
+
+## Cart helpers
+
+<CodeFile file="cart.ts" />
+
+Persist the cart under a key that includes the slug (one browser can visit several stores), validate what you read back (storage can be corrupted), and clear it only **after** a successful checkout and **after**
+the order token has been saved.
+
+## States to design for
+
+- Loading skeletons, an empty catalog, a product that no longer exists (`404`: remove it from the cart), an unreachable API (offer a retry), `429` (wait `Retry-After`).
+- Products without images (`imageUrls` can be empty): use a placeholder in a fixed aspect-ratio box.
+- Phone numbers with country code (`+55 45 99999-0000`), CEP with or without hyphen, UF as two letters.
+- Brazilian Portuguese labels and prices formatted with `Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })` if your audience is Brazilian.
+- Accessibility: alt text from the product name, labels on every input, keyboard-friendly cart, sufficient contrast.
+- Privacy: collect only what checkout needs; no trackers that receive the order token or the buyer's data.
+
+## Test mode
+
+A store whose payment gateway uses a sandbox key answers `testMode: true` on its profile, and the orders placed meanwhile carry `isTest: true` (checkout result and tracking page). Tenants only use production, so this is how they rehearse a purchase: a storefront should make it obvious and stay out of search results.
+
+```tsx title="app/layout.tsx"
+import type { Metadata } from "next";
+import type { StoreProfile } from "@/lib/storefront-client";
+
+const API = process.env.NEXT_PUBLIC_API_URL!;
+const SLUG = process.env.NEXT_PUBLIC_STORE_SLUG!;
+
+const loadStore = () =>
+  fetch(`${API}/v1/public/stores/${SLUG}`, { next: { revalidate: 30 } }).then((r) => r.json() as Promise<StoreProfile>);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await loadStore();
+  return { title: store.name, robots: store.testMode ? { index: false, follow: false } : undefined };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const store = await loadStore();
+  return (
+    <html lang="pt-BR">
+      <body>
+        {store.testMode && <p role="status">Test mode: no real payment is charged.</p>}
+        {children}
+      </body>
+    </html>
+  );
+}
+```
+
+- Keep the profile's cache short (the API caches it for up to 60 seconds itself): a notice that outlives the switch to a production key frightens real buyers.
+- Show the notice on the checkout button as well, and on the confirmation and tracking pages when `isTest` is true (the answer wins over the profile you loaded earlier).
+- Do not hide anything else: the flow, the e-mails (subject prefixed with `[TESTE] `) and the refunds work as in production, against the payment sandbox.
+
+## The reference storefront
+
+The platform ships its own storefront (`ponteguai-storefront`, Next.js 16), hosted on Vercel: one deployment serves every store and resolves the store from the path (`<platform domain>/<slug>`) or, on a custom domain, from the `Host` header. Because its server-side calls leave from shared hosting addresses, it
+identifies the buyer to the API with a server-only secret and a header that carries the buyer's address; third-party storefronts have no such secret and should call buyer-dependent endpoints from the browser. It is a good model for a
+production-grade implementation:
+
+| Route | What |
+| --- | --- |
+| `/` | catalog: grid, search `?q=`, pagination `?pagina=` |
+| `/produto/[id]` | product page with `Product`/`Offer` JSON-LD (BRL) |
+| `/carrinho` | cart, priced by the server through `quote` |
+| `/checkout` | buyer form and summary; creates the order |
+| `/pedido/[token]` | order tracking: private, `noindex`, `no-referrer`, never cached. Shows one card per shipment with the carrier link (`trackingUrl`, https only), the event timeline (newest first, folded after 5) and a refund banner for `refund` |
+
+It keeps the cart and the order token in `localStorage`, generates the `Idempotency-Key` once per attempt, saves the token **before** clearing the cart, and calls quote, checkout, tracking and
+payment links from the browser. For a store in [test mode](#test-mode) it shows a banner on every page and a note above the checkout button, a prominent notice on the order page of a test order (even after the store went live), `noindex, nofollow` on the pages, an empty sitemap and a `robots.txt` without a `Sitemap` line (read from its sources, not checked against a deployment). Hosts, redirects and themes are covered in [Custom domains](/docs/storefront/custom-domains/) and [Store themes](/docs/storefront/themes/).

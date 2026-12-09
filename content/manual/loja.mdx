@@ -1,0 +1,83 @@
+---
+title: Sua loja - perfil, endereço e configurações
+description: Nome, endereço (slug), logo, cor, contato, status, avisos por e-mail e origens permitidas. O que o comprador vê e como ele compra.
+---
+
+Cada loja tem sua própria página no painel. Abra **«Lojas»**, clique no nome da loja e use as abas:
+
+| Aba | O que tem | Quem altera |
+| --- | --- | --- |
+| **Configurações** | Identificação, logo, cor, contato, avisos por e-mail, origens permitidas | Proprietário e Administrador |
+| **Aparência** | Design da loja e estúdio de IA. Veja [Aparência](/manual/aparencia/) | Proprietário e Administrador |
+| **Produtos publicados** | O que aparece na loja. Veja [Catálogo](/manual/catalogo/#publicar-nas-lojas) | Proprietário, Administrador e Operador |
+| **Domínios** | Domínio próprio. Veja [Domínios](/manual/dominios/) | Proprietário e Administrador |
+| **Pagamentos** | Chaves do Pagar.me; uma chave de teste (`sk_test_`) coloca a loja em modo de teste. Veja [Pagamentos](/manual/pagamentos/) | Proprietário e Administrador (a aba nem aparece para os outros papéis) |
+
+No topo da página há ainda o atalho **Novo pedido nesta loja**. Quem não pode alterar as configurações vê os campos bloqueados e o aviso "Somente administradores podem alterar as configurações da loja."
+
+## Onde as pessoas encontram a sua loja
+
+Uma loja pode ser acessada de duas formas:
+
+| Forma | Como é o endereço | Quando |
+| --- | --- | --- |
+| Endereço da plataforma | `ponteguai.com.br/slug` (o endereço da plataforma seguido de `/` e o slug da sua loja) | sempre disponível |
+| Domínio próprio | um endereço seu, como `www.exemplo.com.br` | depois de criar no seu DNS os registros que o painel mostra e de verificar o domínio ([Domínios](/manual/dominios/)) |
+
+A loja **não** tem um endereço do tipo `slug.ponteguai.com.br`: sem domínio próprio, o endereço é sempre `ponteguai.com.br/slug`. Quem divulga a marca, ou quer que a loja apareça no Google com o nome da empresa, deve usar um domínio próprio: no endereço da plataforma a loja divide o mesmo site com as demais lojas.
+
+A lista em **«Lojas»** mostra o endereço da plataforma na coluna **Endereço** (por exemplo, `ponteguai.com.br/minha-loja`). Se a sua instalação ainda não informou o endereço da plataforma ao painel, aparece só `/slug`: confirme com quem administra a plataforma e teste abrindo a loja no navegador.
+
+## Configurações da loja
+
+### Identificação
+
+1. Abra a aba **Configurações**.
+2. Em **Identificação**, ajuste:
+   - **«Nome da loja»** (obrigatório).
+   - **Status**: **Ativa** ou **Suspensa**. Lojas suspensas deixam de aparecer para os compradores.
+   - **«Endereço da loja (slug)»**: faz parte do endereço público. Ao trocar, o endereço anterior continua reservado e os links antigos redirecionam para o novo. Atualize onde você divulgou a loja.
+   - **«Descrição»**: texto exibido na loja, até 500 caracteres.
+3. Clique em **«Salvar configurações»** no fim da página.
+
+<Callout type="warning" title="Suspender a loja tira ela do ar">
+Com a loja **Suspensa**, a vitrine deixa de aparecer para os compradores, como se não existisse. Use só quando for preciso pausar as vendas. Não confunda com a [conta suspensa](/manual/conta-suspensa/), que é uma suspensão da **empresa** feita pela plataforma.
+</Callout>
+
+### Aparência e contato (públicos)
+
+- **Logo**: envie uma imagem (JPEG, PNG, WebP ou AVIF) em **«Escolher imagem»** ou arraste para a área. Se o envio não estiver habilitado, use **«Avançado: usar a URL de uma imagem»**, cole o endereço `https://` e clique em **«Usar URL»**.
+- **«Cor principal»**: formato `#rrggbb`, por exemplo `#1a2b3c`. Se a loja tem um design próprio, as cores do design têm prioridade (veja [Aparência](/manual/aparencia/)).
+- **«E-mail de contato»**: é **público**, aparece na loja e é usado como endereço de resposta (Reply-To) dos e-mails que os compradores recebem: assim as respostas chegam até você.
+- **«Telefone / WhatsApp de contato»**: também público, exibido aos compradores. Use de 8 a 30 caracteres, com `+` e separadores se quiser.
+
+### Avisos ao comprador por e-mail
+
+O interruptor **Avisar o comprador por e-mail quando o envio mudar de status** vem ligado. Ele controla os e-mails de envio (postado, entregue, problema na entrega). Detalhes em [Envios e rastreio](/manual/envios/#avisos-automáticos-por-e-mail).
+
+O interruptor **Avisar o comprador por e-mail quando houver reembolso** também vem ligado. Ele controla o e-mail que o comprador recebe a cada reembolso concluído, inclusive os manuais. Detalhes em [Reembolsos](/manual/reembolsos/#e-mail-ao-comprador).
+
+### Origens permitidas (frontend externo)
+
+Esta opção é para quem **hospeda a própria página da loja em outro endereço** (por exemplo, uma loja feita por uma agência ou gerada por IA e publicada na Vercel). Para que o navegador possa conversar com a loja, liste o endereço dessa página:
+
+1. Em **Integração com front externo**, clique em **«Adicionar origem»**.
+2. Digite só o endereço, sem caminho, por exemplo `https://minha-loja.vercel.app`.
+3. Salve. Você pode listar até 10 origens.
+
+O endereço `localhost` já é sempre permitido (para testes), então não precisa listar. Se a loja de vocês é a que a plataforma fornece, deixe em branco.
+
+## O que o comprador vê e faz
+
+1. **Catálogo**: grade de produtos com busca e páginas.
+2. **Produto**: imagens, descrição e preço.
+3. **Carrinho**: os preços são calculados pelo servidor a partir do seu catálogo. O comprador não consegue alterar valores.
+4. **Finalizar compra**: nome, e-mail e/ou telefone, observações e a escolha entre **Receber (entrega no Brasil)**, com endereço completo, ou **Retirar com a loja**.
+5. **Pagamento**: o comprador é levado à página de pagamento do Pagar.me, na sua conta (Pix, cartão ou boleto, conforme o link). Se a loja ainda não tem o Pagar.me configurado, o pedido é criado mesmo assim e o comprador recebe a explicação de que a loja entrará em contato.
+6. **Acompanhamento**: na página do pedido (com um link secreto que só aparece uma vez), ele vê o status, os itens, os envios com transportadora, código de rastreio, link de rastreio (quando existe) e a linha do tempo de eventos que você deixou visível, e o aviso de reembolso, se houver. Ele pode pedir o link de pagamento de novo se ainda estiver pendente.
+
+Se a loja estiver em [modo de teste](/manual/pagamentos/#modo-de-teste-e-produção) (chave `sk_test_` do Pagar.me), a loja mostra um aviso visível de que nenhum pagamento real é cobrado, a página do pedido avisa que é um pedido de teste e a loja pede aos buscadores para não indexá-la.
+
+<Callout type="note" title="O link de acompanhamento é secreto">
+A plataforma guarda só uma versão embaralhada do código do link, então não consegue recuperá-lo. Se um cliente perder o link, gere outro na página do pedido (veja [Pedidos](/manual/pedidos/#link-de-acompanhamento-do-cliente)).
+</Callout>

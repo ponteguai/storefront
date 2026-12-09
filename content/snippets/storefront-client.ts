@@ -1,0 +1,271 @@
+// storefront-client.ts: a dependency-free, typed client for ONE store of the Ponteguai public API.
+// Works in browsers, Node 18+ and edge runtimes (it only needs `fetch`). Money is always an integer in centavos of BRL.
+
+export type OrderStatus = "pending_payment" | "paid" | "in_fulfillment" | "completed" | "cancelled";
+
+export interface Storefront {
+  slug: string;
+  name: string;
+  mode: "custom_domain" | "path";
+  customDomain: string | null;
+  redirectToSlug: string | null;
+}
+
+export interface StoreTheme {
+  version: 1;
+  palette: {
+    primary: string | null;
+    accent: string | null;
+    background: string | null;
+    surface: string | null;
+    text: string | null;
+    muted: string | null;
+  };
+  fontPair: "modern-sans" | "classic-serif" | "humanist" | "rounded" | "elegant" | "tech";
+  radius: "none" | "sm" | "md" | "lg" | "full";
+  density: "compact" | "comfortable" | "spacious";
+  layout: {
+    header: "left" | "centered" | "minimal";
+    hero: "none" | "banner" | "split" | "centered";
+    grid: "grid-2" | "grid-3" | "grid-4" | "list";
+    card: "flat" | "bordered" | "shadow" | "overlay";
+    footer: "simple" | "columns";
+  };
+  hero: { headline: string; subheadline: string | null; ctaLabel: string };
+  sections: ("featured" | "about" | "benefits" | "contact")[];
+  about: string | null;
+  benefits: { title: string; text: string }[];
+}
+
+export interface StoreProfile {
+  slug: string;
+  name: string;
+  description: string | null;
+  logoUrl: string | null;
+  primaryColor: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  customDomain: string | null;
+  redirectToSlug: string | null;
+  theme: StoreTheme | null;
+  /** The store's payment gateway uses a sandbox key: orders placed now are TEST orders. Show a notice and do not index the store. */
+  testMode: boolean;
+}
+
+export interface Product {
+  id: string;
+  sku: string;
+  name: string;
+  description: string | null;
+  imageUrls: string[];
+  priceCents: number;
+  currency: "BRL";
+}
+
+export interface CartItem {
+  productId: string;
+  quantity: number;
+}
+
+export interface Quote {
+  lines: { productId: string; name: string; quantity: number; unitPriceCents: number; lineTotalCents: number }[];
+  totalCents: number;
+  currency: "BRL";
+}
+
+export interface ShippingAddress {
+  recipientName: string;
+  postalCode: string;
+  street: string;
+  number: string;
+  complement?: string | null;
+  neighborhood: string;
+  city: string;
+  state: string;
+}
+
+export interface CheckoutRequest {
+  items: CartItem[];
+  customer: { name: string; email?: string; phone?: string };
+  notes?: string;
+  shippingAddress?: ShippingAddress;
+}
+
+export interface CheckoutResult {
+  reference: string;
+  token: string;
+  status: OrderStatus;
+  totalCents: number;
+  items: { description: string; quantity: number; unitPriceCents: number }[];
+  checkoutUrl: string | null;
+  paymentIssue: "not_available" | "gateway_error" | null;
+  /** A test order (the store is in test mode): no real payment is charged. Say so in the confirmation. */
+  isTest: boolean;
+}
+
+export type PaymentStatus = "pending" | "paid" | "failed" | "canceled" | "refunded" | "partially_refunded";
+export type ShipmentStatus = "pending" | "posted" | "in_transit" | "delivered" | "failed";
+
+/** One line of a shipment timeline (newest first in `shipments[].events`). `status` is null for a plain note. */
+export interface ShipmentEvent {
+  occurredAt: string;
+  status: ShipmentStatus | "cancelled" | null;
+  description: string;
+  location: string | null;
+}
+
+/** Money returned to the buyer. `pending`: requested, the payment gateway has not confirmed it yet. */
+export interface RefundSummary {
+  status: "pending" | "partial" | "full";
+  refundedCents: number;
+  pendingCents: number;
+}
+
+export interface PublicOrder {
+  reference: string;
+  status: OrderStatus;
+  totalCents: number;
+  createdAt: string;
+  store: { name: string; slug: string };
+  shippingAddress: ShippingAddress | null;
+  items: { description: string; quantity: number; unitPriceCents: number }[];
+  shipments: {
+    status: ShipmentStatus;
+    carrier: string | null;
+    trackingCode: string | null;
+    /** The carrier's own tracking page for the code; null when the carrier has no deep link. */
+    trackingUrl: string | null;
+    estimatedDeliveryDate: string | null;
+    items: { description: string; quantity: number }[];
+    events: ShipmentEvent[];
+  }[];
+  payment: { status: PaymentStatus; checkoutUrl: string | null } | null;
+  refund: RefundSummary | null;
+  /** Placed while the store was in test mode: show a visible "test order" notice on the tracking page. */
+  isTest: boolean;
+}
+
+export interface ProductPage {
+  items: Product[];
+  /** The X-Total-Count header: products matching `q`, ignoring limit and offset. Null when the header is not readable. */
+  total: number | null;
+}
+
+/** Thrown for every failure. status 0 means the request never got an answer (offline, blocked by CORS, DNS...). */
+export class StorefrontError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly requestId?: string,
+    /** Seconds from the Retry-After header of a 429 (or a 503 from a failing limiter store). */
+    readonly retryAfterSeconds?: number,
+  ) {
+    super(message);
+    this.name = "StorefrontError";
+  }
+}
+
+export interface StorefrontClientOptions {
+  /** Public API origin, e.g. https://api.example.com (no trailing slash needed). */
+  baseUrl: string;
+  /** The store slug. */
+  slug: string;
+  /** Custom fetch (tests, Next.js `fetch` wrappers...). Defaults to the global one. */
+  fetch?: typeof fetch;
+}
+
+export function createStorefrontClient({ baseUrl, slug, fetch: fetchImpl }: StorefrontClientOptions) {
+  const origin = baseUrl.replace(/\/+$/, "");
+  const store = `/v1/public/stores/${encodeURIComponent(slug)}`;
+
+  async function request<T>(
+    path: string,
+    init: { method?: "GET" | "POST"; body?: unknown; headers?: Record<string, string> } = {},
+  ): Promise<{ data: T; headers: Headers }> {
+    let response: Response;
+    try {
+      response = await (fetchImpl ?? fetch)(origin + path, {
+        method: init.method ?? "GET",
+        headers: {
+          accept: "application/json",
+          ...(init.body !== undefined ? { "content-type": "application/json" } : {}),
+          ...init.headers,
+        },
+        body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      });
+    } catch {
+      throw new StorefrontError(0, "network_error", "Could not reach the store API.");
+    }
+    const payload: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+      const error = (payload as { error?: { code?: string; message?: string; requestId?: string } } | null)?.error;
+      const retryAfter = Number(response.headers.get("Retry-After"));
+      throw new StorefrontError(
+        response.status,
+        error?.code ?? "http_error",
+        error?.message ?? `Request failed with status ${response.status}`,
+        error?.requestId ?? response.headers.get("X-Request-Id") ?? undefined,
+        Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined,
+      );
+    }
+    return { data: payload as T, headers: response.headers };
+  }
+
+  return {
+    /** Which store answers for a slug, or for the visitor's host (custom domains; other names under the platform domain are 404). */
+    async resolveStore(query: { slug: string } | { host: string }): Promise<Storefront> {
+      const params = new URLSearchParams(query);
+      return (await request<Storefront>(`/v1/public/resolve?${params}`)).data;
+    },
+
+    async getStore(): Promise<StoreProfile> {
+      return (await request<StoreProfile>(store)).data;
+    },
+
+    async listProducts(options: { q?: string; limit?: number; offset?: number } = {}): Promise<ProductPage> {
+      const params = new URLSearchParams();
+      if (options.q) params.set("q", options.q);
+      if (options.limit !== undefined) params.set("limit", String(options.limit));
+      if (options.offset !== undefined) params.set("offset", String(options.offset));
+      const query = params.size > 0 ? `?${params}` : "";
+      const { data, headers } = await request<Product[]>(`${store}/products${query}`);
+      const total = headers.get("X-Total-Count");
+      return { items: data, total: total !== null && /^\d+$/.test(total) ? Number(total) : null };
+    },
+
+    async getProduct(productId: string): Promise<Product> {
+      return (await request<Product>(`${store}/products/${encodeURIComponent(productId)}`)).data;
+    },
+
+    /** Prices a cart on the server. No side effects: call it whenever the cart changes. */
+    async quoteCart(items: CartItem[]): Promise<Quote> {
+      return (await request<Quote>(`${store}/quote`, { method: "POST", body: { items } })).data;
+    },
+
+    /**
+     * Places the order. Create ONE idempotency key per attempt of the same cart and reuse it when retrying, so a
+     * double click or a network retry returns the same order. Use a new key when the cart or the buyer's data change.
+     */
+    async checkout(input: CheckoutRequest, idempotencyKey: string = crypto.randomUUID()): Promise<CheckoutResult> {
+      return (await request<CheckoutResult>(`${store}/checkout`, { method: "POST", body: input, headers: { "Idempotency-Key": idempotencyKey } })).data;
+    },
+
+    async getOrder(token: string): Promise<PublicOrder> {
+      return (await request<PublicOrder>(`/v1/public/orders/${encodeURIComponent(token)}`)).data;
+    },
+
+    /** New (or renewed) payment link of an order that is still waiting for payment. */
+    async createPaymentLink(token: string, options: { acceptedMethods?: ("credit_card" | "pix" | "boleto")[]; maxInstallments?: number } = {}): Promise<string | null> {
+      const { data } = await request<{ checkoutUrl: string | null }>(`/v1/public/orders/${encodeURIComponent(token)}/payment-link`, {
+        method: "POST",
+        body: options,
+      });
+      return data.checkoutUrl;
+    },
+  };
+}
+
+export type StorefrontClient = ReturnType<typeof createStorefrontClient>;
+
+export const formatBRL = (cents: number): string => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);

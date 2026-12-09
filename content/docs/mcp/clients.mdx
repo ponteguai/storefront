@@ -1,0 +1,119 @@
+---
+title: Using the MCP server with AI clients
+description: Configure Claude Desktop, Cursor and VS Code for the public storefront MCP server, over stdio or HTTP, check the connection, and find the setup of the authenticated server.
+---
+
+This page configures the **public, read-only** server (`ponteguai-mcp`) used to build storefronts. To let an AI client **manage a company** (products, orders, shipments...) with the signed-in user's own role, connect the authenticated server inside the API instead: see [Authenticated MCP](/docs/mcp/authenticated/#connect-a-client) for its URL (`https://api.<domain>/mcp`) and the Claude, Cursor and VS Code setups (it uses OAuth sign-in, so there is no key to paste). The two can be configured side by side under different names.
+
+Two ways to connect to the public server, depending on where it runs. Replace the placeholders (`https://api.example.com`, `https://mcp.example.com`, `minha-loja`, the path of `main.js`) with your values.
+
+## Hosted (HTTP)
+
+The platform operator (or you) hosts the server and gives the tenant a URL tied to one store: `https://mcp.example.com/stores/minha-loja/mcp`. Check it with a JSON-RPC call (the `accept` header must list both types):
+
+```bash
+curl -X POST https://mcp.example.com/stores/minha-loja/mcp \
+  -H "content-type: application/json" \
+  -H "accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+The response lists the seven tools. A `403` means your host or origin is not allowed (`MCP_ALLOWED_HOSTS`, `MCP_ALLOWED_ORIGINS`); `429` carries `Retry-After`.
+
+### VS Code
+
+`.vscode/mcp.json` in the workspace (or the user-level MCP configuration):
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "minha-loja": {
+      "type": "http",
+      "url": "https://mcp.example.com/stores/minha-loja/mcp"
+    }
+  }
+}
+```
+
+### Cursor
+
+`.cursor/mcp.json` in the project (or `~/.cursor/mcp.json` for all projects):
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "minha-loja": {
+      "url": "https://mcp.example.com/stores/minha-loja/mcp"
+    }
+  }
+}
+```
+
+### Claude Desktop
+
+Claude Desktop's configuration file starts local (stdio) servers; hosted servers are added through the app's connector settings with the same URL. If your version only supports stdio, use the local setup below.
+
+## Local (stdio)
+
+Build the server once (`pnpm install` then `pnpm build` in `ponteguai-mcp`) and point the client at `dist/main.js`. `STOREFRONT_API_URL` must be the API's **public** URL; `STORE_SLUG` pins the store so tools do not need a `store` argument.
+
+### Claude Desktop
+
+`claude_desktop_config.json` (on Windows `%APPDATA%\Claude\`, on macOS `~/Library/Application Support/Claude/`):
+
+```json title="claude_desktop_config.json"
+{
+  "mcpServers": {
+    "minha-loja": {
+      "command": "node",
+      "args": ["C:/path/to/ponteguai-mcp/dist/main.js"],
+      "env": { "STOREFRONT_API_URL": "https://api.example.com", "STORE_SLUG": "minha-loja" }
+    }
+  }
+}
+```
+
+### Cursor
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "minha-loja": {
+      "command": "node",
+      "args": ["C:/path/to/ponteguai-mcp/dist/main.js"],
+      "env": { "STOREFRONT_API_URL": "https://api.example.com", "STORE_SLUG": "minha-loja" }
+    }
+  }
+}
+```
+
+### VS Code
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "minha-loja": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["C:/path/to/ponteguai-mcp/dist/main.js"],
+      "env": { "STOREFRONT_API_URL": "https://api.example.com", "STORE_SLUG": "minha-loja" }
+    }
+  }
+}
+```
+
+<Callout type="note" title="Client configuration formats">
+The stdio configuration for Claude Desktop comes from the server's own README. The hosted (HTTP) entries and the VS Code and Cursor file layouts follow those clients' documented MCP configuration formats at the time of writing and
+were not exercised against every client version here: check your client's documentation if a connection is not picked up.
+</Callout>
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+| --- | --- |
+| `Invalid configuration: STOREFRONT_API_URL ...` on start | The variable is missing or is not an `http(s)` URL. |
+| Protocol errors in stdio mode | Something wrote to stdout. The server logs to stderr only; do not wrap it in a script that prints. |
+| `Host not allowed` (`403`) over HTTP | `MCP_ALLOWED_HOSTS` does not include the public host name. |
+| `Not found` from a tool | The store slug is wrong or the store is not active. |
+| Generated page works locally but the browser blocks calls once published | The published origin is not in the store's allowed origins. See [CORS](/docs/public-api/overview/#cors-and-allowed-origins). |
+| `401` with a `WWW-Authenticate` header, or a sign-in loop | You are talking to the **authenticated** server (`https://api.<domain>/mcp`): see its [troubleshooting](/docs/mcp/authenticated/#troubleshooting). The public server never asks for a login. |

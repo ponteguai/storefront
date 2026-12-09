@@ -1,0 +1,84 @@
+---
+title: Domínios - usar o endereço da sua marca
+description: Aponte um domínio próprio para a loja, crie os registros DNS que o painel mostra, verifique o status e resolva os problemas mais comuns.
+---
+
+Sem domínio próprio, a loja responde no **endereço da plataforma**, `ponteguai.com.br/slug` (o endereço da plataforma seguido de `/` e o slug da loja). A loja **não** ganha um endereço do tipo `slug.ponteguai.com.br`. Com um **domínio próprio** (por exemplo `www.minhamarca.com.br`) os compradores acessam a loja pelo seu nome, com HTTPS. O domínio próprio é a **única** forma de ter um endereço com a sua marca, e vale a pena se você investe em divulgação ou em aparecer no Google: no endereço da plataforma a sua loja divide o mesmo site com as outras.
+
+Só Proprietário e Administrador adicionam, verificam e removem domínios. Os demais veem a lista.
+
+<Callout type="warning" title="Já tinha um domínio próprio antes da mudança de hospedagem?">
+A hospedagem dos domínios próprios mudou e **os endereços de destino são novos**. Se a sua loja já tinha um domínio, ele volta para **Pendente**, a loja deixa de abrir nele e passa a abrir só em `ponteguai.com.br/slug` até você atualizar o DNS. Abra a aba **«Domínios»** da loja, crie no seu provedor de DNS os registros que o painel mostra agora (**substituindo** o CNAME antigo: o mesmo nome não pode ter dois destinos) e clique em **«Verificar»**. O passo a passo está abaixo.
+</Callout>
+
+## Antes de começar
+
+- Você precisa ser dono do domínio e ter acesso ao painel de **DNS** de quem o gerencia (Registro.br, Cloudflare, GoDaddy etc.).
+- Funcionam **subdomínios** (`www.minhamarca.com.br`, `loja.minhamarca.com.br`) e também o **domínio raiz** (`minhamarca.com.br`, sem prefixo). O tipo de registro muda: o painel diz qual usar (veja abaixo). Na dúvida, o `www.` é o caminho mais simples.
+- Não dá para usar um endereço da própria plataforma (`ponteguai.com.br` ou qualquer nome terminado nele) como domínio próprio.
+- Cada loja pode ter até **5 domínios**.
+
+## Como adicionar um domínio
+
+1. Abra **«Lojas»**, entre na loja e clique na aba **«Domínios»**.
+2. Em **«Adicionar domínio»**, digite só o domínio em **«Domínio»**: sem `https://` e sem caminho, por exemplo `www.exemplo.com.br`.
+3. Clique em **«Adicionar domínio»**. O domínio entra na lista com o status **Pendente**, e o painel mostra os **registros DNS** que você precisa criar.
+4. Na tabela, veja **Tipo**, **Nome/Host**, **Valor** e **Para quê**, com botões de copiar. Os registros mudam conforme o domínio (veja a próxima seção): **copie do painel**, não de outro lugar.
+5. No painel de DNS do seu domínio, crie **exatamente** esses registros. Copie o nome e o valor sem espaços. Muitos provedores já acrescentam o seu domínio ao campo de nome sozinhos: nesse caso escreva só a parte da frente (por exemplo `www`).
+6. Aguarde a propagação do DNS. Costuma levar de alguns minutos a algumas horas (às vezes mais, conforme o tempo de cache do registro anterior).
+7. Clique em **«Verificar»**. Quando o status virar **Ativo**, a loja já responde no domínio e o certificado HTTPS é emitido automaticamente.
+
+### Quais registros o painel mostra
+
+| Seu domínio | Registro que o painel mostra |
+| --- | --- |
+| Um **subdomínio** (`www.exemplo.com.br`, `loja.exemplo.com.br`) | Um registro **CNAME**, do seu subdomínio para o destino indicado |
+| O **domínio raiz** (`exemplo.com.br`) | Um registro **A** (um ou mais endereços). Se o seu provedor oferece CNAME na raiz ("CNAME flattening", ALIAS ou ANAME), também funciona, mas o painel indica o **A** |
+| Um nome que **já está em uso em outra conta da hospedagem** (por exemplo, um site antigo seu ou da sua agência) | Antes dos outros, um registro **TXT** para provar que o domínio é seu. O painel mostra o passo **«Confirme que o domínio é seu»**. Depois de ativo, o TXT pode ser removido |
+
+Os valores de destino **não são os mesmos para todo mundo nem para sempre**: use sempre os que aparecem no painel para o seu domínio. Se você mudar o domínio ou o remover e adicionar de novo, confira a tabela outra vez.
+
+### Significado dos status do domínio
+
+| Status | Significado | O que fazer |
+| --- | --- | --- |
+| **Pendente** | O domínio foi adicionado, mas o DNS ainda não está certo ou não propagou (ou falta provar que o domínio é seu) | Confira os registros e clique em **«Verificar»** de tempos em tempos. O alerta **«Ainda não está ativo»** diz o que falta |
+| **Ativo** | O DNS está correto e a loja responde no domínio | Mantenha os registros DNS. Eles ficam visíveis em **«Ver registros DNS»** |
+| **Falhou** | A hospedagem recusou o domínio. O alerta **«O domínio foi recusado»** explica o motivo e **não há registros para configurar** | Confira o nome, remova o domínio e adicione outro, ou clique em **«Verificar»** para tentar de novo. Se continuar, fale com o suporte |
+
+Se o domínio ficar **Pendente** por mais de 1 hora, aparece o alerta **«Está pendente há mais de 1 hora»** com as causas mais comuns.
+
+Com o domínio **Ativo**, o endereço próprio passa a ser o endereço principal da loja: quem entra pelo endereço da plataforma (`ponteguai.com.br/slug`) é redirecionado para ele, e o link de acompanhamento do pedido usa o domínio próprio.
+
+<Callout type="note" title="Só lojas ativas">
+O domínio só funciona enquanto a loja estiver **Ativa**. Com a loja **Suspensa**, a vitrine fica fora do ar, inclusive no domínio próprio.
+</Callout>
+
+## Como remover um domínio
+
+1. No cartão do domínio, clique em **«Remover»**.
+2. Confirme em **«Remover domínio»**.
+
+A loja deixa de responder naquele endereço (pode levar até cerca de um minuto para valer em todo lugar). Os registros que você criou no seu provedor de DNS **não são apagados**: remova-os por lá se quiser.
+
+## Problemas comuns
+
+| Sintoma | Causa provável | O que fazer |
+| --- | --- | --- |
+| Continua **Pendente** | O DNS ainda não propagou, ou o registro está errado ou no lugar errado | Espere e clique em **«Verificar»**. Compare Tipo, Nome e Valor com a tabela, caractere por caractere |
+| O alerta pede o registro TXT, ou diz que ele não foi encontrado | O domínio já está em uso em outra conta da hospedagem, e falta a prova de que é seu | Crie o TXT com o nome e o valor **exatos** do painel (o nome costuma começar com `_vercel`, no domínio raiz) e verifique de novo quando propagar |
+| O TXT existe, mas o painel diz que o valor está errado | Foi criado outro valor ou sobrou um registro TXT antigo | Use exatamente o valor do painel e apague os TXT antigos do mesmo nome |
+| Existem registros antigos para o mesmo nome | Um CNAME ou A anterior (por exemplo, o do endereço usado antes da mudança de hospedagem) continua no DNS | Apague o antigo: um nome só pode apontar para um lugar |
+| O provedor de DNS "protege" o registro (por exemplo, o ícone laranja do Cloudflare) | O proxy esconde o destino real e a verificação não o enxerga | Deixe o registro como "somente DNS" |
+| **Falhou** | A hospedagem não aceitou o nome | Leia o alerta **«O domínio foi recusado»**; remova e adicione um domínio válido, ou fale com o suporte |
+| "Esse domínio já está cadastrado." | O domínio já foi usado por outra loja | Use outro, ou remova-o da loja que o tem |
+| "Cada loja pode ter no máximo 5 domínios." | Limite atingido | Remova um domínio que não usa mais |
+| "O provedor de domínios está limitando novas adições no momento." | Muitos domínios foram adicionados em pouco tempo | Espere o tempo indicado na mensagem e tente de novo |
+| Aviso de que o domínio da plataforma e os endereços sob ele não podem ser usados | Você digitou `ponteguai.com.br` ou algo como `minha-loja.ponteguai.com.br` | Use um domínio que seja seu. A loja já está disponível em `ponteguai.com.br/slug` |
+| Abre, mas o navegador avisa que o site não é seguro | O certificado ainda está sendo emitido | Aguarde alguns minutos e tente de novo |
+
+Se depois disso nada resolver, fale com quem administra a plataforma e informe o domínio e a mensagem que aparece no painel.
+
+## Se a página da sua loja fica em outro endereço
+
+Se você publicou a loja em outro serviço (por exemplo, uma página feita por agência na Vercel), o domínio próprio desta aba **não** é o caminho: veja **Origens permitidas** em [Loja](/manual/loja/#origens-permitidas-frontend-externo).

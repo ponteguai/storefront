@@ -1,0 +1,47 @@
+---
+title: Pedidos sob consulta (fora do catálogo)
+description: Como funcionam os pedidos de itens que não estão no catálogo, feitos pelo WhatsApp. Precificar, aprovar e criar o pedido, ou recusar.
+---
+
+Às vezes o cliente pede pelo WhatsApp algo que **não está no catálogo**. Em vez de inventar um preço, o agente de IA registra uma **solicitação** e passa para você. Ela aparece em **«Pedidos sob consulta»**, onde você define os preços e transforma a solicitação em um pedido de verdade.
+
+Isso só acontece quando há um [canal de WhatsApp](/manual/whatsapp-canais/) conectado e um [agente](/manual/agentes/) com a função **Registrar pedido sob consulta** ligada. Não há outro tipo de rascunho de pedido no painel: pedidos criados à mão (veja [Pedidos](/manual/pedidos/)) já nascem como pedidos.
+
+## Quem pode fazer o quê
+
+Proprietário, Administrador e Operador aprovam ou recusam. Os demais veem a mensagem "Somente quem gerencia pedidos aprova ou recusa."
+
+## Como funciona
+
+1. O cliente pede um item fora do catálogo na conversa.
+2. O agente registra a solicitação (itens, quantidades e observações) e avisa o cliente que a equipe vai confirmar disponibilidade e preço.
+3. O número ao lado de **«Pedidos sob consulta»** no menu e o cartão **Pedidos sob consulta pendentes** do **«Início»** mostram quantas aguardam você.
+4. Você define o preço e aprova (ou recusa).
+5. Ao aprovar, o painel cria o pedido, que fica **Aguardando pagamento**. Gere o link de pagamento e envie ao cliente (veja [Pedidos](/manual/pedidos/#link-de-pagamento)).
+
+## Como aprovar
+
+1. Abra **«Pedidos sob consulta»**. A aba **Pendentes** é a primeira.
+2. Cada cartão mostra o contato (nome ou telefone), a loja, quando foi pedido e as observações. **Ver conversa** abre o atendimento para você conferir o que foi combinado.
+3. Em **Preço unitário de cada item**, digite o valor de cada item em reais (por exemplo `149,90`). Abaixo de cada campo aparece a quantidade e o subtotal, e embaixo, o **Total do pedido**.
+4. Clique em **«Aprovar e criar pedido»**. O pedido é criado e a página dele abre.
+
+<Callout type="warning" title="Preço zero não vai para o link de pagamento">
+Itens com preço zero não podem ser cobrados por link de pagamento. Se for o caso, deixe o preço certo ou marque o pedido como pago manualmente depois.
+</Callout>
+
+## Como recusar
+
+1. No cartão, clique em **«Recusar»**.
+2. Leia o aviso e confirme em **«Recusar solicitação»**. Nenhum pedido é criado.
+3. Avise o cliente pela conversa, se quiser. A plataforma não envia mensagem de recusa sozinha.
+
+## Aprovados e recusados
+
+As abas **Aprovados** e **Recusados** guardam o histórico. Nas aprovadas, o link **Ver pedido criado →** leva ao pedido; todas mostram quando foram resolvidas.
+
+## Boas práticas
+
+- Responda rápido: o cliente está esperando no WhatsApp. Use **Ver conversa** para retomar o atendimento (veja [Conversas](/manual/conversas/)).
+- Confirme a disponibilidade e o prazo com o cliente antes de aprovar.
+- Escreva nas instruções do agente que, para itens fora do catálogo, ele deve registrar a solicitação e **nunca prometer preço ou prazo** (veja [Agentes](/manual/agentes/)).

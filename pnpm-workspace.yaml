@@ -1,0 +1,10 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  # Pulled in by the Scalar viewer (documentation site) for Vue; its postinstall switches Vue versions and is not needed here
+  vue-demi: false
+
+# `packageManager` in package.json pins pnpm for CI (pnpm/action-setup). Locally pnpm must not try to download that
+# version again (the user-level registry may be unreachable): the installed pnpm is used as is.
+pmOnFail: ignore

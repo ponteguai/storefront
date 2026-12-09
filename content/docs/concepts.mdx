@@ -1,0 +1,93 @@
+---
+title: Concepts
+description: The vocabulary of the platform - tenants, stores, slugs, domains, products, carts, orders, order tokens, shipments and themes.
+---
+
+## Tenants and stores
+
+A **tenant** is a customer account of the platform (a company). People join a tenant with a role (`owner`, `admin`, `operator`, `support`).
+A tenant owns one or more **stores**. Every piece of tenant data is isolated at the database level, so one tenant can never read another's data.
+
+A **store** is what buyers see: a public profile (name, description, logo, brand color, contact), a catalog, a [theme](#themes), and settings such as its
+status (`active` or `suspended`) and its `allowedOrigins`. Only active stores answer on the public API; unknown or suspended stores return `404`.
+
+## Slugs
+
+The **slug** identifies a store in URLs: `/v1/public/stores/{slug}/...`. It is 3 to 40 characters of lowercase letters, digits and hyphens, and cannot
+start or end with a hyphen (`^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$`).
+
+Slugs can be renamed. The platform remembers former slugs: asking for one returns the store with `redirectToSlug` set to the current slug. A storefront should
+redirect to it.
+
+## Domains
+
+A store is reachable in two ways, reported as `mode` by [`resolveStore`](/reference/public/#op-resolveStore):
+
+| `mode` | Address | Where the slug comes from |
+| --- | --- | --- |
+| `path` | `<platform domain>/<slug>` | the first path segment |
+| `custom_domain` | the tenant's own domain, for example `shop.example.org` | the API, from the `Host` header |
+
+There are no `<slug>.<platform domain>` subdomains: a custom domain is the only branded address. For a custom domain the tenant adds the domain in the dashboard, creates the DNS records the dashboard shows for it (a `CNAME` for a subdomain, an `A` record for an apex, sometimes a `TXT` ownership record) and verifies it; once the store has an active custom
+domain, `customDomain` holds the canonical address. See [Custom domains](/docs/storefront/custom-domains/).
+
+## Products
+
+The tenant keeps a product catalog and **publishes** products into each store. The public API only exposes published, visible products, priced for that
+store: `{ id, sku, name, description, imageUrls, priceCents, currency }`. Prices are integers in centavos of BRL (`currency` is always `BRL`). Wholesale
+prices are never exposed. Editing a product never changes past orders: names and prices are copied into the order.
+
+## Carts and quotes
+
+A **cart** only exists in the buyer's browser: a list of `{ productId, quantity }` (1 to 50 lines, 1 to 1000 units per product). It carries no prices.
+A **quote** (`POST .../quote`) asks the server to price a cart. It has no side effects and returns lines, `totalCents` and `currency`. Checkout prices the
+cart the same way, so what the buyer saw in the quote is what the order contains.
+
+## Orders
+
+Checkout creates an **order** with a short `reference` to show to the buyer and a `status`:
+
+| `status` | Meaning for a storefront |
+| --- | --- |
+| `pending_payment` | Created, waiting for payment (a payment link may be available). |
+| `paid` | Payment confirmed. |
+| `in_fulfillment` | The store is preparing or shipping it. |
+| `completed` | Done. |
+| `cancelled` | Cancelled. |
+
+Payment goes to the **tenant's own payment account** (Pagar.me): the platform never holds sales money. When the store has no gateway configured, or the
+gateway fails, the order is still created and the checkout response says why there is no payment link (`paymentIssue`). Every order carries `isTest`:
+`true` when it was placed while the store was in [test mode](#test-mode).
+
+## Order tokens
+
+Checkout returns a secret `token` (43 URL-safe characters) **once** (and again only for a retry with the same `Idempotency-Key`). It is the buyer's only
+access to the order through the public API: `GET /v1/public/orders/{token}`. The platform stores only a hash, so it cannot be recovered; store staff can
+issue a new one from the dashboard. Keep it in the browser, never log it and never send it to analytics. See [Order tracking](/docs/public-api/order-tracking/).
+
+## Shipments
+
+An order can have **several shipments**, possibly with different carriers. Each shipment carries some of the order's items and has a `status`
+(`pending`, `posted`, `in_transit`, `delivered`, `failed`), a `carrier`, a `trackingCode`, a derived `trackingUrl` (the carrier's own page, when it has a deep link), an `estimatedDeliveryDate` and a `events` timeline. Store staff update them in the
+dashboard: **tracking is manual today**, the platform does not poll carriers. Buyers with an e-mail address get notified (see [E-mails](/docs/emails/)).
+
+## Refunds
+
+A paid order can be refunded by the store, fully or in part. The money goes back through the **tenant's own payment account**; the platform only records it. Buyers see it as the `refund` summary and as payment status `partially_refunded` or `refunded` ([Order tracking](/docs/public-api/order-tracking/#refunds-and-order-lifecycle)). Refunds reduce the revenue base of the subscription fee (store owners: [Reembolsos](/manual/reembolsos/#reembolso-e-a-taxa-da-plataforma)).
+
+## Test mode
+
+Tenants only use production: there is no separate staging store for them. To rehearse a purchase, a tenant saves a **Pagar.me sandbox key** (`sk_test_...`) in the dashboard. The platform derives a non-secret mode from the key when it is saved (`sk_test_` prefix = test, anything else = live) and the store is then in **test mode**:
+
+- The public store profile has `testMode: true`. Every order placed through the store (checkout, also the WhatsApp agent) is a **test order**: `isTest: true` on the checkout result and on [`getOrder`](/reference/public/#op-getOrder). No real payment is charged (the payment page is Pagar.me's sandbox).
+- The flag is set **once, at creation**, from the store's mode at that moment, and never rewritten: after the tenant switches to a production key, old test orders stay `isTest: true` and new orders are live. The profile (`testMode`) can lag a key switch by up to 60 seconds (cache).
+- Test orders **do not count** as revenue or toward the platform fee. Buyer e-mails are still sent, with the subject prefixed `[TESTE] ` and a first line saying it is a test order ([E-mails](/docs/emails/)).
+- Orders created by store staff, from approved order requests and in stores without payment credentials are always live.
+
+A storefront should show a clear notice when `testMode` is true (and on a tracking page when `isTest` is true) and mark the store `noindex`: see [Building a storefront](/docs/storefront/building/#test-mode).
+
+## Themes
+
+A store can have a **theme**: a validated set of design tokens (palette, font pair, radius, density, layout presets, hero texts, home sections). It is
+structured data, never HTML or CSS, so it can be applied safely by any storefront. `theme: null` means "use the default look". See
+[Store themes](/docs/storefront/themes/) and [AI design studio](/docs/ai-design-studio/).

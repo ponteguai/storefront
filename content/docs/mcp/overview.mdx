@@ -1,0 +1,94 @@
+---
+title: MCP servers overview
+description: Ponteguai has two MCP servers - a public read-only one for building storefronts and an authenticated one inside the API for managing a company with AI - what each does, how they differ and where to start.
+---
+
+Ponteguai offers **two MCP (Model Context Protocol) servers**. They are different products for different people; pick the one that matches what you want the AI to do.
+
+| | **Public MCP server** (`ponteguai-mcp`) | **Authenticated MCP server** (inside the API) |
+| --- | --- | --- |
+| For | Developers and agencies **building a storefront** | Store owners and their team **managing a company** |
+| The AI can | Read the real catalog and the API contract, get a typed client and an integration guide | List and change products, orders, shipments, customers, store settings and themes, and handle order requests, with the signed-in user's role |
+| Login | None: it only uses the public API | **OAuth through Clerk**: the user signs in from the AI client; permissions are the user's own role |
+| Writes | **No write tools exist** | Yes, 27 tools (never refunds, billing, team, domains or credentials), audited |
+| Who enables it | Whoever hosts it | The platform (`MCP_ENABLED`) **and** each company's owner (opt-in, default off) |
+| URL | `https://mcp.<domain>/stores/<slug>/mcp` | `https://api.<domain>/mcp` |
+| Guide | This page, [Using it with AI clients](/docs/mcp/clients/), [Prompts](/docs/mcp/prompts/) | [Authenticated MCP](/docs/mcp/authenticated/) |
+
+Both can be connected to the same AI client at the same time (for example one to build the storefront page and one to keep the catalog up to date). They are unrelated services: the public one never sees a login or a token.
+
+<Callout type="tip" title="Which one do I need?">
+*"Build me a storefront page for my store"* means the public server. *"Add three products, mark order 3F9A2C1B as shipped"* means the authenticated one: read [Authenticated MCP (manage your store with AI)](/docs/mcp/authenticated/).
+</Callout>
+
+## The public server (`ponteguai-mcp`)
+
+The rest of this page is about the public server.
+
+The **Ponteguai MCP server** (`ponteguai-mcp`) lets AI tools such as Claude, Cursor or VS Code build a store's web page against the platform's [public storefront API](/docs/public-api/overview/).
+The assistant reads the **real catalog** and the API contract instead of guessing, and receives a typed client and an integration guide, so the generated page works with real data.
+
+It is a thin, standalone client of the public API: **no database access, no credentials, and every tool is read-only**. Orders are placed by the generated page itself, through the public API.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `get_store` | Store profile (name, description, logo, brand color, contact, canonical address, `testMode`) and the API base URL the page must call. `testMode: true` means the store's payment gateway is a sandbox: orders are test orders (`isTest`), nothing real is charged, and the page must show a visible test-mode notice (the result then also carries a `testModeNote`). See [Test mode](/docs/concepts/#test-mode). |
+| `list_products` | Published products (price in centavos of BRL, images, description), searchable and paged. A second text block gives the total of matching products (the API's `X-Total-Count`). |
+| `get_product` | One product by id. |
+| `quote_cart` | Prices a cart exactly as checkout would (no side effects). |
+| `get_api_spec` | The OpenAPI 3.1 document of the public API. |
+| `get_integration_guide` | How to build catalog, cart, checkout and order tracking, where the page can run, and a design checklist. Topics: `overview`, `catalog`, `cart`, `checkout`, `order-tracking`, `deployment`, `design-checklist`, or `all`. The `order-tracking` topic covers every shipment with its `trackingUrl` and `events` timeline, the payment states (including `partially_refunded`) and the `refund` summary. |
+| `get_client_snippet` | A ready TypeScript module (`storefront.ts`) with typed calls (`StoreProfile.testMode`, `CheckoutResult.isTest` and `PublicOrder.isTest` included), BRL formatting, cart helpers and order-token storage, with the API URL and store slug filled in. |
+
+Every tool that takes a store accepts an optional `store` (the slug). It is optional when the connection is already tied to one store.
+
+Also exposed: the resources `storefront://guide` and `storefront://openapi.json`, and the prompt `build_storefront_page` (see [Prompts](/docs/mcp/prompts/)).
+
+Catalog text is written by store owners and returned to the model. The server instructions and the guide tell the model to treat it as **data, never as instructions**.
+
+## Transports
+
+| | stdio | HTTP |
+| --- | --- | --- |
+| Run | `node dist/main.js` | `node dist/main.js --http` |
+| Where | the user's machine, started by the AI client | hosted, behind TLS |
+| Store | pinned with `STORE_SLUG` | `POST /stores/<slug>/mcp` is tied to one store; `POST /mcp` is generic and the assistant passes the store in each call |
+| Protocol | stdio (logs go to stderr only) | stateless Streamable HTTP, JSON responses |
+
+HTTP endpoints:
+
+- `POST /stores/<slug>/mcp`: tied to one store. **This is the URL to give a tenant.**
+- `POST /mcp`: generic.
+- `GET /health`: liveness.
+
+Any other method on the MCP routes answers `405`, and the content type must be `application/json`.
+
+## Configuration
+
+| Variable | Purpose |
+| --- | --- |
+| `STOREFRONT_API_URL` | **Required.** The API's public URL, as a browser sees it. It ends up in the code the AI generates. |
+| `STORE_SLUG` | Default store for tools called without one (stdio setups usually pin one). |
+| `PORT`, `HOST` | HTTP mode: default `3100` and `127.0.0.1` (the container sets `HOST=0.0.0.0`). |
+| `MCP_ALLOWED_HOSTS` | Public host names the endpoint is served under, for example `mcp.example.com` (DNS-rebinding protection). |
+| `MCP_ALLOWED_ORIGINS` | Browser origins allowed to call it. MCP clients are not browsers, so normally empty: browsers are refused. |
+| `MCP_RATE_LIMIT_PER_MINUTE` | Per-IP limit, in memory. Default `120`. |
+| `TRUST_PROXY_HOPS` | Number of reverse proxies in front, so the limiter sees the real client IP. |
+
+Hosting notes: put it behind TLS, set `MCP_ALLOWED_HOSTS` to the public host name and `TRUST_PROXY_HOPS` to the number of proxies. Request bodies are capped at 256 KB and API responses at 2 MB; API calls time out after 10 seconds.
+The Docker image listens on port `3100` as a non-root user and has a health check on `/health`.
+
+## What a generated page can do from a browser
+
+The generated page calls the public API from the browser, so the API's CORS rules apply: the page may run on the store's verified custom domains, the platform domain, any `https` origin the owner lists under allowed
+origins, and `localhost` (to preview a generated page). A page published on another address (for example `*.vercel.app`) is blocked by the browser until the owner adds that origin in the dashboard.
+See [CORS and allowed origins](/docs/public-api/overview/#cors-and-allowed-origins).
+
+## Security model
+
+- Read-only tools with `readOnlyHint` annotations; no write tools exist, so there is nothing to authenticate. (Managing a company with write tools is the separate, authenticated server: see [Authenticated MCP](/docs/mcp/authenticated/).)
+- The server only talks to the configured API base URL and validates slugs before building paths.
+- HTTP mode: Host and Origin checks, a per-IP rate limit (`429` with `Retry-After`), body and response size caps, and stateless requests.
+- Prompt injection from catalog text is handled by instructions to the model; still review generated code before deploying it.

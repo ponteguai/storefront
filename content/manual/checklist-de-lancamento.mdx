@@ -1,0 +1,88 @@
+---
+title: Checklist de lançamento da loja
+description: O que conferir, em ordem, antes de divulgar o endereço da sua loja para os clientes.
+---
+
+Marque cada item antes de anunciar a loja. Se algo falhar, a página indicada explica como corrigir. Se você ainda está começando, passe antes pela [visão geral e primeiros passos](/manual/primeiros-passos/).
+
+## 1. Empresa e equipe
+
+- [ ] O nome da empresa e das lojas está correto.
+- [ ] Todas as pessoas da equipe estão em **«Equipe»** com a função certa, e há pelo menos **dois Proprietários**. Veja [Equipe](/manual/equipe/).
+- [ ] Quem saiu da empresa foi removido, e não há convites esquecidos em **Convites pendentes**.
+- [ ] A assinatura está no plano que você quer e o cartão está válido. Você entendeu como a taxa sobre o faturamento é cobrada. Veja [Assinatura e cobrança](/manual/assinatura/).
+
+## 2. Loja
+
+- [ ] O **Status** da loja está **Ativa**.
+- [ ] **Nome da loja**, **Descrição**, **Logo** e **Cor principal** estão preenchidos.
+- [ ] O **E-mail de contato** e o **Telefone / WhatsApp de contato** estão corretos (são públicos, e as respostas aos e-mails dos compradores chegam ao e-mail de contato). Veja [Loja](/manual/loja/).
+- [ ] O endereço da loja (slug) está definido como você quer divulgar: sem domínio próprio, o endereço é `ponteguai.com.br/slug`. Abra-o no navegador e confira.
+
+## 3. Produtos
+
+- [ ] Todos os produtos estão **ativos** e **publicados** na loja, com **Visível na loja** marcado. Veja [Catálogo](/manual/catalogo/).
+- [ ] Os **preços de varejo** estão certos. Se usa preço específico da loja, confira também.
+- [ ] Cada produto tem nome claro, descrição e pelo menos uma imagem (a primeira é a principal).
+- [ ] A ordem (**Posição**) dos produtos está como você quer.
+
+## 4. Aparência
+
+- [ ] O design está aplicado e a página inicial tem título, texto do botão e seções que fazem sentido. Veja [Aparência](/manual/aparencia/).
+- [ ] Você abriu a loja **no celular** e conferiu a página inicial, um produto e o carrinho.
+
+## 5. Pagamentos
+
+- [ ] Na aba **Pagamentos** o selo está **Configurado** com a **chave de produção** do Pagar.me (selo **«Chave de produção»**, não **«Chave de teste (sandbox)»**; a chave de teste começa com `sk_test_`). **Troque para a chave de produção antes de divulgar a loja.**
+- [ ] A loja **não mostra mais o selo «Modo de teste»** no painel nem o aviso de modo de teste na página pública (abra a loja e uma página de produto). Depois de trocar a chave, o aviso na loja pode levar **até 1 minuto** para sumir.
+- [ ] O webhook está cadastrado no Pagar.me com a URL, o usuário e a senha atuais (a senha muda a cada vez que você salva a chave), e com os eventos indicados (inclusive `charge.partial_canceled`). Veja [Pagamentos](/manual/pagamentos/).
+- [ ] Você sabe como fazer um **reembolso** e quem na equipe pode fazê-lo (só Proprietário e Administrador). Veja [Reembolsos](/manual/reembolsos/).
+
+## 6. Compra de teste de ponta a ponta
+
+Faça o ensaio **com a chave de teste** do Pagar.me, pela loja, como um cliente. Os pedidos ficam marcados como **Teste**, não entram no faturamento nem na taxa da plataforma e **continuam no histórico** depois (com a marca). Veja [Modo de teste](/manual/pagamentos/#modo-de-teste-e-produção).
+
+- [ ] A loja mostrou o aviso de modo de teste e a página pede para não ser indexada pelos buscadores.
+- [ ] Adicionou ao carrinho, finalizou com e-mail, telefone e endereço, e foi levado à página de pagamento.
+- [ ] Pagou com um meio de pagamento de teste. No painel, o pedido apareceu em **«Pedidos»**, marcado como **Teste**, e passou para **Pago**.
+- [ ] O e-mail de **confirmação do pedido** chegou com **[TESTE]** no assunto, e a resposta a ele chegou ao e-mail de contato da loja.
+- [ ] Você, como equipe, recebeu o aviso de novo pedido por e-mail.
+- [ ] Você criou o **envio** (transportadora, código de rastreio e previsão) e o e-mail de **envio** chegou ao comprador. Veja [Envios e rastreio](/manual/envios/).
+- [ ] Você gerou o **link de acompanhamento** e ele abriu, mostrando o envio e o rastreio. Veja [Pedidos](/manual/pedidos/).
+- [ ] Você adicionou um **evento manual** à linha do tempo do envio e ele apareceu na página de acompanhamento. Veja [Envios e rastreio](/manual/envios/#linha-do-tempo-do-envio).
+- [ ] Você testou um **reembolso** (de preferência parcial): o pedido mostrou **Reembolsado em parte**, o histórico registrou o reembolso, a página de acompanhamento mostrou o aviso e o e-mail de reembolso chegou ao comprador. No modo de teste o reembolso é feito no sandbox. Veja [Reembolsos](/manual/reembolsos/).
+- [ ] Você abriu a tela **«Atividade»** e viu o reembolso e as outras ações do teste. Veja [Atividade](/manual/atividade/).
+- [ ] A **Receita** do **«Início»** **não** somou o pedido de teste, que aparece apenas na contagem de pedidos de teste.
+- [ ] Você **trocou para a chave de produção** (item 5) e, se quiser conferir a venda real de ponta a ponta, fez uma compra de valor baixo e reembolsou depois: esse pedido é real, entra no faturamento e a taxa incide sobre ele (líquida do reembolso).
+
+<Callout type="note" title="Pedidos de teste não entram na taxa">
+Pedidos feitos enquanto a loja está em modo de teste não contam no faturamento usado para a taxa da plataforma e continuam no histórico com a marca **Teste**. Já os pedidos criados por você no painel e marcados como pagos **sempre contam**, mesmo numa loja com chave de teste. Veja [Assinatura e cobrança](/manual/assinatura/).
+</Callout>
+
+## 7. Domínio próprio (se usar)
+
+- [ ] O domínio está **Ativo** e abre a loja com HTTPS, sem aviso de segurança. Veja [Domínios](/manual/dominios/).
+- [ ] Os registros DNS criados são **exatamente** os que a aba **«Domínios»** mostra para o seu domínio: **CNAME** se for um subdomínio (como `www.`), **A** se for o domínio raiz e, quando o painel pedir, o **TXT**. Nenhum registro antigo ficou para o mesmo nome.
+- [ ] O endereço antigo (`ponteguai.com.br/slug`) redireciona para o domínio próprio.
+- [ ] O link de acompanhamento do pedido usa o domínio próprio.
+- [ ] Se a página da loja fica em outro serviço, o endereço dela está em **Origens permitidas**.
+
+## 8. WhatsApp (se usar)
+
+- [ ] O canal está **Conectado**, em um número dedicado. Veja [Canais](/manual/whatsapp-canais/).
+- [ ] O agente está **Ativo**, com instruções revisadas e a função **Passar para a equipe** ligada. Veja [Agentes](/manual/agentes/).
+- [ ] Você testou mandando mensagens de **outro celular**: pergunta sobre produto, compra de um item e pedido de algo fora do catálogo.
+- [ ] Alguém está responsável por responder **Conversas** e **Pedidos sob consulta** todos os dias. Veja [Conversas](/manual/conversas/) e [Pedidos sob consulta](/manual/pedidos-sob-consulta/).
+
+## 9. Operação e privacidade
+
+- [ ] Vocês combinaram quem confere **Aguardando envio** e **Aguardando pagamento** no **«Início»** e qual o prazo para postar.
+- [ ] Os prazos de entrega, a política de troca e o horário de atendimento que você informa aos clientes são reais.
+- [ ] Sua política de privacidade cita o tratamento dos dados dos clientes e, se usar o agente, o uso de um provedor de IA. Veja [Segurança e privacidade](/manual/seguranca/).
+- [ ] O Proprietário **decidiu** se vai ligar o [acesso por IA](/manual/acesso-por-ia/). Ele vem **desligado**: se continuar assim, não há mais nada a fazer. Se for ligar, leia os riscos e a privacidade, escolha quem vai conectar um assistente (de preferência uma conta de **Operador** ou **Suporte**), inclua o serviço de IA na política de privacidade e teste com poucos itens, conferindo depois a **«Atividade»** (filtro **«IA»**).
+
+## Depois de lançar
+
+- Abra o **«Início»** todo dia: pedidos aguardando envio, solicitações pendentes e conversas com a equipe.
+- Fique de olho em avisos de **Pagamento em atraso** na assinatura e no status do canal de WhatsApp.
+- Se algo estranho acontecer, consulte [Solução de problemas e FAQ](/manual/problemas-e-faq/).

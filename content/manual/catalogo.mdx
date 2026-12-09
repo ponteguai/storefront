@@ -1,0 +1,84 @@
+---
+title: Catálogo de produtos
+description: Cadastre produtos com preços de varejo e atacado e imagens, ative ou desative, e publique nas suas lojas.
+---
+
+O catálogo fica em **«Produtos»**. Ele é da **empresa**: o mesmo produto pode ser publicado em várias lojas, cada uma com preço e posição próprios.
+
+<Callout type="note" title="O que o catálogo não tem">
+Não há controle de estoque (quantidade disponível), importação em massa nem exclusão de produtos. Para tirar um produto do ar sem perder o histórico, desative-o (veja abaixo). Os preços são sempre em reais (R$).
+</Callout>
+
+## Quem pode fazer o quê
+
+Proprietário, Administrador e Operador criam e editam produtos. Suporte só consulta. Veja a tabela completa em [Equipe](/manual/equipe/#o-que-cada-função-pode-fazer).
+
+## Ver e procurar produtos
+
+A lista mostra imagem, nome e SKU, preço de **Varejo**, preço de **Atacado** e **Status** (Ativo ou Inativo).
+
+- Busque pelo **nome ou SKU** no campo de busca e use o filtro **Todos**, **Somente ativos** ou **Somente inativos**. Clique em **«Filtrar»**; para voltar, **«Limpar»**.
+- Na parte de baixo aparecem "Mostrando 26–50 de 137", **«Anterior»** e **«Próxima»**, a página atual e o tamanho da página (10, 25, 50 ou 100 itens). O padrão é 25.
+
+## Como cadastrar um produto
+
+1. Em **«Produtos»**, clique em **«Novo produto»**.
+2. Preencha:
+   - **«SKU»**: código único do produto (letras, números, ponto, hífen e sublinhado; até 64 caracteres). Não pode repetir.
+   - **«Nome»**: até 200 caracteres.
+   - **«Descrição»**: aparece nas lojas; até 5000 caracteres. Escreva só texto.
+   - **«Preço de varejo»**: obrigatório. É o preço que o comprador paga na loja online.
+   - **«Preço de atacado (opcional)»**: aplicado automaticamente a clientes de atacado nos pedidos criados pelo painel. Não pode ser maior que o de varejo.
+3. Adicione as imagens (próxima seção).
+4. Clique em **«Criar produto»**. A página do produto abre.
+5. Publique o produto nas lojas onde ele deve aparecer (veja [Publicar nas lojas](#publicar-nas-lojas)). Um produto recém-criado não aparece em nenhuma loja.
+
+## Imagens do produto
+
+Cada produto aceita até 8 imagens. A **primeira é a principal**; use as setas de cada imagem para mudar a ordem e o ícone de lixeira para remover.
+
+Para enviar:
+
+1. Arraste as imagens para a área tracejada ou clique em **«Escolher imagens»**.
+2. Use JPEG, PNG, WebP ou AVIF. O tamanho máximo por imagem aparece abaixo da área (hoje, 5 MB por padrão). SVG e GIF não são aceitos.
+3. Acompanhe a barra de progresso. Você pode **«Cancelar»** um envio em andamento.
+4. A imagem só passa a fazer parte do produto quando você clica em **«Salvar alterações»** (ou **«Criar produto»**).
+
+Se o envio de imagens não estiver habilitado na sua instalação, ou se você ainda não tem nenhuma loja, a tela avisa. Nesse caso use **«Avançado: adicionar por URL»**: cole o endereço completo de uma imagem já hospedada (precisa começar com `https://`) e clique em **«Adicionar»**.
+
+<Callout type="warning" title="Imagens enviadas e não salvas">
+Imagens enviadas mas nunca salvas, ou trocadas depois, continuam no armazenamento da plataforma. A limpeza dessas imagens é uma tarefa de manutenção feita pela operação da plataforma, não por você, e não há limite de espaço por empresa. Evite enviar o mesmo arquivo várias vezes.
+</Callout>
+
+## Editar, ativar e desativar
+
+1. Clique no nome do produto na lista.
+2. Altere o que precisar e clique em **«Salvar alterações»**.
+
+Mudar nome, descrição ou preço **não altera pedidos antigos**: o nome e o preço ficam gravados no pedido no momento da compra.
+
+A caixa **Produto ativo** controla a venda. Desativar:
+
+- esconde o produto de **todas** as lojas;
+- impede novos pedidos com ele;
+- **não** apaga nada: o histórico fica, e você pode reativar quando quiser.
+
+## Publicar nas lojas
+
+Na página do produto, a seção **Publicação nas lojas** tem uma linha por loja:
+
+| Campo ou botão | O que faz |
+| --- | --- |
+| **«Visível na loja»** | Mostra ou esconde o produto naquela loja sem tirá-lo da lista de publicados |
+| **«Preço nesta loja (opcional)»** | Preço só desta loja. Vazio usa o preço de varejo do produto |
+| **«Posição»** | Número que define a ordem de exibição na loja (menor primeiro); aceita de 0 a 100000 |
+| **«Publicar»** / **«Salvar»** | Publica o produto na loja ou salva as mudanças da linha |
+| **«Remover desta loja»** | Tira o produto daquela loja. O catálogo e os pedidos antigos não são afetados |
+
+O selo de cada linha mostra a situação: **Publicado e visível**, **Publicado, oculto** ou **Não publicado**. Se o produto estiver inativo, o selo **Produto inativo** avisa que ele não aparece em nenhuma loja.
+
+Também dá para publicar a partir da loja: em **«Lojas»**, abra a loja e entre na aba **Produtos publicados**. Escolha o produto em **Publicar produto do catálogo** e clique em **«Publicar»**. Essa aba também permite ajustar visibilidade, preço e posição de cada item.
+
+<Callout type="note" title="O que o comprador vê">
+Na loja online todos os compradores veem o preço de varejo (ou o preço específico da loja, se você definiu um). O preço de atacado só vale nos pedidos que você cria pelo painel para clientes do tipo Atacado. Veja [Clientes](/manual/clientes/).
+</Callout>

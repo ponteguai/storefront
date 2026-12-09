@@ -1,0 +1,81 @@
+---
+title: FAQ
+description: Short answers to the questions developers ask most about the Ponteguai API, checkout, CORS, tokens and the MCP server.
+---
+
+## Do I need an API key?
+
+No. The public API is auth-less. It is rate limited per client IP and the server prices everything, so there is nothing to protect in the browser. See [Public API overview](/docs/public-api/overview/).
+
+## Why does my page get a CORS error?
+
+The page's origin is not allowed for that store. Browsers may call the API from the store's custom domains, the platform domain (`<platform domain>/<slug>`), `localhost`, and any `https` origin the owner lists under allowed
+origins. Ask the owner to add yours (for example `https://my-shop.vercel.app`). See [CORS](/docs/public-api/overview/#cors-and-allowed-origins).
+
+## Can I call the API from my server instead of the browser?
+
+For reads such as the catalog and profile, yes (cache them). For quote, checkout, payment links and order tracking, **no**: limits are per client IP, so a server would share one allowance among all buyers. The same applies to a server on shared hosting (Vercel, Netlify, serverless functions): the API sees the platform's address, not your visitor. The platform's own storefront gets around this with a secret it shares with the API; that mechanism is not available to third parties, so call buyer-dependent endpoints from the browser. See [Rate limits](/docs/public-api/overview/#rate-limits).
+
+## How do I get a total for pagination?
+
+Read the `X-Total-Count` response header of `listProducts`. The body is a plain array. See [Pagination and totals](/docs/public-api/overview/#pagination-and-totals).
+
+## What is the `Idempotency-Key` for?
+
+So that a retried checkout returns the same order instead of creating another. Use one key per attempt of the same cart and a new one when anything changes. See [Idempotency](/docs/public-api/checkout-flow/#idempotency).
+
+## I lost the order token. Can I get it back?
+
+No: it is returned once and only a hash is stored. Store staff can issue a new one from the dashboard (`POST /v1/orders/{orderId}/share-link`). Save the token in the browser as soon as checkout succeeds.
+
+## Why is `checkoutUrl` null?
+
+The store has no online payment configured (`paymentIssue: "not_available"`) or the payment provider failed (`paymentIssue: "gateway_error"`). The order exists anyway. For a pending order, `createPaymentLink` can create or renew the link.
+
+## Are prices in reais or centavos?
+
+Centavos, as integers. `priceCents: 12990` is R$ 129,90. Currency is always `BRL`.
+
+## Why don't my test orders appear in revenue?
+
+Because they are test orders. When a store's Pagar.me key is a sandbox key (`sk_test_...`, detected by prefix when the tenant saves it), the store is in test mode: orders placed through it are flagged `isTest` at creation and are **excluded** from the dashboard revenue, the admin figures and the platform fee base; they are counted apart (`orders.testOrders`). They stay in the order list (`GET /v1/orders` shows everything by default; `?test=exclude` hides them, `?test=only` lists just them). Orders created by staff, from order requests or in stores without credentials are always live, so they do count. See [Test mode](/docs/concepts/#test-mode).
+
+## How does my storefront know that a store is in test mode?
+
+Read `testMode` on the store profile (`getStore`): show a notice and mark the pages `noindex`. After checkout, `isTest` on the answer and on the tracking page tells whether *that* order is a test order. The tenant can switch keys at any time: old orders keep their flag, and the profile can lag a switch by up to 60 seconds. See [Building a storefront](/docs/storefront/building/#test-mode).
+
+## What does `429` mean and what do I do?
+
+You hit a rate limit (120 reads per minute, 10 checkouts or payment links per minute, per IP). Wait the number of seconds in `Retry-After` and retry. If it happens to many visitors at once, your pages are probably calling the API from a server that shares one address: move buyer-dependent calls to the browser.
+
+## How do I add a custom domain to a store?
+
+The store owner adds it in the dashboard (Store, Domains tab) and creates the DNS records the dashboard shows: a `CNAME` for a subdomain, an `A` record for an apex domain and, if the name is already in use on another Vercel account, a `TXT` ownership record. Then they press verify and the domain becomes `active` with an automatic HTTPS certificate. See [Custom domains](/docs/storefront/custom-domains/).
+
+## My store slug returns `redirectToSlug`. What now?
+
+The store was renamed. Redirect to the slug in `redirectToSlug`.
+
+## How do I show the store's design?
+
+Apply `theme` from `getStore` (see [Store themes](/docs/storefront/themes/)); when it is `null`, use the default look with `primaryColor` as the accent.
+
+## Can the MCP server place orders?
+
+Which one? The **public** server (`ponteguai-mcp`, for building storefronts) is read-only: the generated page places orders itself through the public API. The **authenticated** server inside the API can change data for a signed-in user (products, order status, shipments, customers, store settings, order requests) but never refunds, bills or moves money. See the [MCP overview](/docs/mcp/overview/) and [Authenticated MCP](/docs/mcp/authenticated/).
+
+## Which URL do I give a tenant for the MCP server?
+
+For building a storefront: the store-bound endpoint of the public server, `https://<mcp host>/stores/<slug>/mcp` (the generic `/mcp` there needs the store in every tool call). For managing the company with an AI client: the authenticated server's URL, `https://api.<platform domain>/mcp` (the exact address is shown to the owner in the dashboard); the user signs in with OAuth, and the company's owner must have enabled AI access first.
+
+## Do I need an API key to manage a store with AI?
+
+No. The authenticated MCP server uses OAuth through Clerk: the user signs in from the AI client and acts with their own role. There is no key to create or paste. See [Authenticated MCP](/docs/mcp/authenticated/).
+
+## Is there an SDK?
+
+No SDK is required. [Getting started](/docs/getting-started/#4-use-the-typed-client) contains a small typed client you can copy.
+
+## Where is the dashboard API documented?
+
+The dashboard API is internal and is not published. It needs a Clerk session and a tenant and is not a public contract. Storefront developers only need the [public API reference](/reference/public/).

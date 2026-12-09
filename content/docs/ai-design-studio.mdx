@@ -1,0 +1,69 @@
+---
+title: AI design studio
+description: How store owners get designs suggested by an AI model as validated theme tokens, preview them live and apply them.
+---
+
+The **design studio** is a part of the dashboard where a store owner describes the look they want (text, up to three images, and/or a reference URL) and gets up to **three theme suggestions**.
+Nothing is saved until the owner applies one.
+
+## The idea: tokens, not code
+
+A model never produces HTML or CSS for a storefront. It produces a [`StoreTheme`](/docs/storefront/themes/): a fixed vocabulary of tokens and presets (palette, font pair, radius, density, header, hero, grid, card and footer styles,
+hero texts, home sections, about and benefits). The platform validates it strictly:
+
+- unknown fields and values outside the allowed lists are rejected;
+- markup in texts is rejected: every string is plain text;
+- text colors are corrected to WCAG AA contrast.
+
+Because the result is data, a shared storefront cannot be hijacked by a prompt, and any storefront (yours, the reference one, an AI-generated one) can apply the same theme.
+
+## Flow
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Store owner
+  participant D as Dashboard
+  participant API as API (design module)
+  participant LLM as Vision-capable LLM
+  participant SF as Storefront
+  O->>D: describe the design, attach images or a reference URL
+  D->>API: POST /v1/stores/{storeId}/theme/suggest
+  API->>LLM: platform rules + owner input (page text passed as untrusted data)
+  LLM-->>API: up to 3 candidate themes
+  API-->>D: validated themes (nothing saved)
+  O->>D: choose one
+  D->>API: POST /v1/stores/{storeId}/theme/preview
+  API-->>D: signed preview token (30 minutes)
+  D->>SF: open the store with ?preview=token (iframe)
+  SF->>API: GET /v1/public/stores/{slug}/theme-preview?token=...
+  API-->>SF: the unsaved theme
+  O->>D: apply
+  D->>API: PUT /v1/stores/{storeId}/theme
+  SF->>API: GET /v1/public/stores/{slug} (theme is now published)
+```
+
+## Endpoints involved
+
+| Endpoint | Purpose | Permission |
+| --- | --- | --- |
+| `GET /v1/stores/{storeId}/theme` | Read the saved theme | `read` |
+| `PUT /v1/stores/{storeId}/theme` | Save a theme (`null` restores the default look) | `stores:manage` |
+| `POST /v1/stores/{storeId}/theme/suggest` | Ask the model for up to 3 designs | `stores:manage` |
+| `POST /v1/stores/{storeId}/theme/preview` | Sign a preview token for an unsaved theme | `stores:manage` |
+| `GET /v1/public/stores/{slug}/theme-preview` | Resolve a preview token (public) | none |
+
+The first four belong to the dashboard API, which is internal and not a public contract. Storefronts only use `getStore` (published theme) and `getThemePreview`.
+
+## Guarantees and limits
+
+- Suggestions are limited per tenant per hour, and the API does not hold a database transaction while the model works.
+- The reference URL reader is hardened against SSRF: `https` only, default port, no credentials, DNS answers must all be public addresses, every redirect hop is re-validated, with strict timeouts and size caps. Page text is passed to the model as untrusted data.
+- Instagram and Facebook usually block automatic reading: the response notes ask the owner to upload a screenshot instead.
+- The provider is any OpenAI-compatible endpoint with vision. The platform's default is the Vercel AI Gateway (models are addressed as `provider/model`, for example `openai/gpt-4o-mini`); Google AI Studio's Gemini also works directly through its OpenAI-compatible endpoint.
+- Preview tokens are signed, bound to one store and valid for 30 minutes. A storefront only lets the dashboard frame preview pages.
+
+## Where AI fits with storefront generation
+
+The design studio changes how an **existing** storefront looks. The [MCP server](/docs/mcp/overview/) is the complementary path: it lets an assistant generate a **new** frontend from the real catalog, and the
+generated page should apply the store's saved theme when `get_store` returns one.

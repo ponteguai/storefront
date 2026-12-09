@@ -1,0 +1,106 @@
+---
+title: Assinatura e cobrança
+description: Planos, limites de lojas e equipe, como a taxa sobre o faturamento é cobrada junto com a renovação (com exemplo), trocar de plano e cancelar.
+---
+
+Em **«Assinatura»** você vê o plano da empresa, o quanto dos limites está em uso, a taxa acumulada sobre o faturamento e o histórico de cobranças. Só Proprietário e Administrador acessam; os demais veem o aviso "Somente proprietários e administradores veem e alteram a assinatura da empresa."
+
+<Callout type="note" title="Não confunda com o Pagar.me">
+A assinatura é o que **você paga à Ponteguai** pelo uso da plataforma (cobrada pelo Stripe). Os pagamentos dos **seus clientes** vão direto para a **sua conta Pagar.me**: a plataforma nunca toca no dinheiro das suas vendas. Veja [Pagamentos](/manual/pagamentos/).
+</Callout>
+
+## Planos e limites
+
+Os planos, os valores e os limites são definidos pela operação da plataforma e aparecem na seção **Planos**. Cada cartão mostra:
+
+- o nome e o preço (**Grátis** ou valor **/mês**);
+- **Lojas**: quantas lojas você pode ter;
+- **Membros da equipe**: quantas pessoas podem acessar a empresa (convites pendentes contam);
+- **Taxa sobre faturamento**: o percentual cobrado sobre as suas vendas.
+
+Quem não tem assinatura ativa fica no **plano padrão** (o que não é pago). Se a cobrança não está ativada na plataforma, a tela avisa "Cobrança não ativada nesta plataforma": não há planos pagos, taxa nem limites de cobrança além dos do plano padrão.
+
+### Uso do plano
+
+O cartão **Uso do plano** mostra quanto você usa de **Lojas** e **Membros da equipe** em relação ao limite. Passar do limite **bloqueia novos cadastros** (nova loja, novo convite), com a mensagem "Você atingiu o limite do seu plano.". **Nada é apagado.**
+
+## Como assinar um plano
+
+1. Abra **«Assinatura»** e escolha o plano em **Planos**.
+2. Clique em **«Assinar»**. Você é levado à página de pagamento do Stripe (cartão).
+3. Conclua o pagamento. Ao voltar, aparece **Pagamento recebido!** Pode levar alguns segundos para a assinatura aparecer: clique em **«Atualizar agora»** se o plano ainda não mudou.
+4. Se sair do pagamento sem terminar, aparece **Assinatura não concluída**. Nada foi cobrado.
+
+Quem já tem assinatura ativa troca de plano, atualiza o cartão ou cancela em **«Gerenciar assinatura»**, que abre o portal do Stripe.
+
+### Status da assinatura
+
+| Status | Significado |
+| --- | --- |
+| **Sem assinatura** | Você está no plano padrão |
+| **Pagamento pendente** | O primeiro pagamento ainda não foi concluído |
+| **Pagamento expirado** | O pagamento não foi concluído a tempo. Assine de novo |
+| **Período de teste** | Assinatura em teste, se a plataforma oferece teste |
+| **Ativa** | Plano pago em vigor |
+| **Pagamento em atraso** | O Stripe está tentando cobrar o cartão de novo. Você mantém o plano pago nesse período: atualize o cartão pelo portal |
+| **Cancelada** | A assinatura terminou. Você voltou ao plano padrão |
+| **Não paga** | A cobrança não foi paga. Regularize pelo portal |
+| **Pausada** | Assinatura pausada |
+
+## A taxa sobre o faturamento
+
+Além da mensalidade, o plano tem uma **taxa percentual sobre o seu faturamento**. Ela **não é cobrada à parte**: vem como uma **segunda linha na mesma fatura da renovação**. Você paga uma vez só, na data da renovação, com duas linhas: a mensalidade do plano e a taxa.
+
+Como funciona:
+
+- A assinatura renova no mesmo dia todo mês (o dia em que você assinou). Se assinou dia 15, renova todo dia 15.
+- **Faturamento** é a soma dos pedidos **pagos** dentro do período desde a renovação anterior, **líquida de reembolsos**: o valor de cada pedido menos o que foi reembolsado dele. Pedidos cancelados e pedidos totalmente reembolsados não entram. **Pedidos de teste também não entram** (veja abaixo).
+- A taxa é o faturamento multiplicado pelo percentual do plano, arredondado para baixo, em centavos.
+- A taxa de um período é cobrada na renovação que **fecha** esse período. A **primeira fatura não tem taxa**, porque ainda não há período anterior.
+- Um reembolso feito **depois** que a fatura do período foi emitida **não é devolvido** nem descontado da próxima fatura: o que já foi faturado fica como está. Veja [Reembolsos](/manual/reembolsos/#reembolso-e-a-taxa-da-plataforma).
+- A cobrança é sempre em reais (BRL).
+
+<Callout type="warning" title="Pedidos marcados como pagos à mão também contam">
+O faturamento usa a data de pagamento do pedido, inclusive quando **você marca o pedido como pago manualmente**. Esses valores são informados por você e entram no cálculo da taxa. Pedidos criados no painel são **sempre reais**, mesmo numa loja com chave de teste.
+</Callout>
+
+### Pedidos de teste não entram na taxa
+
+Quando a chave do Pagar.me da loja é uma chave de teste (`sk_test_...`), os pedidos feitos na loja online são **pedidos de teste**: ficam marcados como **Teste**, **não somam** no faturamento da taxa, no faturamento do painel nem nos números da plataforma. Assim você pode ensaiar uma compra sem pagar taxa por ela. Um período em que só houve pedidos de teste pagos é tratado como um período sem faturamento (**Isenta**). A marca é definida quando o pedido é criado e não muda se você trocar a chave depois. Veja [Modo de teste](/manual/pagamentos/#modo-de-teste-e-produção). O reembolso continua abatendo o faturamento como antes: a base é líquida de reembolsos.
+
+### Exemplo com números
+
+Considere, **como exemplo**, um plano de **R$ 199,00 por mês** com taxa de **1%** sobre o faturamento. Os valores do seu plano aparecem na tela.
+
+| Data | O que acontece |
+| --- | --- |
+| 15/05 | Você assina. A primeira fatura traz só a mensalidade: R$ 199,00 |
+| 15/05 a 14/06 | Seus pedidos pagos somam R$ 18.500,00, mas um deles, de R$ 500,00, foi cancelado e não entra na conta: o faturamento é R$ 18.000,00 |
+| 15/06 | A renovação gera a fatura com **duas linhas**: mensalidade R$ 199,00 e taxa de 1% sobre R$ 18.000,00, que dá R$ 180,00. **Total: R$ 379,00**, em uma cobrança só |
+| 15/06 a 14/07 | Começa o período seguinte, que será cobrado na renovação de 15/07 |
+
+Durante o período, o cartão **Taxa acumulada até agora** mostra o **Faturamento desde** a última renovação, a **Taxa do plano**, a **Taxa estimada** e **Será cobrada na renovação de** (a data). O valor é uma estimativa até a fatura ser gerada. Se o painel disser que ainda não há faturamento a cobrar, é porque a taxa só passa a acumular depois que uma assinatura paga estiver ativa.
+
+### Histórico de taxas
+
+A tabela **Histórico de taxas** lista cada cobrança: **Período**, **Tipo** (**Renovação** ou **Encerramento**), **Faturamento**, **Taxa**, **Valor da taxa** e **Status** (**Faturada**, **Paga** ou **Isenta**). Cada renovação gera uma linha com o faturamento usado no cálculo.
+
+## Mudar de plano
+
+Se você **não** tem assinatura ativa, escolha um plano e clique em **«Assinar»**. Se já tem, use **«Gerenciar assinatura»** (portal do Stripe) para trocar de plano. A taxa e os limites que valem são os do plano vigente quando a fatura é gerada.
+
+## Cancelar
+
+1. Clique em **«Gerenciar assinatura»**.
+2. No portal do Stripe, cancele a assinatura.
+3. Volte ao painel: aparece o aviso de que a assinatura foi cancelada e **não será renovada**.
+
+Você mantém o plano até a data **Termina em**. Depois disso volta ao plano padrão, **sem apagar nada**: só novos cadastros acima do limite do plano padrão ficam bloqueados. O período que sobrou entre a última renovação e o fim é cobrado em uma fatura própria (tipo **Encerramento** no histórico).
+
+## Conta suspensa
+
+Se a plataforma **suspender a empresa**, o painel inteiro fica indisponível, **exceto esta tela de assinatura**. Veja [Conta suspensa](/manual/conta-suspensa/). A cobrança do Stripe **não muda** com a suspensão.
+
+## Notas fiscais e faturas
+
+O painel **não emite nota fiscal** (nem das suas vendas, nem da assinatura). O histórico das taxas fica na tela **Assinatura**. As faturas do cartão são do Stripe: confirme com a operação da plataforma como obter recibos e notas se a sua contabilidade exigir.

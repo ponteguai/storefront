@@ -1,0 +1,226 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch/PR supersedes the running one
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: jobs only read the repository
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Dummy values: the build never calls the API, it only inlines the public URL into the bundle and the CSP
+  NEXT_PUBLIC_API_URL: https://api.example.com
+
+jobs:
+  release-check:
+    name: Version & CHANGELOG
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the check compares the version with the release tags
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check version, CHANGELOG and tags
+        run: node scripts/check-release.mjs
+
+  quality:
+    name: Typecheck, lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The pnpm version comes from "packageManager" in package.json
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The API repository is not checked out here: this verifies the committed OpenAPI copies of the documentation site
+      # (valid, not hand-edited). Freshness against the API repository is checked locally (`pnpm docs:check-specs`).
+      - name: Check documentation OpenAPI copies
+        run: pnpm docs:check-specs
+
+      # Skipped (exit 0, with a message) here: the dashboard repository is not checked out in CI. Run it locally.
+      - name: Check manual labels
+        run: pnpm docs:check-labels
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      # Fails below the thresholds in vitest.config.mts
+      - name: Test with coverage
+        run: pnpm test:coverage
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            coverage/lcov.info
+            coverage/index.html
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Build
+        run: pnpm build
+        env:
+          API_URL: http://localhost:3001
+          PLATFORM_DOMAIN: loja.example.com
+
+  e2e:
+    name: End-to-end (Playwright against the real API from ponteguai-api)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: platform_owner
+          POSTGRES_PASSWORD: platform_owner
+          POSTGRES_DB: platform
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U platform_owner -d platform"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      E2E_DATABASE_ADMIN_URL: postgres://platform_owner:platform_owner@localhost:5432/platform
+    steps:
+      # The repositories must be siblings: the e2e imports the shared harness from ../ponteguai-api/e2e
+      - name: Check out this repository
+        uses: actions/checkout@v4
+        with:
+          path: ponteguai-storefront
+          persist-credentials: false
+
+      # REPOS_TOKEN: a token with read access to ponteguai-api (the default token only reaches this repository)
+      - name: Check out the API (stack and shared harness)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/ponteguai-api
+          token: ${{ secrets.REPOS_TOKEN }}
+          path: ponteguai-api
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.5.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: |
+            ponteguai-storefront/pnpm-lock.yaml
+            ponteguai-api/pnpm-lock.yaml
+
+      - name: Install dependencies (both repositories)
+        run: |
+          for repo in ponteguai-api ponteguai-storefront; do
+            (cd "$repo" && pnpm install --frozen-lockfile)
+          done
+
+      - name: Typecheck and lint the e2e project
+        working-directory: ponteguai-storefront
+        run: |
+          pnpm e2e:typecheck
+          pnpm e2e:lint
+
+      - name: Install Playwright browsers
+        working-directory: ponteguai-storefront
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Start the backend (API, fakes, edge, seed)
+        working-directory: ponteguai-storefront
+        run: pnpm e2e:backend:up
+
+      - name: Run the end-to-end tests
+        working-directory: ponteguai-storefront
+        run: pnpm e2e
+
+      - name: Stop the backend
+        if: always()
+        working-directory: ponteguai-storefront
+        run: pnpm e2e:backend:down
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            ponteguai-storefront/e2e/playwright-report
+            ponteguai-storefront/e2e/test-results
+            ponteguai-api/e2e/.stack/logs
+          if-no-files-found: ignore
+          retention-days: 14
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Built and loaded locally, never pushed
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: ponteguai-storefront:ci
+          build-args: |
+            NEXT_PUBLIC_API_URL=https://api.example.com
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test the container
+        run: |
+          docker run -d --name storefront -p 3000:3000 -e API_URL=http://127.0.0.1:9 ponteguai-storefront:ci
+          for i in $(seq 1 30); do
+            if curl -fsS -H 'Host: anything.example.org' http://127.0.0.1:3000/api/health; then
+              echo
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs storefront
+          exit 1

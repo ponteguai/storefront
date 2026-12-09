@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* The documentation site (src/docs, src/app/(docs)) has its own stylesheet and its own class-based dark mode: its
+   utilities are generated there, not here, so that `dark:` means the same thing on every page. */
+@source not "../docs";
+@source not "./(docs)";
+@source not "../../content";
+
+/* Store accent: overridden per store by the layout (validated #rrggbb only). */
+:root {
+  --brand: #1d4ed8;
+  --brand-foreground: #ffffff;
+  --brand-text: #1d4ed8;
+
+  --background: #f8fafc;
+  --foreground: #111827;
+  --muted-foreground: #4b5563;
+  --border: #e2e8f0;
+  --card: #ffffff;
+
+  /* Layout tokens: these defaults are the classic look; a store theme overrides them (see lib/theme/tokens.ts) */
+  --sf-radius-button: 0.5rem;
+  --sf-radius-control: 0.5rem;
+  --sf-radius-card: 0.75rem;
+  --sf-gap-sm: 0.75rem;
+  --sf-gap: 1rem;
+  --sf-pad: 0.75rem;
+  --sf-main-y: 1.5rem;
+  --sf-section: 2.5rem;
+  --sf-font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sf-font-heading: var(--sf-font-body);
+}
+
+/*
+ * A themed store re-points the Tailwind palette/radius variables used by every component (bg-white, text-gray-*,
+ * border-gray-*, rounded-lg/xl) to the theme tokens, so product, cart, checkout and order pages follow the theme
+ * without per-component changes. Stores without a theme do not get this class: nothing changes for them.
+ */
+.store-themed {
+  background: var(--sf-bg);
+  color: var(--sf-text);
+  --color-white: var(--sf-surface);
+  --color-gray-950: var(--sf-text);
+  --color-gray-900: var(--sf-text);
+  --color-gray-800: var(--sf-text);
+  --color-gray-700: var(--sf-text-soft);
+  --color-gray-600: var(--sf-muted);
+  --color-gray-500: var(--sf-muted);
+  --color-gray-400: var(--sf-faint);
+  --color-gray-300: var(--sf-border-strong);
+  --color-gray-200: var(--sf-border);
+  --color-gray-100: var(--sf-tint);
+  --color-gray-50: var(--sf-tint-soft);
+  --color-red-700: var(--sf-danger);
+  --color-red-600: var(--sf-danger);
+  --color-green-800: var(--sf-success);
+  --radius-lg: var(--sf-radius-control);
+  --radius-xl: var(--sf-radius-card);
+}
+
+.store-themed,
+.store-themed :where(input, select, textarea, button) {
+  font-family: var(--sf-font-body);
+}
+
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: var(--sf-font-heading);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-text: var(--brand-text);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

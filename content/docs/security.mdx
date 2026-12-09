@@ -1,0 +1,47 @@
+---
+title: Security
+description: What the platform protects, how the public API limits abuse, and how to report a vulnerability.
+---
+
+## What we protect
+
+| Asset | How |
+| --- | --- |
+| **Tenant isolation** | Every tenant table has row-level security, enabled and forced, and the API connects as a role without superuser and without `BYPASSRLS`. Without a tenant scope a query sees nothing. Another tenant's resource is a `404`, never a `403`. |
+| **Payment credentials** | Tenants bring their own payment account. Gateway secret keys are envelope-encrypted (AES-256-GCM with a per-secret data key wrapped by a key-encryption key, optionally AWS KMS), bound to tenant and purpose, and are write-only in the dashboard. The platform never holds sales money. |
+| **Order tokens** | Shown once to the buyer and stored hashed. They cannot be recovered; staff issue a new one when needed. |
+| **Webhooks** | Signatures or per-store credentials are verified, and the order is re-read from the provider before it is trusted. |
+| **Catalog and theme text** | Rendered as plain text. Themes are validated tokens, never HTML or CSS. Catalog text returned to AI tools is flagged as data, not instructions. |
+| **Personal data** | Buyer names, contact data and addresses live in the database under tenant isolation; logs never contain addresses, tokens or secrets (central redaction). |
+| **Outbound fetches** | The design studio's reference URL reader allows `https` only, public addresses only, and re-validates every redirect (SSRF protection). |
+| **Audit trail** | Every state change is appended to an append-only log in the same transaction (the database blocks updates and deletes). Personal fields are recorded by name only, secrets never. See [Atividade](/manual/atividade/). |
+| **Refunds** | Only owners and admins can refund, an `Idempotency-Key` is required, the order row is locked while the amount is checked, and every step is audited. |
+| **Platform staff access** | Access to the platform's back-office is restricted to platform staff, it has no impersonation and cannot read customers or orders, and its writes are audited in the tenant's trail. |
+| **AI clients** | The authenticated MCP server is off by default, opt-in per company (owner only), signs users in with OAuth through Clerk (tokens bound to one audience), applies the user's current role on every call, offers no tool that refunds, bills or changes team, domains or credentials, labels buyer-written text as untrusted and audits every change as actor `mcp`. See [Authenticated MCP](/docs/mcp/authenticated/#security-model). |
+
+## What the public API does to limit abuse
+
+- Prices are computed on the server, so a tampered cart cannot change a price.
+- Per-IP rate limits (120 reads and 10 checkouts or payment links per minute) with `Retry-After`; checkout and payment links fail closed if the limiter store is down.
+- CORS per store: only the store's domains, allowed origins and `localhost` can call it from a browser, and no credentials are involved.
+- `Idempotency-Key` prevents duplicate orders from retries.
+- Request ids on every response make incidents traceable without logging personal data.
+
+## What you should do as a storefront developer
+
+- Treat the order token as a secret: no logs, no analytics, no third-party scripts on the order page, `Referrer-Policy: no-referrer`, `noindex`.
+- Render catalog and theme text as text. Never use `innerHTML` or `dangerouslySetInnerHTML` with it.
+- Never put secrets in a storefront: it is public code and the API needs none.
+- Do not proxy buyer calls through a server that logs bodies: they contain personal data.
+- Validate that URLs from the API (`checkoutUrl`, image URLs) are `http(s)` before using them as links or sources.
+
+## Responsible disclosure
+
+Please report suspected vulnerabilities **privately**. Do not open public issues for security problems, and never include real credentials or customer data in a report.
+
+<Callout type="note" title="Contact (placeholder)">
+The reporting channel is not published yet. This site reads it from the `NEXT_PUBLIC_SECURITY_CONTACT_URL` build variable; until it is configured, use the *Report a vulnerability* feature of the repository's Security tab
+or contact the repository owners. The repository's `SECURITY.md` describes the process: acknowledgement within 3 business days and an initial assessment within 7 days.
+</Callout>
+
+<SecurityContact />

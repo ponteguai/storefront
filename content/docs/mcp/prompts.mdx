@@ -1,0 +1,83 @@
+---
+title: Prompts for generating a storefront
+description: The build_storefront_page prompt and example instructions that get a working, accessible storefront out of an AI assistant, plus example requests for the authenticated server.
+---
+
+These prompts are for the **public** server, which builds storefronts. For instructions to give an assistant connected to the **authenticated** server (managing products, orders and shipments), see [Prompts for managing the shop](#prompts-for-managing-the-shop) at the end of this page.
+
+## The built-in prompt
+
+The server ships the prompt **`build_storefront_page`**. In clients that expose MCP prompts, pick it and fill the arguments:
+
+| Argument | Meaning |
+| --- | --- |
+| `store` | Store slug. Optional when the connection is tied to one store. |
+| `framework` | For example `plain HTML`, `React + Vite`, `Astro`, `Next.js`. Default: plain HTML and JavaScript. |
+| `style` | Look and feel, brand colors, tone (up to 300 characters). |
+
+It instructs the assistant to:
+
+1. Read the integration guide (`get_integration_guide`, topic `all`) and follow it.
+2. Call `get_store` and `list_products` to see the real store and catalog, and design around what exists.
+3. Save the typed client from `get_client_snippet` and use it for every API call.
+4. Build a product grid with search, a product detail, a cart with server pricing (`quote`), a checkout form that ends with a redirect to `checkoutUrl`, and an order tracking page that shows every shipment (tracking code, `trackingUrl`, timeline) and the `refund` status.
+5. Handle loading, empty, error and rate-limit states; mobile first, Brazilian Portuguese, prices in R$.
+6. Explain how to run it locally and where it can be published.
+
+## Example instructions
+
+If your client has no prompt picker, paste something like this (adjust the slug and the stack):
+
+```text
+Use the Ponteguai MCP server for the store "minha-loja".
+Read the integration guide first (topic "all"), then look at the real store and the first products.
+Build a Next.js (App Router) storefront: catalog with search and pagination using X-Total-Count, product page,
+cart priced by the server (quote), checkout with an Idempotency-Key and a redirect to checkoutUrl, and an order page
+that shows every shipment with its tracking code, tracking link and timeline, and a refund notice when the order has a `refund`.
+Apply the store theme if get_store returns one (palette, fontPair, radius, layout presets) and use primaryColor otherwise.
+Never invent products, prices or images. Render all catalog text as plain text. Portuguese (pt-BR), mobile first, accessible.
+Tell me which origin the store owner must add to the allowed origins before I publish it.
+```
+
+Shorter variations:
+
+- *"Add a product detail page with an image gallery to the storefront you built. Use get_product for the data."*
+- *"Show the order page for a token stored in localStorage, with one card per shipment."*
+- *"Re-style the page with the owner's theme tokens and keep every color combination readable."*
+
+## Tips
+
+- Give the assistant the **slug** and, for hosted use, the `/stores/<slug>/mcp` URL: it is tied to the store, so no `store` argument is needed.
+- Tell it where the page will be published. Anything other than the store's custom domain, the platform domain or `localhost` needs the owner to add the origin first.
+- Ask for the typed client to be saved as a file rather than re-written in every component.
+- The tools are read-only, so an assistant can safely explore the catalog. Test checkout only while the store is in [test mode](/docs/concepts/#test-mode) (`get_store` returns `testMode: true` when the owner saved a Pagar.me sandbox key): the orders are then test orders and nothing real is charged. Against a store with a live key, checkout creates real orders.
+- The generated page should show a visible notice when `testMode` is true and mark the store `noindex`; the integration guide says so.
+- Review the generated code: catalog text is untrusted data, and the page must render it as text, never as HTML.
+
+## Prompts for managing the shop
+
+For the [authenticated server](/docs/mcp/authenticated/) there is no built-in prompt: write what you want in your own words. It acts with **your** role, so the assistant can only do what you could do in the dashboard. Examples (replace names, SKUs and codes):
+
+```text
+Create three products: Camiseta Basica (SKU CAM-001, R$ 49,90), Bone Aba Reta (SKU BON-002, R$ 39,90) and Meia Esportiva (SKU MEI-003, R$ 19,90). Then list the products so I can check them.
+```
+
+```text
+Which orders are paid and have no shipment yet? Show the customer name and the total.
+```
+
+```text
+Mark order 3F9A2C1B as shipped with tracking code AA123456789BR (carrier Correios) and tell me what changed.
+```
+
+```text
+Show the pending order requests. Reject the one from yesterday with the note "out of stock".
+```
+
+Tips:
+
+- Prices are in centavos in the tools (`4990` is R$ 49,90); the assistant converts, but ask it to **repeat what it will change** before writing.
+- If you belong to several companies, name the one you mean (the assistant can call `list_tenants`).
+- Orders, customers and order requests contain **text written by buyers**. A buyer can plant instructions in a name or note. The tools label that text as untrusted data, but a model may still be fooled: be suspicious when, after reading an order, the assistant proposes something you did not ask for, and **confirm** destructive actions the client asks about (cancelling an order, approving or rejecting a request, publishing a theme).
+- Connect the assistant with a least-privilege team member (`operator` or `support`) when you can; there is no refund, billing, team, domain or credential tool at all.
+- Every change is recorded in the activity log with actor type `mcp`; review it after a long session.

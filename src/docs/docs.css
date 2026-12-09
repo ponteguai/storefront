@@ -1,0 +1,122 @@
+/*
+ * Stylesheet of the documentation site, imported only by src/app/(docs)/layout.tsx. It generates its own Tailwind
+ * utilities (the storefront stylesheet skips these sources) so the class-based `dark:` variant below applies to every
+ * docs page, and it scopes its page-level rules to .docs-root so they never restyle a store.
+ */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../app/(docs)";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.docs-root {
+  background: white;
+  color: #0f172a;
+}
+.dark .docs-root {
+  background: #020617;
+  color: #e2e8f0;
+}
+
+.docs-root :focus-visible {
+  outline: 2px solid #0369a1;
+  outline-offset: 2px;
+}
+.dark .docs-root :focus-visible {
+  outline-color: #38bdf8;
+}
+
+/* Syntax highlighting: Shiki emits both themes as CSS variables */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+.prose pre,
+pre.shiki {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  border-radius: 0;
+}
+.prose pre code,
+pre.shiki code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+.prose pre code::before,
+.prose pre code::after {
+  content: none;
+}
+
+/* Typography plugin tweaks */
+.prose :where(code):not(:where(pre *))::before,
+.prose :where(code):not(:where(pre *))::after {
+  content: none;
+}
+.prose :where(code):not(:where(pre *)) {
+  background: rgb(15 23 42 / 0.06);
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.3rem;
+  font-weight: 500;
+  font-size: 0.875em;
+}
+.dark .prose :where(code):not(:where(pre *)) {
+  background: rgb(148 163 184 / 0.18);
+}
+.prose a.heading-anchor {
+  color: inherit;
+  text-decoration: none;
+}
+.prose a.heading-anchor:hover {
+  text-decoration: underline;
+}
+.prose :where(h2, h3) {
+  scroll-margin-top: 5rem;
+}
+.prose :where(a):not(.heading-anchor) {
+  color: #0369a1;
+}
+.dark .prose :where(a):not(.heading-anchor) {
+  color: #38bdf8;
+}
+.prose table {
+  font-size: 0.875rem;
+}
+
+/* Scalar: let it live inside our page instead of taking the viewport */
+.scalar-host .scalar-app,
+.scalar-host .scalar-api-reference {
+  min-height: 70vh;
+}
+.scalar-host {
+  --scalar-custom-header-height: 0px;
+}
