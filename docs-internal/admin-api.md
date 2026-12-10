@@ -7,7 +7,7 @@
 ## Access control
 
 - **Who is a platform admin is a Clerk role, not configuration.** A user is an admin if and only if their Clerk `publicMetadata.role` is exactly the string `"admin"` (strict equality: `"Admin"`, `["admin"]`, `{ "name": "admin" }`, numbers and other roles are not admins). `unsafeMetadata` is **never** trusted (the user can edit it from the browser), and neither are the session token's claims or any request header. The former `PLATFORM_ADMIN_USER_IDS` allowlist no longer exists: the API only logs one warning at boot if it is still set, and ignores it.
-- **How the API checks.** After the normal Clerk session verification gives the user id, the API reads that user through Clerk's Backend API (`users.getUser`, authenticated with the platform's `CLERK_SECRET_KEY`; the base URL can be changed with `CLERK_API_URL`, used by tests). The answer is **cached per user for 30 seconds**, positive and negative, so granting or revoking the role takes effect within 30 seconds, with no deploy and no restart.
+- **How the API checks.** After the normal Clerk session verification gives the user id, the API reads that user through Clerk's Backend API (`users.getUser`, authenticated with the platform's `CLERK_SECRET_KEY`). The answer is **cached per user for 30 seconds**, positive and negative, so granting or revoking the role takes effect within 30 seconds, with no deploy and no restart.
 - **Fails closed.** If Clerk cannot be asked (an HTTP error, `429` or a lookup slower than 3 seconds) the request is denied with **`503 service_unavailable`** and nothing is cached. It is not a `404`: the caller is already a verified user and a transient outage should not look like "you are not an admin".
 - The admin API is always mounted. Per request: no or invalid session token is `401`; a signed-in user who is **not** an admin gets **`404`**, as if the route did not exist; an admin that sends **`x-tenant-id`** gets `400` (the header is checked **after** the role, so it tells non-admins nothing). Admin routes take the bearer token and no tenant header: admin access is deliberately separate from being a member of a tenant.
 - **No impersonation, by design.** Staff cannot act as a tenant member, and the admin API cannot read a tenant's **customers or orders**. It sees aggregates, tenant metadata, fee periods, domains, jobs and audit entries.
@@ -91,7 +91,7 @@ Stores whose Pagar.me key is a sandbox key place **test orders** ([Dashboard API
 
 - `adminOverview` has `orders.testLast7d` (test orders of the last seven days).
 - `adminGetTenant` has `testOrders` for the tenant and, for each store, `paymentsMode` (`test`, `live` or `none`) and `testOrders`. This is the place to answer "which of this tenant's orders count toward the fee?": the live ones; the test ones never do.
-- A store that shows `paymentsMode: live` while the tenant says it uses a sandbox key may hold credentials saved before migration `0024` that the one-off `credentials:backfill-mode` job has not processed yet, or a key that does not start with `sk_test_` (anything else is live).
+- A store that shows `paymentsMode: live` while the tenant says it uses a sandbox key may hold a credential written without a mode that the `credentials:backfill-mode` repair job has not processed, or a key that does not start with `sk_test_` (anything else is live).
 - Orders created by staff, from order requests or in stores without credentials are always live (operator-asserted), whatever the store's mode.
 
 ## What it does not cover

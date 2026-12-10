@@ -57,7 +57,7 @@ The permission `platform_admin` is **not a tenant role** and has no column here:
 - **Errors**: `{ "error": { "code", "message", "requestId", "details"? } }` with the same id in the `X-Request-Id` header. See [Error codes](#error-codes). Responses for other tenants' resources are `404`, never `403`.
 - **Lists** return a plain array; `X-Total-Count` carries the number of rows that match the filters, ignoring `limit` and `offset`.
 - **Money** is an integer in centavos of BRL; timestamps are ISO 8601 UTC.
-- **Plan limits** (stores, team members) are enforced on creation and invitations.
+- **Plan limits** (stores, team members, WhatsApp numbers, AI agents, AI design runs per month) are enforced on creation, invitations and design suggestions; the AI agents' monthly replies are limited too: once used up, the agent hands the conversation to a person.
 - **Audit**: every write is appended to the [audit log](./audit-log.md) in the same transaction as the change.
 
 ## Error codes
@@ -66,7 +66,7 @@ The permission `platform_admin` is **not a tenant role** and has no column here:
 | --- | --- | --- |
 | `validation_error` | 400 | Invalid body, query or header. The message names the field |
 | `unauthenticated` | 401 | Missing or invalid Clerk token |
-| `plan_limit_reached` | 402 | A plan limit (stores, members) was reached |
+| `plan_limit_reached` | 402 | A plan limit (stores, members, WhatsApp numbers, AI agents, monthly AI design runs) was reached |
 | `forbidden` | 403 | The role lacks the permission |
 | `not_found` | 404 | Unknown resource, or one of another tenant |
 | `conflict` | 409 | Duplicate, or an idempotency key reused with other data |

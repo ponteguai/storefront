@@ -51,6 +51,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `docs-internal/dashboard-api.md` and the synced dashboard OpenAPI spec (`content/openapi/dashboard.json`) describe the new plan limits (WhatsApp numbers, AI agents, monthly AI replies and design runs; API migration 0026).
 - Host resolution cache for serverless: found stores are reused for 30 s (was 60 s) and unknown hosts/slugs for 10 s (was 60 s,
   so a tenant who just activated a domain goes live quickly). The cache is documented as a per-instance, best-effort layer;
   the lookup also asks for Next's data cache (`revalidate: 30`, tags `host:<host>` / `slug:<slug>`), which was verified to have

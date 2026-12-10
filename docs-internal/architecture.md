@@ -2,7 +2,7 @@
 
 *Context, containers, the checkout flow, multi-tenancy, encryption, trust boundaries and the main decisions behind the platform.*
 
-> **Source.** `ponteguai-infra/docs/architecture.md` is the source of truth for the architecture and the ADRs; this page is a condensed adaptation of it plus the READMEs of the product repositories, so when they disagree the infra document wins (and this page should be fixed). Items marked *hardening* (AWS KMS, Redis rate limits, the Postgres AI queue, health, metrics) are described from the code and READMEs and have not been exercised against live services here. The hosting layout below (frontends on Vercel, API on a VPS) has not been exercised against real Vercel, Cloudflare or Supabase accounts either. Not verified: the infra document and its `deploy.md` and `env-matrix.md` still list the documentation site as a third Vercel project on `docs.`; that predates the merge of the documentation site into the storefront and is corrected here, not there.
+> **Source.** `ponteguai-infra/docs/architecture.md` is the source of truth for the architecture and the ADRs; this page is a condensed adaptation of it plus the READMEs of the product repositories, so when they disagree the infra document wins (and this page should be fixed). Items marked *hardening* (Redis rate limits, the Postgres AI queue, health, metrics) are described from the code and READMEs and have not been exercised against live services here. The hosting layout below (frontends on Vercel, API on a VPS) has not been exercised against real Vercel, Cloudflare or Supabase accounts either. Not verified: the infra document and its `deploy.md` and `env-matrix.md` still list the documentation site as a third Vercel project on `docs.`; that predates the merge of the documentation site into the storefront and is corrected here, not there.
 
 **Hosting layout.** There are **two frontends**, both on **Vercel**: the **storefront** and the **dashboard** (`app.`). The storefront also serves the **public documentation site** at the platform domain root (landing page, `/docs`, `/manual`, `/reference/public`); the documentation is no longer a separate frontend and there is no `docs.` host. Only the **api** (with the authenticated MCP, webhooks and AI worker) and the **public MCP server** run on a VPS in São Paulo (Docker Compose + Caddy). **Supabase** (São Paulo) holds Postgres and Storage.
 **Cloudflare** provides the authoritative DNS (every record is DNS only, including `api.` and `mcp.`, which point straight at the VPS) and inbound e-mail routing. Caddy obtains Let's Encrypt certificates for `api.` and `mcp.` by itself; the Cloudflare proxy in front of them is an optional, later hardening step. Tenants' custom domains are attached to the storefront's Vercel project by the API through Vercel's domains API. The frontends' Docker images remain a self-hosting fallback.
@@ -32,7 +32,6 @@ flowchart LR
   cf["Cloudflare<br/>(authoritative DNS, DNS only,<br/>inbound e-mail routing)"]
   supa["Supabase / Postgres"]
   redis["Redis<br/>(shared rate limits, Upstash or compose)"]
-  kms["AWS KMS<br/>(key wrapping, optional)"]
   owner --> core
   buyer --> core
   wa --> evo --> core
@@ -48,7 +47,6 @@ flowchart LR
   core --> cf
   core --> supa
   core --> redis
-  core --> kms
 ```
 
 Ponteguai never holds funds: buyers pay the **tenant's own Pagar.me account**. The platform earns a Stripe subscription plus a percentage of each tenant's revenue, added to the renewal invoice.
@@ -210,8 +208,8 @@ sequenceDiagram
 ## Encryption
 
 - Tenants' gateway secret keys use **envelope encryption**: a random 32-byte data key per secret encrypts the value with AES-256-GCM; a key-encryption key (KEK) wraps the data key. The AAD `tenantId:purpose` is bound to both layers, so a ciphertext copied to another tenant or field fails to decrypt.
-- The KEK is a port with two adapters: `local` (from `MASTER_KEY`, development) and `aws-kms` (the tenant and purpose travel as the KMS encryption context). Production refuses the local KEK unless explicitly allowed. A KMS outage stops reads of payment credentials.
-- `MASTER_KEY` stays required with KMS: it signs design preview tokens and decrypts secrets written before the move until they are re-wrapped.
+- The KEK is a port with a single adapter: it reads `MASTER_KEY` (required in every environment, production included). A KMS-backed key provider is not implemented; the port allows adding one later.
+- `MASTER_KEY` lives in the api's process environment, so whoever can read both that environment and the database can decrypt every tenant's secrets. Protect the host and its `.env`, and keep a backup of `MASTER_KEY` apart from the database backups: losing it loses every stored gateway key and webhook secret, and changing it without a migration makes them unreadable. It also signs design preview tokens.
 - Never stored in clear: webhook passwords, Evolution channel secrets and order tokens are hashes.
 
 ## Trust boundaries
@@ -234,7 +232,7 @@ flowchart LR
   end
   subgraph data["Data"]
     pg[("Postgres: RLS, platform_app")]
-    kms["KEK: MASTER_KEY or AWS KMS"]
+    kek["Key: MASTER_KEY<br/>(api environment)"]
   end
   br --> tls
   br --> vx
@@ -243,7 +241,7 @@ flowchart LR
   aic -->|"/mcp, OAuth bearer"| tls
   tls --> svc
   svc --> pg
-  svc --> kms
+  svc --> kek
   svc -->|"https only, public IPs only, per-hop validation"| url
 ```
 
@@ -282,6 +280,6 @@ flowchart LR
 | API edge: DNS-only records and Let's Encrypt first, Cloudflare proxy optional later | The simplest start: `api.` and `mcp.` point straight at the VPS, Caddy issues and renews public certificates, and per-IP limits see the real client with no trusted-proxy handling. Cost: the origin IP is public, there is no free WAF or DDoS absorption in front, and Let's Encrypt rate limits apply. Turning the proxy on later is a documented switch with its own constraints (a 125 s proxy timeout, WAF rules for webhook senders). |
 | Custom domains through Vercel's domains API (replaces Cloudflare for SaaS and Caddy on-demand TLS) | Vercel already terminates TLS for the storefront: attaching a hostname gives routing, certificates and renewal. The API returns the DNS records to tenants (`dnsInstructions`). Cost: lock-in to Vercel's domains API, a paid plan, API rate limits (additions and verifications per hour), and a one-time reset of existing domains to `pending`. |
 | LLM through the Vercel AI Gateway by default (OpenAI-compatible endpoint) | One key and one bill for several model providers, with a budget on the Gateway key; `LLM_API_URL` points at any other OpenAI-compatible provider. Model ids are `provider/model` on the Gateway. |
-| Postgres-backed AI job queue, Redis rate limits (Upstash as the managed option), AWS KMS (*hardening*) | Durable turns without a broker, shared limits across replicas, auditable key unwraps. |
+| Postgres-backed AI job queue, Redis rate limits (Upstash as the managed option) (*hardening*) | Durable turns without a broker, shared limits across replicas. |
 | Multi-provider SMTP failover | An outage of one provider costs one timeout; every provider must authorize `EMAIL_FROM`. |
 | Separate repositories, no monorepo | Independent release cadence; cross-repo contracts (env vars, ports, health paths) are kept in sync. |

@@ -8,7 +8,7 @@ description: What the platform protects, how the public API limits abuse, and ho
 | Asset | How |
 | --- | --- |
 | **Tenant isolation** | Every tenant table has row-level security, enabled and forced, and the API connects as a role without superuser and without `BYPASSRLS`. Without a tenant scope a query sees nothing. Another tenant's resource is a `404`, never a `403`. |
-| **Payment credentials** | Tenants bring their own payment account. Gateway secret keys are envelope-encrypted (AES-256-GCM with a per-secret data key wrapped by a key-encryption key, optionally AWS KMS), bound to tenant and purpose, and are write-only in the dashboard. The platform never holds sales money. |
+| **Payment credentials** | Tenants bring their own payment account. Gateway secret keys are envelope-encrypted (AES-256-GCM with a per-secret data key wrapped by a key-encryption key held in the API's environment), bound to tenant and purpose, and are write-only in the dashboard. The platform never holds sales money. |
 | **Order tokens** | Shown once to the buyer and stored hashed. They cannot be recovered; staff issue a new one when needed. |
 | **Webhooks** | Signatures or per-store credentials are verified, and the order is re-read from the provider before it is trusted. |
 | **Catalog and theme text** | Rendered as plain text. Themes are validated tokens, never HTML or CSS. Catalog text returned to AI tools is flagged as data, not instructions. |
