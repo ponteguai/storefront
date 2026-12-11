@@ -26,12 +26,13 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Whether the label appears as a whole UI text: delimited by quotes, a template string or JSX tags, so that a short
- * label such as "Salvar" does not match inside "Salvar alterações" or an identifier.
+ * label such as "Salvar" does not match inside "Salvar alterações" or an identifier. JSX text that follows a closing
+ * expression brace (`{pending ? <Spinner /> : <Icon />} Salvar`) counts as well.
  * @param {string} haystack whitespace-collapsed sources
  * @param {string} label
  */
 function appearsAsText(haystack, label) {
-  const pattern = new RegExp(`(?:^|["'\`>“”{(\\[]\\s?)${escapeRegExp(collapse(label))}(?:\\s?["'\`<“”})\\]]|$)`);
+  const pattern = new RegExp(`(?:^|["'\`>“”{}(\\[]\\s?)${escapeRegExp(collapse(label))}(?:\\s?["'\`<“”})\\]]|$)`);
   return pattern.test(haystack);
 }
 

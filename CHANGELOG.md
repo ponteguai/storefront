@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.1.0] - 2026-12-09
 
+### Changed
+
+- **Cart**: "Esvaziar carrinho" asks for confirmation in an in-page dialog (`ConfirmDialog`, built on `<dialog>`) instead of clearing at once. The docs label check also accepts JSX text that follows a closing expression brace (`{pending ? <Spinner /> : <Icon />} Salvar`), which the dashboard's new button markup uses.
+
 ### Added
 
 - **Release automation**: `release-pr.yml` opens/updates the `dev` → `main` release PR from the top `CHANGELOG.md` entry, `release.yml` tags `vX.Y.Z` and publishes the GitHub release when `package.json` changes on `main`, and `scripts/check-release.mjs` (also the CI job "Version & CHANGELOG" on PRs to `main`) fails when `package.json`, the top changelog entry and the release tags disagree. `.github/copilot-instructions.md` documents the conventions.
