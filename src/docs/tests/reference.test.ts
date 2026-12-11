@@ -24,9 +24,9 @@ describe.each(["public", "dashboard"] as const)("%s operations table", (api) => 
 });
 
 describe("public reference", () => {
-  it("contains the nine storefront operations", () => {
+  it("contains the eleven storefront operations", () => {
     expect(listOperations(specs.public).map((operation) => operation.operationId).sort()).toEqual(
-      ["checkout", "createPaymentLink", "getOrder", "getProduct", "getStore", "getThemePreview", "listProducts", "quoteCart", "resolveStore"].sort(),
+      ["checkout", "createPaymentLink", "getOrder", "getProduct", "getStore", "getThemePreview", "listFacets", "listProducts", "lookupPostalCode", "quoteCart", "resolveStore"].sort(),
     );
   });
 });

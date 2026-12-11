@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { RefreshCw, ShoppingBag, Trash2, X } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useStore } from "@/components/store/store-provider";
 import { formatBRL } from "@/lib/format/money";
 import type { Quote } from "@/lib/api/schemas";
@@ -39,6 +41,7 @@ export function CartView() {
   const { href } = useStore();
   const cart = useCart();
   const { state, notice, dismissNotice, reload } = useQuote(cart.items, cart.removeMany);
+  const [confirmingClear, setConfirmingClear] = useState(false);
 
   if (!cart.hydrated) return <CartSkeleton />;
 
@@ -145,9 +148,20 @@ export function CartView() {
         <Link href={href("/")} className={buttonClass({ variant: "ghost", className: "mt-2 w-full" })}>
           Continuar comprando
         </Link>
-        <Button variant="danger" size="sm" className="mt-2 w-full" onClick={cart.clear}>
+        <Button variant="danger" size="sm" className="mt-2 w-full" onClick={() => setConfirmingClear(true)}>
           Esvaziar carrinho
         </Button>
+        <ConfirmDialog
+          open={confirmingClear}
+          title="Esvaziar o carrinho?"
+          description="Todos os produtos serão removidos do carrinho."
+          confirmLabel="Esvaziar"
+          onCancel={() => setConfirmingClear(false)}
+          onConfirm={() => {
+            setConfirmingClear(false);
+            cart.clear();
+          }}
+        />
       </aside>
     </div>
   );

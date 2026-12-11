@@ -90,6 +90,7 @@ test.describe('cart', () => {
     await expectCartTotal(page, 3490);
 
     await page.getByRole('button', { name: 'Esvaziar carrinho' }).click();
+    await page.getByRole('dialog', { name: 'Esvaziar o carrinho?' }).getByRole('button', { name: 'Esvaziar', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Seu carrinho está vazio' })).toBeVisible();
     expect(await storedCart(page, shop.slug)).toEqual([]);
     await page.getByRole('link', { name: 'Ver produtos' }).click();

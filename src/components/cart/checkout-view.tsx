@@ -10,10 +10,11 @@ import { useStore, getBrowserApi } from "@/components/store/store-provider";
 import { CheckoutTestNote } from "@/components/store/test-mode";
 import { isApiError } from "@/lib/api/client";
 import { describeApiError } from "@/lib/api/messages";
-import type { CheckoutInput } from "@/lib/api/schemas";
+import type { CheckoutInput, PostalCodeAddress } from "@/lib/api/schemas";
 import { browserStorage } from "@/lib/cart/storage";
 import { CheckoutAttempt } from "@/lib/checkout/attempt";
 import {
+  applyCepAnswer,
   clearDeliveryDraft,
   emptyAddress,
   firstAddressError,
@@ -22,6 +23,7 @@ import {
   saveDeliveryDraft,
   addressFieldId,
   type AddressField,
+  type CepAutofill,
   type DeliveryMethod,
 } from "@/lib/checkout/address";
 import { CHECKOUT_ERROR_ID, firstInvalidFieldId, focusById } from "@/lib/checkout/focus";
@@ -96,6 +98,19 @@ export function CheckoutView() {
     setValues(next);
     setErrors((current) => ({ ...current, address: { ...current.address, [field]: undefined } }));
     saveDeliveryDraft(browserStorage("local"), slug, draftOf(next));
+  };
+
+  // What the last CEP lookup wrote: those fields may be replaced by the next lookup, anything the buyer typed never is
+  const cepAutofill = useRef<CepAutofill>({});
+  const fillFromPostalCode = (found: PostalCodeAddress) => {
+    const result = applyCepAnswer(values.address, found, cepAutofill.current);
+    cepAutofill.current = result.autofill;
+    const next = { ...values, address: result.address };
+    setValues(next);
+    setErrors((current) => ({ ...current, address: { ...current.address, ...Object.fromEntries(result.filled.map((field) => [field, undefined])) } }));
+    saveDeliveryDraft(browserStorage("local"), slug, draftOf(next));
+    // Only while the buyer is still on the CEP field: never pull the focus away from another field they moved to
+    if (result.focusNumber && document.activeElement?.id === addressFieldId("postalCode")) requestFocus(addressFieldId("number"));
   };
 
   if (redirecting) {
@@ -239,6 +254,7 @@ export function CheckoutView() {
             errors={errors.address ?? {}}
             onMethod={setDelivery}
             onField={setAddressField}
+            onPostalCodeFound={fillFromPostalCode}
           />
 
           <Field id="checkout-notes" label="Observações (opcional)" error={errors.notes} hint={`${values.notes.length}/${MAX_NOTES} caracteres`}>

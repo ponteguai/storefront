@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { getBrowserApi } from "@/components/store/store-provider";
 import { Field } from "@/components/ui/field";
+import type { PostalCodeAddress } from "@/lib/api/schemas";
 import {
   BR_STATES,
   addressFieldId,
@@ -10,7 +13,10 @@ import {
   type AddressFormValues,
   type DeliveryMethod,
 } from "@/lib/checkout/address";
+import { CEP_STATUS_MESSAGES, createCepLookup, type CepLookupStatus } from "@/lib/checkout/postal-code";
 import { cn } from "@/lib/utils";
+
+export const CEP_STATUS_ID = "checkout-addr-postalCode-status";
 
 function Option({ value, current, title, text, onChange }: { value: DeliveryMethod; current: DeliveryMethod; title: string; text: string; onChange: (value: DeliveryMethod) => void }) {
   return (
@@ -37,6 +43,7 @@ export function DeliverySection({
   errors,
   onMethod,
   onField,
+  onPostalCodeFound,
 }: {
   method: DeliveryMethod;
   address: AddressFormValues;
@@ -45,15 +52,42 @@ export function DeliverySection({
   errors: AddressErrors;
   onMethod: (method: DeliveryMethod) => void;
   onField: (field: AddressField, value: string) => void;
+  /** Called with the address of the CEP the buyer just typed (never for a CEP that has changed since). */
+  onPostalCodeFound: (address: PostalCodeAddress) => void;
 }) {
   const field = (name: AddressField) => ({ id: addressFieldId(name), error: errors[name] });
+  const [cepStatus, setCepStatus] = useState<CepLookupStatus>("idle");
+  const onFound = useRef(onPostalCodeFound);
+  useEffect(() => {
+    onFound.current = onPostalCodeFound;
+  });
+  const cepLookup = useRef<ReturnType<typeof createCepLookup> | null>(null);
+  useEffect(() => {
+    const lookup = createCepLookup({
+      lookup: (digits, signal) => getBrowserApi().lookupPostalCode(digits, { signal }),
+      onStatus: setCepStatus,
+      onFound: (found) => onFound.current(found),
+    });
+    cepLookup.current = lookup;
+    return () => {
+      lookup.dispose();
+      cepLookup.current = null;
+    };
+  }, []);
+
+  const changeMethod = (next: DeliveryMethod) => {
+    cepLookup.current?.dispose();
+    setCepStatus("idle");
+    onMethod(next);
+  };
+  const cepMessage = CEP_STATUS_MESSAGES[cepStatus];
 
   return (
     <fieldset className="space-y-4">
       <legend className="text-lg font-semibold text-gray-950">Entrega</legend>
       <div className="grid gap-2 sm:grid-cols-2">
-        <Option value="ship" current={method} title="Receber (entrega no Brasil)" text="Informe o endereço de entrega." onChange={onMethod} />
-        <Option value="pickup" current={method} title="Retirar com a loja" text="Sem endereço: combine a retirada com a loja." onChange={onMethod} />
+        <Option value="ship" current={method} title="Receber (entrega no Brasil)" text="Informe o endereço de entrega." onChange={changeMethod} />
+        <Option value="pickup" current={method} title="Retirar com a loja" text="Sem endereço: combine a retirada com a loja." onChange={changeMethod} />
       </div>
 
       {method === "pickup" ? (
@@ -75,16 +109,27 @@ export function DeliverySection({
 
           <Field {...field("postalCode")} label="CEP" className="sm:col-span-2" hint="8 dígitos">
             {(props) => (
-              <input
-                {...props}
-                name="postalCode"
-                inputMode="numeric"
-                autoComplete="shipping postal-code"
-                placeholder="00000-000"
-                maxLength={9}
-                value={address.postalCode}
-                onChange={(event) => onField("postalCode", maskCep(event.target.value))}
-              />
+              <>
+                <input
+                  {...props}
+                  aria-describedby={[props["aria-describedby"], CEP_STATUS_ID].filter(Boolean).join(" ")}
+                  name="postalCode"
+                  inputMode="numeric"
+                  autoComplete="shipping postal-code"
+                  placeholder="00000-000"
+                  maxLength={9}
+                  value={address.postalCode}
+                  onChange={(event) => {
+                    const value = maskCep(event.target.value);
+                    onField("postalCode", value);
+                    cepLookup.current?.input(value);
+                  }}
+                />
+                {/* Always in the DOM so screen readers announce changes; empty when there is nothing to say */}
+                <p id={CEP_STATUS_ID} role="status" aria-live="polite" className={cepMessage ? "mt-1 text-xs text-gray-700" : "sr-only"}>
+                  {cepMessage}
+                </p>
+              </>
             )}
           </Field>
 
