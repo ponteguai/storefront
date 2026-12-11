@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Manual, agentes**: "Como criar um agente" no longer lists the model and temperature fields; the dashboard stopped asking for them (the platform defaults apply).
 - **Cart**: "Esvaziar carrinho" asks for confirmation in an in-page dialog (`ConfirmDialog`, built on `<dialog>`) instead of clearing at once. The docs label check also accepts JSX text that follows a closing expression brace (`{pending ? <Spinner /> : <Icon />} Salvar`), which the dashboard's new button markup uses.
 
 ### Added
