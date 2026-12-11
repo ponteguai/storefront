@@ -40,13 +40,15 @@ The response carries what a header and footer need (name, logo, brand color, con
   "customDomain": null,
   "redirectToSlug": null,
   "theme": null,
-  "testMode": false
+  "testMode": false,
+  "onlinePayments": true
 }
 ```
 
 A `404` means the slug is unknown or the store is not active. If `redirectToSlug` is set, the slug was renamed: use the new one.
 `testMode: true` means the store's payment gateway uses a sandbox key: orders placed now are **test orders** and no real payment happens.
 Show a visible notice and do not let search engines index the store ([Test mode](/docs/concepts/#test-mode)). The profile is cached for up to 60 seconds.
+`onlinePayments: false` means the store has no payment gateway: orders are placed without paying and the store arranges the payment ([Stores without online payment](/docs/public-api/checkout-flow/#stores-without-online-payment)).
 
 ## 2. List products
 

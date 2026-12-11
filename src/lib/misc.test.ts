@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { catalogPath, parseCatalogQuery } from "./catalog-query";
 import { isOptimizableImage } from "./images";
 import { serializeJsonLd } from "./json-ld";
-import { ORDER_NOTICES, orderTimeline, parseOrderNotice, shipmentStatusLabel } from "./order-status";
+import { ORDER_NOTICES, orderTimeline, parseOrderNotice, paymentSummary, shipmentStatusLabel } from "./order-status";
 import { paginationModel } from "./pagination";
 import { buildRobotsTxt, buildSitemapXml, catalogLinks, catalogTitle, describeStore, escapeXml } from "./seo";
 
@@ -180,6 +180,21 @@ describe("order status", () => {
     expect(parseOrderNotice(["erro-pagamento", "x"])).toBe("erro-pagamento");
     expect(parseOrderNotice("<script>")).toBeNull();
     expect(parseOrderNotice(undefined)).toBeNull();
-    expect(Object.keys(ORDER_NOTICES)).toHaveLength(3);
+    expect(parseOrderNotice("em-verificacao")).toBe("em-verificacao");
+    expect(Object.keys(ORDER_NOTICES)).toHaveLength(4);
+  });
+
+  it("shows an unpaid order of a store without a payment gateway as under review, never payable", () => {
+    expect(orderTimeline("pending_payment", { onlinePayments: false }).steps[1]?.label).toBe("Em verificação");
+    expect(orderTimeline("paid", { onlinePayments: false }).steps[1]?.label).toBe("Pagamento confirmado");
+    const offline = paymentSummary({ status: "pending_payment", onlinePayments: false, payment: { status: "pending" } });
+    expect(offline).toEqual({ label: "Em verificação", text: "A loja vai entrar em contato com você para combinar o pagamento.", canPay: false });
+    expect(paymentSummary({ status: "paid", onlinePayments: false, payment: null })).toMatchObject({ label: "Pago", canPay: false });
+  });
+
+  it("keeps the online payment flow when the store has a gateway", () => {
+    expect(paymentSummary({ status: "pending_payment", onlinePayments: true, payment: null })).toEqual({ label: "Aguardando pagamento", text: null, canPay: true });
+    expect(paymentSummary({ status: "pending_payment", onlinePayments: true, payment: { status: "failed" } })).toMatchObject({ label: "Pagamento não aprovado", canPay: true });
+    expect(paymentSummary({ status: "in_fulfillment", onlinePayments: true, payment: { status: "paid" } })).toMatchObject({ label: "Pagamento confirmado", canPay: false });
   });
 });

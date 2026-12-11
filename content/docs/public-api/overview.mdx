@@ -19,7 +19,7 @@ order **token** that checkout returns. It is designed to be called straight from
 | Operation | What it does |
 | --- | --- |
 | [`resolveStore`](/reference/public/#op-resolveStore) | Find the store behind a slug or a host (custom domains). |
-| [`getStore`](/reference/public/#op-getStore) | Public profile and theme, with `testMode` (the store is rehearsing with a payment sandbox). Cacheable for 60 seconds. |
+| [`getStore`](/reference/public/#op-getStore) | Public profile and theme, with `testMode` (the store is rehearsing with a payment sandbox) and `onlinePayments` (false: no payment gateway, the store arranges the payment). Cacheable for 60 seconds. |
 | [`getThemePreview`](/reference/public/#op-getThemePreview) | Resolve a design preview token (`?preview=`). Never cached. |
 | [`listProducts`](/reference/public/#op-listProducts) | Published products, search and paging. Cacheable for 30 seconds. |
 | [`getProduct`](/reference/public/#op-getProduct) | One published product. |

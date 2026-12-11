@@ -3,7 +3,8 @@
 // Stores: "demo" (30 products, brand color), "velho" (former slug of demo), "suspensa" (404). Host
 // "minhaloja.example.org" resolves as a custom domain of "demo". Notes containing "sem-pagamento" or "erro-gateway"
 // make checkout answer with a paymentIssue. shippingAddress is validated like the real API (400 naming the field).
-// Test mode: FAKE_TEST_MODE=1 or POST /__testmode?on=1|0 (profile `testMode`, orders `isTest`); FAKE_OMIT_TEST_FIELDS=1 drops both.
+// Test mode: FAKE_TEST_MODE=1 or POST /__testmode?on=1|0 (profile `testMode`, orders `isTest`); FAKE_OMIT_TEST_FIELDS=1 drops both
+// (and `onlinePayments`, like an older API). FAKE_NO_GATEWAY=1: a store without a payment gateway (`onlinePayments: false`).
 // Themes: see THEMES below (saved theme via FAKE_THEME, preview via ?preview=ok-night | ok-linen | ok-hostile).
 import { createServer } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -56,7 +57,9 @@ const savedTheme = THEMES[process.env.FAKE_THEME ?? ""] ?? null;
 let testMode = ["1", "true"].includes(process.env.FAKE_TEST_MODE ?? "");
 // FAKE_OMIT_TEST_FIELDS=1 emulates an older API that has neither `testMode` nor `isTest`.
 const omitTestFields = Boolean(process.env.FAKE_OMIT_TEST_FIELDS);
-const profile = () => ({ ...DEMO, theme: savedTheme, ...(omitTestFields ? {} : { testMode }) });
+const onlinePayments = !["1", "true"].includes(process.env.FAKE_NO_GATEWAY ?? "");
+const paymentFields = () => (omitTestFields ? {} : { onlinePayments });
+const profile = () => ({ ...DEMO, theme: savedTheme, ...(omitTestFields ? {} : { testMode }), ...paymentFields() });
 
 const products = Array.from({ length: 30 }, (_, i) => ({
   id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
@@ -181,9 +184,9 @@ const server = createServer((req, res) => {
         if (parsedAddress.error) return err(res, 400, "validation_error", parsedAddress.error);
         const token = randomBytes(32).toString("base64url");
         const notes = String(body.notes ?? "");
-        const paymentIssue = notes.includes("sem-pagamento") ? "not_available" : notes.includes("erro-gateway") ? "gateway_error" : null;
+        const paymentIssue = !onlinePayments || notes.includes("sem-pagamento") ? "not_available" : notes.includes("erro-gateway") ? "gateway_error" : null;
         const checkoutUrl = paymentIssue ? null : `https://pagamento.example.com/pay/${randomUUID()}`;
-        const result = { reference: token.slice(0, 8).toUpperCase(), token, status: "pending_payment", ...(omitTestFields ? {} : { isTest: testMode }), totalCents: priced.totalCents, items: priced.lines.map((l) => ({ description: l.name, quantity: l.quantity, unitPriceCents: l.unitPriceCents })), checkoutUrl, paymentIssue };
+        const result = { reference: token.slice(0, 8).toUpperCase(), token, status: "pending_payment", ...(omitTestFields ? {} : { isTest: testMode }), totalCents: priced.totalCents, items: priced.lines.map((l) => ({ description: l.name, quantity: l.quantity, unitPriceCents: l.unitPriceCents })), checkoutUrl, paymentIssue, ...paymentFields() };
         orders.set(token, { ...result, createdAt: new Date().toISOString(), paid: false, shippingAddress: parsedAddress.address });
         if (key) checkouts.set(key, result);
         return send(res, 201, result);
@@ -206,11 +209,13 @@ const server = createServer((req, res) => {
     if (order) {
       const found = orders.get(order[1]);
       if (!found) return err(res, 404, "not_found", "Order not found");
+      if (order[2] && !onlinePayments) return err(res, 422, "payment_not_available", "The store does not take payments online");
       if (order[2]) return send(res, 200, { checkoutUrl: `https://pagamento.example.com/pay/${randomUUID()}` });
       return send(res, 200, {
         reference: found.reference,
         status: found.paid ? "in_fulfillment" : "pending_payment",
         ...(omitTestFields ? {} : { isTest: found.isTest === true }),
+        ...paymentFields(),
         totalCents: found.totalCents,
         createdAt: found.createdAt,
         store: { name: DEMO.name, slug: "demo" },

@@ -4,6 +4,7 @@ import { memoryStorage, type KeyValueStorage } from "@/lib/cart/storage";
 import { CheckoutAttempt, attemptStorageKey, checkoutFingerprint } from "./attempt";
 import { emptyAddress } from "./address";
 import { isWellFormedOrderToken, recallOrderToken, rememberOrderToken } from "./order-token";
+import { afterCheckout, checkoutCopy } from "./payment-mode";
 import { validateCheckoutForm } from "./validate";
 
 const A = "11111111-1111-4111-8111-111111111111";
@@ -189,5 +190,29 @@ describe("validateCheckoutForm", () => {
   it("limits notes to 1000 characters", () => {
     expect(validateCheckoutForm({ ...ok, notes: "x".repeat(1000) }).ok).toBe(true);
     expect(validateCheckoutForm({ ...ok, notes: "x".repeat(1001) })).toMatchObject({ ok: false, errors: { notes: expect.any(String) } });
+  });
+});
+
+describe("payment mode (store with or without a payment gateway)", () => {
+  const PAY = "https://pagamento.example.com/pay/1";
+
+  it("labels the button 'Fazer pedido' without a gateway and keeps 'Confirmar pedido' with one", () => {
+    expect(checkoutCopy(false).submit).toBe("Fazer pedido");
+    expect(checkoutCopy(false).footnote).not.toMatch(/pagamento, quando/);
+    expect(checkoutCopy(true).submit).toBe("Confirmar pedido");
+  });
+
+  it("never sends the buyer to a payment page without a gateway", () => {
+    expect(afterCheckout({ onlinePayments: false, checkoutUrl: null, paymentIssue: "not_available" }, true)).toEqual({ kind: "order", notice: "em-verificacao" });
+    expect(afterCheckout({ onlinePayments: false, checkoutUrl: PAY, paymentIssue: null }, true)).toEqual({ kind: "order", notice: "em-verificacao" });
+    expect(afterCheckout({ onlinePayments: false, checkoutUrl: null, paymentIssue: "not_available" }, false)).toEqual({ kind: "order", notice: "em-verificacao" });
+  });
+
+  it("keeps the online flow with a gateway (and with an older API, where the flag parses as true)", () => {
+    expect(afterCheckout({ onlinePayments: true, checkoutUrl: PAY, paymentIssue: null }, true)).toEqual({ kind: "pay", url: PAY });
+    expect(afterCheckout({ onlinePayments: true, checkoutUrl: PAY, paymentIssue: null }, false)).toEqual({ kind: "order", notice: "guardar-link" });
+    expect(afterCheckout({ onlinePayments: true, checkoutUrl: null, paymentIssue: "not_available" }, true)).toEqual({ kind: "order", notice: "sem-pagamento" });
+    expect(afterCheckout({ onlinePayments: true, checkoutUrl: null, paymentIssue: "gateway_error" }, true)).toEqual({ kind: "order", notice: "erro-pagamento" });
+    expect(afterCheckout({ onlinePayments: true, checkoutUrl: null, paymentIssue: null }, true)).toEqual({ kind: "order", notice: null });
   });
 });

@@ -30,7 +30,7 @@ No: it is returned once and only a hash is stored. Store staff can issue a new o
 
 ## Why is `checkoutUrl` null?
 
-The store has no online payment configured (`paymentIssue: "not_available"`) or the payment provider failed (`paymentIssue: "gateway_error"`). The order exists anyway. For a pending order, `createPaymentLink` can create or renew the link.
+The store has no online payment configured (`paymentIssue: "not_available"`) or the payment provider failed (`paymentIssue: "gateway_error"`). The order exists anyway. For a pending order, `createPaymentLink` can create or renew the link. When the answer has `onlinePayments: false` the store has no payment gateway at all: show the order as under review, say the store will get in touch to arrange the payment, and do not offer a payment link ([Stores without online payment](/docs/public-api/checkout-flow/#stores-without-online-payment)).
 
 ## Are prices in reais or centavos?
 

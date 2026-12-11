@@ -70,7 +70,7 @@ export default async function StoreLayout({ children, params }: Props) {
 
   return (
     <div style={style} className={cn("flex min-h-dvh flex-col", theme && "store-themed")}>
-      <StoreProvider value={{ slug: ctx.slug, mode: ctx.mode, preview: ctx.preview, name: profile.name, contactPhone: profile.contactPhone, contactEmail: profile.contactEmail, testMode: profile.testMode }}>
+      <StoreProvider value={{ slug: ctx.slug, mode: ctx.mode, preview: ctx.preview, name: profile.name, contactPhone: profile.contactPhone, contactEmail: profile.contactEmail, testMode: profile.testMode, onlinePayments: profile.onlinePayments }}>
         <a
           href="#conteudo"
           className="sr-only z-40 rounded bg-white px-3 py-2 text-sm font-semibold text-gray-900 focus:not-sr-only focus:absolute focus:left-2 focus:top-2"

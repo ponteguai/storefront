@@ -2,7 +2,7 @@
   "source": "ponteguai-api/openapi",
   "specs": {
     "public": {
-      "sha256": "b5d07505bf08860c372c64f3e40bad85ebb9aaf0ce16724165895bdc92f8507c",
+      "sha256": "226661964932406c5c7f4d413c0aeebf2d5bee41c4b9c92fadf7d0d92803305d",
       "version": "1.0.0",
       "operations": 11
     },

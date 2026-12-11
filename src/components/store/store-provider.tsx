@@ -10,13 +10,18 @@ interface StoreClientContext extends StoreContext {
   contactPhone: string | null;
   contactEmail: string | null;
   testMode: boolean;
+  /** False when the store has no payment gateway (an older API omits the field: true). */
+  onlinePayments: boolean;
 }
 
 const Ctx = createContext<StoreClientContext | null>(null);
 
 export function StoreProvider({ value, children }: { value: StoreClientContext; children: React.ReactNode }) {
-  const { slug, mode, preview, name, contactPhone, contactEmail, testMode } = value;
-  const memo = useMemo(() => ({ slug, mode, preview, name, contactPhone, contactEmail, testMode }), [slug, mode, preview, name, contactPhone, contactEmail, testMode]);
+  const { slug, mode, preview, name, contactPhone, contactEmail, testMode, onlinePayments } = value;
+  const memo = useMemo(
+    () => ({ slug, mode, preview, name, contactPhone, contactEmail, testMode, onlinePayments }),
+    [slug, mode, preview, name, contactPhone, contactEmail, testMode, onlinePayments],
+  );
   return <Ctx.Provider value={memo}>{children}</Ctx.Provider>;
 }
 

@@ -34,6 +34,8 @@ const nullableString = z
 
 /** Older API versions have no test-mode flags: anything but a literal `true` (missing, null, "true", 1) means false. */
 const flag = z.unknown().optional().transform((value) => value === true);
+/** Older API versions have no `onlinePayments`: only a literal `false` turns online payment off (absent = true, as before). */
+const onlineFlag = z.unknown().optional().transform((value) => value !== false);
 
 export const storefrontSchema = z.object({
   slug: z.string(),
@@ -58,6 +60,8 @@ export const storeProfileSchema = z.object({
   theme: z.unknown().optional().transform((value) => parseStoreTheme(value)),
   /** The store's gateway uses a sandbox key: orders placed now are test orders. The profile is cached up to 60 s. */
   testMode: flag,
+  /** The store has a payment gateway. False: orders are placed without paying and the store arranges the payment. */
+  onlinePayments: onlineFlag,
 });
 export type StoreProfile = z.infer<typeof storeProfileSchema>;
 
@@ -108,6 +112,7 @@ export const checkoutResultSchema = z.object({
   items: z.array(orderItemSchema),
   checkoutUrl: nullableString.transform(httpUrlOrNull),
   paymentIssue: nullableString,
+  onlinePayments: onlineFlag,
 });
 export type CheckoutResult = z.infer<typeof checkoutResultSchema>;
 
@@ -159,6 +164,8 @@ export const publicOrderSchema = z.object({
   status: z.string(),
   /** A test order stays a test order even if the store has since gone live. */
   isTest: flag,
+  /** Whether the store takes payments online now (not when the order was placed). */
+  onlinePayments: onlineFlag,
   totalCents: z.number().int(),
   createdAt: z.string(),
   store: z.object({ name: z.string(), slug: z.string() }),

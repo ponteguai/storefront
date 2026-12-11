@@ -15,9 +15,8 @@ import { formatBRL, formatDateTime } from "@/lib/format/money";
 import { formatCep } from "@/lib/checkout/address";
 import {
   ORDER_NOTICES,
-  orderStatusLabel,
   orderTimeline,
-  paymentStatusLabel,
+  paymentSummary,
   type OrderNotice,
 } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
@@ -44,8 +43,8 @@ export function OrderNotFound() {
   );
 }
 
-function Timeline({ status }: { status: string }) {
-  const { cancelled, steps } = orderTimeline(status);
+function Timeline({ status, onlinePayments }: { status: string; onlinePayments: boolean }) {
+  const { cancelled, steps } = orderTimeline(status, { onlinePayments });
   if (cancelled) {
     return (
       <p role="status" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900">
@@ -81,7 +80,7 @@ function Timeline({ status }: { status: string }) {
 function PaymentSection({ order, token }: { order: PublicOrder; token: string }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const awaitingPayment = order.status === "pending_payment";
+  const summary = paymentSummary(order);
   const link = order.payment?.checkoutUrl ?? null;
 
   async function requestLink() {
@@ -105,9 +104,10 @@ function PaymentSection({ order, token }: { order: PublicOrder; token: string })
       <h2 id="pagamento" className="text-lg font-semibold text-gray-950">
         Pagamento
       </h2>
-      <p className="mt-1 text-sm text-gray-700">{order.payment ? paymentStatusLabel(order.payment.status) : awaitingPayment ? "Aguardando pagamento" : orderStatusLabel(order.status)}</p>
+      <p className="mt-1 text-sm text-gray-700">{summary.label}</p>
+      {summary.text ? <p className="mt-1 text-sm text-gray-700">{summary.text}</p> : null}
 
-      {awaitingPayment ? (
+      {summary.canPay ? (
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {link ? (
             <a href={link} rel="noopener noreferrer" className={buttonClass({ size: "lg" })}>
@@ -231,6 +231,14 @@ export function OrderView({ token, notice }: { token: string; notice: OrderNotic
         <div role="status" className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-950">
           <p className="font-semibold">{noticeContent.title}</p>
           <p className="mt-1 text-sm">{noticeContent.text}</p>
+          {notice === "em-verificacao" ? (
+            <p className="mt-2 text-sm">
+              Link para acompanhar:{" "}
+              <a href={href(`/pedido/${token}`)} className="break-all font-medium underline">
+                {`${window.location.origin}${href(`/pedido/${token}`)}`}
+              </a>
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -256,7 +264,7 @@ export function OrderView({ token, notice }: { token: string; notice: OrderNotic
         <h2 id="andamento" className="mb-3 text-lg font-semibold text-gray-950">
           Andamento
         </h2>
-        <Timeline status={order.status} />
+        <Timeline status={order.status} onlinePayments={order.onlinePayments} />
       </section>
 
       <PaymentSection key={order.payment?.checkoutUrl ?? order.status} order={order} token={token} />

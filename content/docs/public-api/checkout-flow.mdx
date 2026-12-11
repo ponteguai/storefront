@@ -184,7 +184,8 @@ curl -X POST https://api.example.com/v1/public/stores/minha-loja/checkout \
   "items": [{ "description": "Stoneware mug", "quantity": 2, "unitPriceCents": 8900 }],
   "checkoutUrl": "https://pay.example.com/link/abc123",
   "paymentIssue": null,
-  "isTest": false
+  "isTest": false,
+  "onlinePayments": true
 }
 ```
 
@@ -224,7 +225,10 @@ to the cart, the contact data, the address or the notes needs a **new** key. A k
 When `checkoutUrl` is set, send the buyer there:
 
 ```ts
-if (order.checkoutUrl) {
+if (!order.onlinePayments) {
+  // No payment gateway: no payment step at all (see below)
+  window.location.assign(`/order?ref=${encodeURIComponent(order.reference)}`);
+} else if (order.checkoutUrl) {
   window.location.assign(order.checkoutUrl);
 } else {
   // paymentIssue is "not_available" (the store has no online payment) or "gateway_error" (temporary)
@@ -252,6 +256,16 @@ if (url) window.location.assign(url);
 ```
 
 `422` means the order is not waiting for payment or the store has no gateway; `502` means the payment provider is unavailable, so try again later. Both body fields are optional.
+
+### Stores without online payment
+
+The store profile, the checkout answer and [`getOrder`](/reference/public/#op-getOrder) carry `onlinePayments`. When it is `false` the store has no payment gateway:
+
+- label the submit button "Fazer pedido" (place order), not "Pagar" (pay);
+- checkout still creates the order (`pending_payment`, `checkoutUrl: null`, `paymentIssue: "not_available"`): show the `reference` and the tracking link, and say the order is under review and the store will get in touch to arrange the payment;
+- never offer a payment link: on the tracking page show a `pending_payment` order as "under review" ("Em verificação") with no pay button (`createPaymentLink` answers `422`).
+
+Older API versions omit the field: treat a missing `onlinePayments` as `true`. Decide after checkout from the checkout answer, since the profile can lag by up to 60 seconds.
 
 ## 5. Track the order
 
@@ -293,7 +307,7 @@ export async function placeOrder(shop: StorefrontClient, slug: string, input: Ch
   try {
     const order = await shop.checkout(input, idempotencyKey);
     rememberOrderToken(slug, order.token);
-    return order.checkoutUrl ?? `/order?ref=${order.reference}`;
+    return (order.onlinePayments && order.checkoutUrl) || `/order?ref=${order.reference}`;
   } catch (error) {
     if (error instanceof StorefrontError && error.status === 429) {
       throw new Error(`Too many attempts. Try again in ${error.retryAfterSeconds ?? 30} seconds.`);

@@ -60,17 +60,17 @@ test.describe('suspended tenant, seen by buyers', () => {
     await addButton(page, 'Fone Premium').click();
     await expect(cartLink(page)).toHaveAccessibleName('Carrinho, 1 item');
     await page.goto(`/${shop.slug}/checkout`);
-    await expect(page.getByRole('button', { name: 'Confirmar pedido' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Fazer pedido' })).toBeEnabled();
     await fillCheckout(page);
 
     const admin = userFor(stack, ADMIN_CLERK_USER_ID).client;
     await admin.post(`/admin/tenants/${shop.tenantId}/suspend`, { reason: 'Suspensão durante a compra' });
-    await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+    await page.getByRole('button', { name: 'Fazer pedido' }).click();
 
     // The buyer gets a friendly message (never the reason), stays on the checkout and the button works again
     const alert = page.getByRole('alert').filter({ hasText: /\w/ });
     await expect(alert.first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Confirmar pedido' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Fazer pedido' })).toBeEnabled();
     expect(await page.locator('body').innerText()).not.toMatch(/Suspensão durante a compra|suspensa|suspended/i);
     await expect(page).toHaveURL(/\/checkout$/);
 
