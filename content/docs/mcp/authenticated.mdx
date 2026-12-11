@@ -1,6 +1,6 @@
 ---
 title: Authenticated MCP (manage your store with AI)
-description: The MCP server inside the API that lets Claude, Cursor or VS Code operate a company's shop with the signed-in user's own role - OAuth through Clerk, opt-in per company, the 27 tools, limits, errors and the security model.
+description: The MCP server inside the API that lets Claude, Cursor or VS Code operate a company's shop with the signed-in user's own role - OAuth through Clerk, opt-in per company, the 28 tools, limits, errors and the security model.
 ---
 
 The **authenticated MCP server** lives **inside the Ponteguai API** at `https://api.<platform domain>/mcp`. AI clients such as Claude, Cursor and VS Code connect to it, the user **signs in from the AI client** (OAuth through Clerk) and the assistant then **operates a company's shop**
@@ -121,7 +121,7 @@ Companies are rows in the platform's database, not Clerk organizations, so the t
 
 ## Tools
 
-27 tools. Hints: **R** read-only, **D** destructive or irreversible (clients should ask for confirmation), **I** idempotent, **W** talks to the outside world (e-mails a buyer), **U** returns text written by buyers or third parties (`untrusted: true` with a notice, see [Security model](#security-model)).
+28 tools. Hints: **R** read-only, **D** destructive or irreversible (clients should ask for confirmation), **I** idempotent, **W** talks to the outside world (e-mails a buyer), **U** returns text written by buyers or third parties (`untrusted: true` with a notice, see [Security model](#security-model)).
 
 | Tool | What it does | Permission | Mode | Hints |
 | --- | --- | --- | --- | --- |
@@ -130,7 +130,8 @@ Companies are rows in the platform's database, not Clerk organizations, so the t
 | `list_stores` | Stores of the company, each with `paymentsMode`: `test` (sandbox key), `live` or `none` (no gateway credentials) | `read` | read | R I |
 | `get_store` | Store profile and settings, with `paymentsMode` | `read` | read | R I |
 | `get_theme` | The saved design and the allowed theme values | `read` | read | R I |
-| `list_products` | Catalog, filtered by text, status or store, paged with totals | `read` | read | R I |
+| `list_products` | Catalog, filtered by text (name, SKU or brand), brand, tags, status or store, paged with totals | `read` | read | R I |
+| `list_catalog_facets` | Brands and tags in use, with product counts (reuse their spelling when creating products) | `read` | read | R I |
 | `get_product` | One product | `read` | read | R I |
 | `list_orders` | Orders by status, payment status, store, customer, text, period and `test` (`all` by default, `exclude` or `only`); each order carries `isTest` | `read` | read | R I U |
 | `get_order` | An order (with `isTest`) with shipments and timeline, payments and a **read-only** refund summary | `read` | read | R I U |

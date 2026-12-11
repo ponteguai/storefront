@@ -54,11 +54,29 @@ const page = await shop.listProducts({ q: "mug", limit: 24, offset: 0 });
 // page.items: Product[]; page.total: number | null (X-Total-Count)
 ```
 
-Debounce the search box (for example 300 ms) and keep `limit` at 24 or less per request. For a detail page use [`getProduct`](/reference/public/#op-getProduct):
+Debounce the search box (for example 300 ms) and keep `limit` at 24 or less per request. `q` matches the product name or brand. For a detail page use [`getProduct`](/reference/public/#op-getProduct):
 
 ```bash
 curl https://api.example.com/v1/public/stores/minha-loja/products/0b9f6c8e-5d2a-4c1e-9a77-3f1d2c4b5a60
 ```
+
+### Brands and tags
+
+<Endpoint id="listFacets" />
+
+Products can carry a `brand` and lowercase `tags` (for example `masculino`). `listFacets` returns every brand and tag of the store's published products with how many products carry each one, most used first: use it for a "brands" page or filter chips instead of hard-coding a list. Pass a name back to `listProducts`: `brand` matches the whole brand case-insensitively, and repeating `tag` requires every tag.
+
+```bash
+curl https://api.example.com/v1/public/stores/minha-loja/facets
+curl -i "https://api.example.com/v1/public/stores/minha-loja/products?brand=Dior&tag=masculino&limit=24"
+```
+
+```ts
+const { brands, tags } = await shop.getFacets();
+const dior = await shop.listProducts({ brand: "Dior", tags: ["masculino"], limit: 24 });
+```
+
+Older API deployments do not send `brand` and `tags` (treat them as `null` and `[]`) and answer 404 for `facets`.
 
 ## 2. Quote the cart
 

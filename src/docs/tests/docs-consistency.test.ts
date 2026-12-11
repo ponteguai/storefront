@@ -236,8 +236,8 @@ describe("authenticated MCP guide", () => {
       .map((row) => [row[0]!.replaceAll("`", ""), { permission: row[2]!.startsWith("none") ? "none" : row[2]!.replaceAll("`", ""), mode: row[3]!, hints: hintLetters(row[4]!) }] as const),
   );
 
-  it("lists the 27 tools, and the read-only ones are exactly those hinted R", () => {
-    expect(catalogue.size).toBe(27);
+  it("lists the 28 tools, and the read-only ones are exactly those hinted R", () => {
+    expect(catalogue.size).toBe(28);
     for (const [name, tool] of catalogue) expect(tool.mode === "read", name).toBe(tool.hints.includes("R"));
   });
 

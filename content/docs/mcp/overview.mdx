@@ -35,7 +35,8 @@ It is a thin, standalone client of the public API: **no database access, no cred
 | Tool | What it does |
 | --- | --- |
 | `get_store` | Store profile (name, description, logo, brand color, contact, canonical address, `testMode`) and the API base URL the page must call. `testMode: true` means the store's payment gateway is a sandbox: orders are test orders (`isTest`), nothing real is charged, and the page must show a visible test-mode notice (the result then also carries a `testModeNote`). See [Test mode](/docs/concepts/#test-mode). |
-| `list_products` | Published products (price in centavos of BRL, images, description), searchable and paged. A second text block gives the total of matching products (the API's `X-Total-Count`). |
+| `list_products` | Published products (price in centavos of BRL, images, description, `brand`, `tags`), searchable by name or brand, filterable by `brand` and `tags` (all must match), and paged. A second text block gives the total of matching products (the API's `X-Total-Count`). |
+| `list_facets` | Brands and tags of the published products with product counts, most used first: build brand pages and filters from them instead of hard-coding a list. |
 | `get_product` | One product by id. |
 | `quote_cart` | Prices a cart exactly as checkout would (no side effects). |
 | `get_api_spec` | The OpenAPI 3.1 document of the public API. |

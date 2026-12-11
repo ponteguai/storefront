@@ -151,6 +151,7 @@ describe("the typed client's interfaces match the schemas of the spec", () => {
     ["StoreProfile", "StoreProfile"],
     ["StoreTheme", "StoreTheme"],
     ["Product", "Product"],
+    ["Facets", "Facets"],
     ["CartItem", "CartItem"],
     ["Quote", "Quote"],
     ["ShippingAddress", "ShippingAddress"],

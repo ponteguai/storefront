@@ -57,9 +57,19 @@ export interface Product {
   sku: string;
   name: string;
   description: string | null;
+  /** As written by the store owner; null when not set. Older API versions omit it: treat a missing value as null. */
+  brand: string | null;
+  /** Lowercase labels (e.g. "masculino"), possibly empty. Older API versions omit it: treat a missing value as []. */
+  tags: string[];
   imageUrls: string[];
   priceCents: number;
   currency: "BRL";
+}
+
+/** Brands and tags of the published products, most used first. Pass a `name` back as `brand` or `tags` to listProducts. */
+export interface Facets {
+  brands: { name: string; productCount: number }[];
+  tags: { name: string; productCount: number }[];
 }
 
 export interface CartItem {
@@ -147,7 +157,7 @@ export interface PublicOrder {
 
 export interface ProductPage {
   items: Product[];
-  /** The X-Total-Count header: products matching `q`, ignoring limit and offset. Null when the header is not readable. */
+  /** The X-Total-Count header: products matching the search and filters, ignoring limit and offset. Null when the header is not readable. */
   total: number | null;
 }
 
@@ -223,15 +233,23 @@ export function createStorefrontClient({ baseUrl, slug, fetch: fetchImpl }: Stor
       return (await request<StoreProfile>(store)).data;
     },
 
-    async listProducts(options: { q?: string; limit?: number; offset?: number } = {}): Promise<ProductPage> {
+    /** `q` matches name or brand; `brand` is the whole brand (case-insensitive); every tag in `tags` must match (at most 5). */
+    async listProducts(options: { q?: string; brand?: string; tags?: string[]; limit?: number; offset?: number } = {}): Promise<ProductPage> {
       const params = new URLSearchParams();
       if (options.q) params.set("q", options.q);
+      if (options.brand) params.set("brand", options.brand);
+      for (const tag of options.tags ?? []) params.append("tag", tag);
       if (options.limit !== undefined) params.set("limit", String(options.limit));
       if (options.offset !== undefined) params.set("offset", String(options.offset));
       const query = params.size > 0 ? `?${params}` : "";
       const { data, headers } = await request<Product[]>(`${store}/products${query}`);
       const total = headers.get("X-Total-Count");
       return { items: data, total: total !== null && /^\d+$/.test(total) ? Number(total) : null };
+    },
+
+    /** Brands and tags of the published products, with counts: brand pages and filters. Cacheable for 60 seconds. */
+    async getFacets(): Promise<Facets> {
+      return (await request<Facets>(`${store}/facets`)).data;
     },
 
     async getProduct(productId: string): Promise<Product> {
