@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # main is not built again: the merged code is what dev already passed (release.yml publishes from main)
   push:
-    branches: [main, dev]
+    branches: [dev]
   pull_request:
   workflow_dispatch:
 
@@ -38,6 +39,8 @@ jobs:
         run: node scripts/check-release.mjs
 
   quality:
+    # dev -> main release PR: dev already passed this job on push; only release-check runs
+    if: ${{ !(github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'dev') }}
     name: Typecheck, lint, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -97,6 +100,8 @@ jobs:
           PLATFORM_DOMAIN: loja.example.com
 
   e2e:
+    # dev -> main release PR: dev already passed this job on push; only release-check runs
+    if: ${{ !(github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'dev') }}
     name: End-to-end (Playwright against the real API from ponteguai-api)
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -187,6 +192,8 @@ jobs:
           retention-days: 14
 
   docker:
+    # dev -> main release PR: dev already passed this job on push; only release-check runs
+    if: ${{ !(github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'dev') }}
     name: Docker image
     runs-on: ubuntu-latest
     timeout-minutes: 25
