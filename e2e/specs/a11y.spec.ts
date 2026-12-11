@@ -48,9 +48,9 @@ test.describe('accessibility (axe, WCAG 2.1 A/AA, no serious or critical violati
     await expectNoSeriousViolations(page, 'cart');
 
     await page.getByRole('link', { name: 'Finalizar compra' }).click();
-    await expect(page.getByRole('button', { name: 'Confirmar pedido' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Fazer pedido' })).toBeEnabled();
     await expectNoSeriousViolations(page, 'checkout form');
-    await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+    await page.getByRole('button', { name: 'Fazer pedido' }).click();
     await expect(page.getByText('Informe seu nome completo.')).toBeVisible();
     await expectNoSeriousViolations(page, 'checkout form with errors');
 
@@ -100,7 +100,7 @@ test.describe('accessibility (axe, WCAG 2.1 A/AA, no serious or critical violati
     await expectNoSeriousViolations(page, 'mobile catalog');
     await addButton(page, 'Cabo USB-C').click();
     await page.goto(`/${shop.slug}/checkout`);
-    await expect(page.getByRole('button', { name: 'Confirmar pedido' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Fazer pedido' })).toBeEnabled();
     await expectNoSeriousViolations(page, 'mobile checkout');
   });
 });

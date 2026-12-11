@@ -52,12 +52,12 @@ test.describe('mobile viewport (375 x 667)', () => {
     await expect(page.getByText('Preços confirmados pela loja.')).toBeVisible();
     await page.getByRole('link', { name: 'Finalizar compra' }).tap();
 
-    await expect(page.getByRole('button', { name: 'Confirmar pedido' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Fazer pedido' })).toBeEnabled();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     await fillCheckout(page);
-    await page.getByRole('button', { name: 'Confirmar pedido' }).tap();
+    await page.getByRole('button', { name: 'Fazer pedido' }).tap();
 
-    await expect(page).toHaveURL(/\/pedido\/[^/?]+\?aviso=sem-pagamento$/);
+    await expect(page).toHaveURL(/\/pedido\/[^/?]+\?aviso=em-verificacao$/);
     await expect(page.getByRole('heading', { level: 1, name: /^Pedido #/ })).toBeVisible();
     await expect(page.getByText('2 × Carregador Turbo')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);

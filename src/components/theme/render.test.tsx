@@ -29,6 +29,7 @@ const profile = (overrides: Partial<StoreProfile> = {}): StoreProfile => ({
   redirectToSlug: null,
   theme: null,
   testMode: false,
+  onlinePayments: true,
   ...overrides,
 });
 
@@ -36,7 +37,7 @@ const ctxOf = (overrides: Partial<StoreContext> = {}): StoreContext => ({ slug: 
 
 function render(node: React.ReactNode, ctx: StoreContext = ctxOf()): string {
   return renderToStaticMarkup(
-    <StoreProvider value={{ slug: ctx.slug, mode: ctx.mode, preview: ctx.preview, name: "Acme", contactPhone: null, contactEmail: null, testMode: false }}>{node}</StoreProvider>,
+    <StoreProvider value={{ slug: ctx.slug, mode: ctx.mode, preview: ctx.preview, name: "Acme", contactPhone: null, contactEmail: null, testMode: false, onlinePayments: true }}>{node}</StoreProvider>,
   );
 }
 

@@ -28,6 +28,7 @@ import {
 } from "@/lib/checkout/address";
 import { CHECKOUT_ERROR_ID, firstInvalidFieldId, focusById } from "@/lib/checkout/focus";
 import { rememberOrderToken } from "@/lib/checkout/order-token";
+import { afterCheckout, checkoutCopy } from "@/lib/checkout/payment-mode";
 import { MAX_NOTES, validateCheckoutForm, type CheckoutFormErrors, type CheckoutFormValues } from "@/lib/checkout/validate";
 import { formatBRL } from "@/lib/format/money";
 import { maskBrPhone } from "@/lib/format/phone";
@@ -38,7 +39,7 @@ import { useQuote } from "./use-quote";
 
 
 export function CheckoutView() {
-  const { slug, href, testMode } = useStore();
+  const { slug, href, testMode, onlinePayments } = useStore();
   const router = useRouter();
   const cart = useCart();
   const { state, notice, reload } = useQuote(cart.items, cart.removeMany);
@@ -160,18 +161,12 @@ export function CheckoutView() {
       setTestOrder(result.isTest);
       setRedirecting(true);
 
-      if (result.checkoutUrl && saved) {
-        window.location.assign(result.checkoutUrl);
+      const next = afterCheckout(result, saved);
+      if (next.kind === "pay") {
+        window.location.assign(next.url);
         return;
       }
-      const aviso = !saved
-        ? "guardar-link"
-        : result.paymentIssue === "not_available"
-          ? "sem-pagamento"
-          : result.paymentIssue === "gateway_error"
-            ? "erro-pagamento"
-            : null;
-      router.push(href(`/pedido/${result.token}${aviso ? `?aviso=${aviso}` : ""}`));
+      router.push(href(`/pedido/${result.token}${next.notice ? `?aviso=${next.notice}` : ""}`));
     } catch (error) {
       const addressErrors = isApiError(error) && error.status === 400 ? mapAddressApiError(error.message) : null;
       if (addressErrors) {
@@ -196,6 +191,7 @@ export function CheckoutView() {
   }
 
   const quote = state.status === "ready" ? state.quote : state.status === "loading" ? state.previous : null;
+  const copy = checkoutCopy(onlinePayments);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
@@ -290,12 +286,10 @@ export function CheckoutView() {
               Enviando pedido…
             </>
           ) : (
-            "Confirmar pedido"
+            copy.submit
           )}
         </Button>
-        <p className="text-center text-xs text-gray-600">
-          Ao confirmar, a loja recebe seu pedido e você segue para o pagamento, quando disponível.
-        </p>
+        <p className="text-center text-xs text-gray-600">{copy.footnote}</p>
       </form>
 
       <aside aria-labelledby="checkout-resumo" className="h-fit rounded-xl border border-gray-200 bg-white p-4 lg:sticky lg:top-20">

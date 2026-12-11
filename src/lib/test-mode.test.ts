@@ -26,6 +26,18 @@ describe("testMode / isTest at the API boundary (older API: absent = false)", ()
   });
 });
 
+describe("onlinePayments at the API boundary (older API: absent = true)", () => {
+  it("only a literal false means the store has no payment gateway", () => {
+    for (const value of [undefined, null, true, "false", 0, false]) {
+      const extra = value === undefined ? {} : { onlinePayments: value };
+      const expected = value !== false;
+      expect(storeProfileSchema.parse({ ...profileBody, ...extra }).onlinePayments, String(value)).toBe(expected);
+      expect(checkoutResultSchema.parse({ ...checkoutBody, ...extra }).onlinePayments, String(value)).toBe(expected);
+      expect(publicOrderSchema.parse({ ...orderBody, ...extra }).onlinePayments, String(value)).toBe(expected);
+    }
+  });
+});
+
 describe("a store in test mode is not indexed", () => {
   let productCalls = 0;
   let testMode = true;

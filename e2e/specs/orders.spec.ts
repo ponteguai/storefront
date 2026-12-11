@@ -36,7 +36,7 @@ test.describe('order tracking', () => {
     await expect(page.getByText(/Loja do Rastreio · feito em/)).toBeVisible();
 
     const timeline = page.getByRole('list', { name: 'Andamento do pedido' });
-    await expect(timeline.getByRole('listitem')).toHaveText([/Pedido recebido \(concluído\)/, /Aguardando pagamento \(etapa atual\)/, /Em preparação e envio \(pendente\)/, /Pedido concluído \(pendente\)/]);
+    await expect(timeline.getByRole('listitem')).toHaveText([/Pedido recebido \(concluído\)/, /Em verificação \(etapa atual\)/, /Em preparação e envio \(pendente\)/, /Pedido concluído \(pendente\)/]);
 
     const items = page.getByRole('region', { name: 'Itens do pedido' });
     await expect(items).toContainText('2 × Carregador Turbo');
@@ -56,7 +56,7 @@ test.describe('order tracking', () => {
     const shop = await provision({ products: PRODUCTS });
     const order = await orderFor(shop, stack);
     await page.goto(`/${shop.slug}/pedido/${order.token}`);
-    await expect(page.getByText('Aguardando pagamento (etapa atual)')).toBeVisible();
+    await expect(page.getByText('Em verificação (etapa atual)')).toBeVisible();
 
     // Staff mark it paid and ship the two items in separate parcels
     await shop.api.post(`/orders/${order.detail.id}/mark-paid`);

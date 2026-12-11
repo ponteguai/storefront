@@ -13,12 +13,15 @@ async function goToCheckout(page: Page, slug: string, productName = 'Carregador 
   await addButton(page, productName).click();
   await expect(cartLink(page)).toHaveAccessibleName('Carrinho, 1 item');
   await page.goto(`/${slug}/checkout`);
-  await expect(page.getByRole('button', { name: 'Confirmar pedido' })).toBeEnabled();
+  await expect(confirm(page)).toBeEnabled();
   // The summary is priced by the store before the order can be confirmed
   await expect(page.getByRole('complementary', { name: 'Resumo do pedido' }).getByRole('definition')).toHaveText('R$ 89,90');
 }
 
-const confirm = (page: Page) => page.getByRole('button', { name: 'Confirmar pedido' });
+// "Confirmar pedido" when the store takes payments online, "Fazer pedido" when it has no payment gateway
+function confirm(page: Page) {
+  return page.getByRole('button', { name: /^(Confirmar|Fazer) pedido$/ });
+}
 
 test.describe('checkout form validation (in the browser)', () => {
   test('explains every missing field and moves focus to the first one', async ({ page, provision }) => {
@@ -71,7 +74,7 @@ test.describe('checkout form validation (in the browser)', () => {
 
     await fillCheckout(page, {}, { skipAddress: true });
     await confirm(page).click();
-    await expect(page).toHaveURL(new RegExp(`/${shop.slug}/pedido/[^/?]+\\?aviso=sem-pagamento$`));
+    await expect(page).toHaveURL(new RegExp(`/${shop.slug}/pedido/[^/?]+\\?aviso=em-verificacao$`));
     await expect(page.getByRole('heading', { level: 2, name: 'Entrega' })).toBeVisible();
     await expect(page.getByText('Retirada com a loja.')).toBeVisible();
     const [order] = await listOrders(shop.api);
@@ -96,12 +99,16 @@ test.describe('checkout against the API', () => {
   test('without a payment gateway the order is created and tracked at its private link', async ({ page, provision }) => {
     const shop = await provision({ products: PRODUCTS });
     await goToCheckout(page, shop.slug);
+    await expect(page.getByRole('button', { name: 'Fazer pedido' })).toBeVisible();
     await fillCheckout(page, { notes: 'Entregar à tarde' });
     await confirm(page).click();
 
-    await expect(page).toHaveURL(new RegExp(`/${shop.slug}/pedido/[^/?]+\\?aviso=sem-pagamento$`));
-    await expect(page.getByText('Pedido recebido!')).toBeVisible();
-    await expect(page.getByText('A loja ainda não habilitou o pagamento online.')).toBeVisible();
+    // No payment step: the order is under review and the store arranges the payment
+    await expect(page).toHaveURL(new RegExp(`/${shop.slug}/pedido/[^/?]+\\?aviso=em-verificacao$`));
+    await expect(page.getByText('Pedido recebido — em verificação')).toBeVisible();
+    await expect(page.getByRole('link', { name: new RegExp(`/${shop.slug}/pedido/[^/?]+$`) })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Pagamento' })).toContainText('Em verificação');
+    await expect(page.getByRole('button', { name: 'Pagar agora' })).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1, name: /^Pedido #/ })).toBeVisible();
     await expect(page.getByText('1 × Carregador Turbo')).toBeVisible();
 
@@ -122,6 +129,7 @@ test.describe('checkout against the API', () => {
   test('with a payment gateway the buyer is sent to the payment page for exactly this order', async ({ page, provision, stack }) => {
     const shop = await provision({ products: PRODUCTS, paymentsMode: 'live' });
     await goToCheckout(page, shop.slug);
+    await expect(page.getByRole('button', { name: 'Confirmar pedido' })).toBeVisible();
     await fillCheckout(page);
     await confirm(page).click();
 
@@ -146,14 +154,14 @@ test.describe('checkout failures', () => {
     await goToCheckout(page, shop.slug);
     await fillCheckout(page);
     await confirm(page).click();
-    await expect(page).toHaveURL(/aviso=sem-pagamento$/);
+    await expect(page).toHaveURL(/aviso=em-verificacao$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Pagamento' })).toBeVisible();
 
-    // Without credentials the gateway is not available
-    await page.getByRole('button', { name: 'Pagar agora' }).click();
-    await expect(page.getByRole('alert').filter({ hasText: 'Este pedido não está aguardando pagamento ou a loja ainda não aceita pagamento online.' })).toBeVisible();
+    // Without credentials there is nothing to pay online: no button
+    await expect(page.getByRole('button', { name: 'Pagar agora' })).toHaveCount(0);
 
     await enablePayments(shop.api, shop.store.id, stack.pagarme.secretKey);
+    await page.getByRole('button', { name: 'Atualizar' }).click();
     await page.getByRole('button', { name: 'Pagar agora' }).click();
     await expect(page).toHaveURL(new RegExp(`^${stack.urls.pagarme}/pay/pl_`));
   });

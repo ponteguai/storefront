@@ -50,6 +50,8 @@ export interface StoreProfile {
   theme: StoreTheme | null;
   /** The store's payment gateway uses a sandbox key: orders placed now are TEST orders. Show a notice and do not index the store. */
   testMode: boolean;
+  /** False: the store has no payment gateway. Label the button "Fazer pedido" and never offer a payment link. Older APIs omit it: treat missing as true. */
+  onlinePayments: boolean;
 }
 
 export interface Product {
@@ -122,6 +124,8 @@ export interface CheckoutResult {
   paymentIssue: "not_available" | "gateway_error" | null;
   /** A test order (the store is in test mode): no real payment is charged. Say so in the confirmation. */
   isTest: boolean;
+  /** False: no payment step; the order is under review and the store will get in touch to arrange the payment. */
+  onlinePayments: boolean;
 }
 
 export type PaymentStatus = "pending" | "paid" | "failed" | "canceled" | "refunded" | "partially_refunded";
@@ -164,6 +168,8 @@ export interface PublicOrder {
   refund: RefundSummary | null;
   /** Placed while the store was in test mode: show a visible "test order" notice on the tracking page. */
   isTest: boolean;
+  /** The store has a payment gateway now. False with `pending_payment`: show "under review, the store will get in touch"; no pay button. */
+  onlinePayments: boolean;
 }
 
 export interface ProductPage {

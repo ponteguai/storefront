@@ -54,7 +54,8 @@ curl https://api.example.com/v1/public/orders/k3Jq8vZ0mR2xN7bYtP5wL9cHdA4sUeG1fX
   ],
   "payment": { "status": "partially_refunded", "checkoutUrl": null },
   "refund": { "status": "partial", "refundedCents": 3000, "pendingCents": 0 },
-  "isTest": false
+  "isTest": false,
+  "onlinePayments": true
 }
 ```
 
@@ -105,8 +106,11 @@ The store side of this lifecycle (the refund endpoints, idempotency and permissi
 
 ## Paying a pending order
 
-While the order is `pending_payment`, offer a "Pay now" button using `payment.checkoutUrl`. If there is no link, or it expired, call
+While the order is `pending_payment` and `onlinePayments` is true, offer a "Pay now" button using `payment.checkoutUrl`. If there is no link, or it expired, call
 [`createPaymentLink`](/reference/public/#op-createPaymentLink) and redirect to the returned `checkoutUrl`. `422` means the order is no longer waiting for payment.
+
+When `onlinePayments` is `false` the store has no payment gateway: show a `pending_payment` order as under review ("Em verificação"), say the store will get in touch
+to arrange the payment, and offer no pay button (`createPaymentLink` would answer `422`). Older API versions omit the field: treat a missing value as `true`.
 
 ## Building the tracking page
 

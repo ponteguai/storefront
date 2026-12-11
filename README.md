@@ -83,7 +83,7 @@ the list in sync. Build-time variables: `NEXT_PUBLIC_MCP_BASE_URL`, `NEXT_PUBLIC
 | `VERCEL` | set by the platform | Presence means "running on Vercel": trusts Vercel's client-IP headers and skips `output: "standalone"`. Do not set it yourself. |
 | `PORT`, `HOSTNAME` | server (runtime), Docker only | Standard Next.js standalone server settings; the Docker image sets `3000` and `0.0.0.0`. Meaningless on Vercel. |
 | `NODE_ENV` | runtime/build | Set by Next (`production` in the image); development relaxes the CSP for HMR. |
-| `FAKE_API_PORT`, `FAKE_THEME`, `FAKE_NO_TOTAL`, `FAKE_TEST_MODE`, `FAKE_OMIT_TEST_FIELDS` | dev tool only | Used by `scripts/fake-api.mjs` (port, saved theme `night`/`linen`, `FAKE_NO_TOTAL=1` to omit `X-Total-Count`, `FAKE_TEST_MODE=1` to start in store test mode, `FAKE_OMIT_TEST_FIELDS=1` to emulate an older API without `testMode`/`isTest`). Not read by the app. |
+| `FAKE_API_PORT`, `FAKE_THEME`, `FAKE_NO_TOTAL`, `FAKE_TEST_MODE`, `FAKE_OMIT_TEST_FIELDS`, `FAKE_NO_GATEWAY` | dev tool only | Used by `scripts/fake-api.mjs` (port, saved theme `night`/`linen`, `FAKE_NO_TOTAL=1` to omit `X-Total-Count`, `FAKE_TEST_MODE=1` to start in store test mode, `FAKE_OMIT_TEST_FIELDS=1` to emulate an older API without `testMode`/`isTest`/`onlinePayments`, `FAKE_NO_GATEWAY=1` for a store without a payment gateway). Not read by the app. |
 
 `NEXT_PUBLIC_API_URL` and `IMAGE_OPTIMIZE_HOSTS` are inlined at **build time**: in Docker they are `--build-arg`s, and the
 image only works against the API origin it was built for. `NEXT_PUBLIC_API_URL` must also be set for `pnpm start`
@@ -204,6 +204,11 @@ whether a next page exists when there is no total.
   saved in `localStorage` (`sf:order:<slug>`) **first**, then the cart is cleared, then the buyer goes to the payment
   `checkoutUrl`, or to `/pedido/<token>` with an explanation when `paymentIssue` is `not_available`/`gateway_error`
   (or when the token could not be saved on this device).
+- **Stores without a payment gateway** (`onlinePayments: false` on the profile, the checkout answer and the order page; a
+  missing field, as from an older API, means `true`): the button reads “Fazer pedido” instead of “Confirmar pedido”, there is
+  never a payment redirect, the buyer lands on `/pedido/<token>?aviso=em-verificacao` (“Pedido recebido — em verificação”,
+  with the tracking link), and the order page shows a `pending_payment` order as “Em verificação” with no “Pagar agora”.
+  Fake API: `FAKE_NO_GATEWAY=1`.
 - Order page: timeline, items, total, payment (“Pagar agora” via the payment `checkoutUrl` or `POST payment-link`),
   the delivery address with the recipient (or “Retirada com a loja” when the order has none), manual “Atualizar”, no polling.
   - **Shipments** (`shipments[]`): one card each with status, carrier, tracking code (copy button), forecast and the items

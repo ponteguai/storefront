@@ -11,8 +11,14 @@ export interface OrderTimeline {
   steps: TimelineStep[];
 }
 
-/** Maps the platform's order status to the buyer-facing timeline. Unknown statuses are shown as "received". */
-export function orderTimeline(status: string): OrderTimeline {
+/** Label of an unpaid order: without a payment gateway the store reviews it and arranges the payment with the buyer. */
+export const UNPAID_LABEL = { online: "Aguardando pagamento", offline: "Em verificação" } as const;
+
+/**
+ * Maps the platform's order status to the buyer-facing timeline. Unknown statuses are shown as "received".
+ * `onlinePayments: false` (store without a payment gateway) shows the unpaid step as "Em verificação".
+ */
+export function orderTimeline(status: string, { onlinePayments = true }: { onlinePayments?: boolean } = {}): OrderTimeline {
   const cancelled = status === "cancelled";
   const progress: Record<string, number> = { pending_payment: 1, paid: 2, in_fulfillment: 2, completed: 4 };
   const current = cancelled ? 1 : (progress[status] ?? 1);
@@ -20,7 +26,7 @@ export function orderTimeline(status: string): OrderTimeline {
 
   const labels: [TimelineStep["key"], string][] = [
     ["received", "Pedido recebido"],
-    ["payment", paid ? "Pagamento confirmado" : "Aguardando pagamento"],
+    ["payment", paid ? "Pagamento confirmado" : onlinePayments ? UNPAID_LABEL.online : UNPAID_LABEL.offline],
     ["fulfillment", "Em preparação e envio"],
     ["completed", "Pedido concluído"],
   ];
@@ -67,9 +73,31 @@ const PAYMENT_STATUS_LABELS: Record<string, string> = {
 
 export const paymentStatusLabel = (status: string): string => PAYMENT_STATUS_LABELS[status] ?? "Em andamento";
 
-export type OrderNotice = "sem-pagamento" | "erro-pagamento" | "guardar-link";
+export interface PaymentSummary {
+  label: string;
+  /** Extra explanation under the label. */
+  text: string | null;
+  /** Show "Pagar agora" (and the new-link button). */
+  canPay: boolean;
+}
+
+/** What the order page says about the payment, and whether the buyer may pay online. */
+export function paymentSummary(order: { status: string; onlinePayments: boolean; payment: { status: string } | null }): PaymentSummary {
+  const awaitingPayment = order.status === "pending_payment";
+  if (awaitingPayment && !order.onlinePayments) {
+    return { label: UNPAID_LABEL.offline, text: "A loja vai entrar em contato com você para combinar o pagamento.", canPay: false };
+  }
+  const label = order.payment ? paymentStatusLabel(order.payment.status) : awaitingPayment ? UNPAID_LABEL.online : orderStatusLabel(order.status);
+  return { label, text: null, canPay: awaitingPayment };
+}
+
+export type OrderNotice = "sem-pagamento" | "erro-pagamento" | "guardar-link" | "em-verificacao";
 
 export const ORDER_NOTICES: Record<OrderNotice, { title: string; text: string }> = {
+  "em-verificacao": {
+    title: "Pedido recebido — em verificação",
+    text: "A loja vai entrar em contato com você para combinar o pagamento. Guarde o link desta página: é por ele que você acompanha o pedido.",
+  },
   "sem-pagamento": {
     title: "Pedido recebido!",
     text: "A loja ainda não habilitou o pagamento online. Ela vai entrar em contato com você para combinar o pagamento.",
@@ -86,5 +114,5 @@ export const ORDER_NOTICES: Record<OrderNotice, { title: string; text: string }>
 
 export function parseOrderNotice(value: string | string[] | undefined): OrderNotice | null {
   const raw = Array.isArray(value) ? value[0] : value;
-  return raw === "sem-pagamento" || raw === "erro-pagamento" || raw === "guardar-link" ? raw : null;
+  return raw === "sem-pagamento" || raw === "erro-pagamento" || raw === "guardar-link" || raw === "em-verificacao" ? raw : null;
 }
