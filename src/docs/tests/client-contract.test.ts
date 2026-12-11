@@ -53,6 +53,7 @@ describe("the typed client only does what the public contract allows", () => {
     await shop.listProducts({ q: "mug", limit: 24, offset: 48 });
     await shop.getProduct(ID);
     await shop.quoteCart([{ productId: ID, quantity: 2 }]);
+    await shop.lookupPostalCode("85851-000");
     await shop.checkout(
       {
         items: [{ productId: ID, quantity: 1 }],
@@ -71,6 +72,7 @@ describe("the typed client only does what the public contract allows", () => {
       "GET /v1/public/stores/minha-loja/products",
       `GET /v1/public/stores/minha-loja/products/${ID}`,
       "POST /v1/public/stores/minha-loja/quote",
+      "GET /v1/public/postal-codes/85851-000",
       "POST /v1/public/stores/minha-loja/checkout",
       `GET /v1/public/orders/${TOKEN}`,
       `POST /v1/public/orders/${TOKEN}/payment-link`,
@@ -155,6 +157,7 @@ describe("the typed client's interfaces match the schemas of the spec", () => {
     ["CartItem", "CartItem"],
     ["Quote", "Quote"],
     ["ShippingAddress", "ShippingAddress"],
+    ["PostalCodeAddress", "PostalCodeAddress"],
     ["CheckoutRequest", "CheckoutRequest"],
     ["CheckoutResult", "CheckoutResult"],
     ["PublicOrder", "PublicOrder"],

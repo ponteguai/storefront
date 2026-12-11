@@ -94,6 +94,17 @@ export interface ShippingAddress {
   state: string;
 }
 
+/** Prefill for the address form. `street` and `neighborhood` are null for CEPs that cover a whole city. */
+export interface PostalCodeAddress {
+  /** Formatted as 00000-000. */
+  postalCode: string;
+  street: string | null;
+  neighborhood: string | null;
+  city: string;
+  /** UF, e.g. "PR". */
+  state: string;
+}
+
 export interface CheckoutRequest {
   items: CartItem[];
   customer: { name: string; email?: string; phone?: string };
@@ -259,6 +270,14 @@ export function createStorefrontClient({ baseUrl, slug, fetch: fetchImpl }: Stor
     /** Prices a cart on the server. No side effects: call it whenever the cart changes. */
     async quoteCart(items: CartItem[]): Promise<Quote> {
       return (await request<Quote>(`${store}/quote`, { method: "POST", body: { items } })).data;
+    },
+
+    /**
+     * Street, neighborhood, city and state of a CEP (8 digits, hyphen optional), to prefill the shipping address.
+     * Not tied to the store. 404 (unknown CEP) and 503 (CEP databases down): leave the form for manual input.
+     */
+    async lookupPostalCode(postalCode: string): Promise<PostalCodeAddress> {
+      return (await request<PostalCodeAddress>(`/v1/public/postal-codes/${encodeURIComponent(postalCode)}`)).data;
     },
 
     /**

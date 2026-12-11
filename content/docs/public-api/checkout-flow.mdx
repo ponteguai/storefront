@@ -19,7 +19,10 @@ sequenceDiagram
   B->>S: change the cart
   S->>API: POST /v1/public/stores/{slug}/quote
   API-->>S: lines and totalCents (server prices)
-  B->>S: fill name, contact and address, press "Place order"
+  B->>S: type the CEP
+  S->>API: GET /v1/public/postal-codes/{postalCode}
+  API-->>S: street, neighborhood, city, state (prefill)
+  B->>S: fill name, contact and the rest of the address, press "Place order"
   S->>API: POST /v1/public/stores/{slug}/checkout (Idempotency-Key)
   API-->>S: 201 reference, token (shown once), checkoutUrl
   S->>S: save the token in the browser, then clear the cart
@@ -120,6 +123,32 @@ Limits: 1 to 50 lines, 1 to 1000 units per product; repeated products are merged
 <Endpoint id="checkout" />
 
 At least a `customer.name` and one of `customer.email` or `customer.phone` (with country code) are required. `shippingAddress` is optional: omit it for pickup at the store.
+
+### Prefill the address from the CEP
+
+<Endpoint id="lookupPostalCode" />
+
+As soon as the buyer types the 8 digits of the CEP, look it up (debounced, from the browser) and fill street, neighborhood, city and state; the buyer still types the number
+and can edit every field. Fill only fields the buyer has not typed in, and treat a `404` (unknown CEP) or `503` (CEP databases unavailable) as "leave the form for manual input",
+never as a blocking error. `street` and `neighborhood` are `null` for CEPs that cover a whole city. The answer is cacheable for a day and not tied to a store.
+
+```bash
+curl https://api.example.com/v1/public/postal-codes/85851-000
+```
+
+```json schema=PostalCodeAddress
+{
+  "postalCode": "85851-000",
+  "street": "Avenida Brasil",
+  "neighborhood": "Centro",
+  "city": "Foz do Iguaçu",
+  "state": "PR"
+}
+```
+
+```ts
+const address = await shop.lookupPostalCode("85851-000").catch(() => null); // null: let the buyer type it
+```
 
 ```bash
 curl -X POST https://api.example.com/v1/public/stores/minha-loja/checkout \

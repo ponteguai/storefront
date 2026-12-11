@@ -190,6 +190,18 @@ const server = createServer((req, res) => {
       }
     }
 
+    const cep = /^\/v1\/public\/postal-codes\/([^/]+)$/.exec(path);
+    if (cep && req.method === "GET") {
+      const digits = decodeURIComponent(cep[1]);
+      if (!/^\d{5}-?\d{3}$/.test(digits)) return err(res, 400, "validation_error", "postalCode must have 8 digits (CEP)");
+      const plain = digits.replace("-", "");
+      // 85851000: full address; 85850000: city-wide CEP (no street/neighborhood); 99999999: providers down; anything else: 404
+      if (plain === "85851000") return send(res, 200, { postalCode: "85851-000", street: "Avenida Brasil", neighborhood: "Centro", city: "Foz do Iguaçu", state: "PR" });
+      if (plain === "85850000") return send(res, 200, { postalCode: "85850-000", street: null, neighborhood: null, city: "Foz do Iguaçu", state: "PR" });
+      if (plain === "99999999") return err(res, 503, "unavailable", "Postal code lookup unavailable");
+      return err(res, 404, "not_found", "Postal code not found");
+    }
+
     const order = /^\/v1\/public\/orders\/([^/]+)(\/payment-link)?$/.exec(path);
     if (order) {
       const found = orders.get(order[1]);

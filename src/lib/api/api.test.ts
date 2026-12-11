@@ -162,6 +162,30 @@ describe("createApiClient", () => {
     expect(JSON.parse(api.requests[1]?.body ?? "")).not.toHaveProperty("shippingAddress");
   });
 
+  it("looks up a CEP (not tied to a store), keeping null street/neighborhood and normalizing blanks", async () => {
+    api = await startFakeApi((req, res) =>
+      req.url.endsWith("85850000")
+        ? json(res, 200, { postalCode: "85850-000", street: null, neighborhood: " ", city: "Foz do Iguaçu ", state: "pr" })
+        : json(res, 200, { postalCode: "85851-000", street: "Avenida Brasil", neighborhood: "Centro", city: "Foz do Iguaçu", state: "PR" }),
+    );
+    const client = createApiClient({ baseUrl: api.url });
+    expect(await client.lookupPostalCode("85851-000")).toEqual({ postalCode: "85851-000", street: "Avenida Brasil", neighborhood: "Centro", city: "Foz do Iguaçu", state: "PR" });
+    expect(await client.lookupPostalCode("85850000")).toEqual({ postalCode: "85850-000", street: null, neighborhood: null, city: "Foz do Iguaçu", state: "PR" });
+    expect(api.requests.map((request) => request.url)).toEqual(["/v1/public/postal-codes/85851-000", "/v1/public/postal-codes/85850000"]);
+  });
+
+  it("maps CEP lookup failures (404 unknown, 503 providers down) and contract breaks", async () => {
+    api = await startFakeApi((req, res) => {
+      if (req.url.endsWith("00000000")) return json(res, 404, { error: { code: "not_found", message: "Postal code not found" } });
+      if (req.url.endsWith("11111111")) return json(res, 503, { error: { code: "unavailable", message: "down" } });
+      return json(res, 200, { postalCode: "85851-000", street: "x" });
+    });
+    const client = createApiClient({ baseUrl: api.url });
+    await expect(client.lookupPostalCode("00000000")).rejects.toMatchObject({ status: 404, code: "not_found" });
+    await expect(client.lookupPostalCode("11111111")).rejects.toMatchObject({ status: 503, isRetryable: true });
+    await expect(client.lookupPostalCode("85851000")).rejects.toMatchObject({ code: "invalid_response" });
+  });
+
   it("reports an unreachable API as status 0 / network", async () => {
     const closed = await startFakeApi((_req, res) => json(res, 200, {}));
     const url = closed.url;

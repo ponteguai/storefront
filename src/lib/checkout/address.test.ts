@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { memoryStorage } from "@/lib/cart/storage";
 import {
   addressDraftKey,
+  applyCepAnswer,
   clearDeliveryDraft,
   emptyAddress,
   firstAddressError,
@@ -127,5 +128,51 @@ describe("delivery draft storage", () => {
     expect(loaded?.address).not.toHaveProperty("evil");
     expect(loadDeliveryDraft(null, "acme")).toBeNull();
     expect(saveDeliveryDraft(null, "acme", draft)).toBe(false);
+  });
+});
+
+describe("applyCepAnswer (CEP autofill)", () => {
+  const paulista = { street: "Avenida Paulista", neighborhood: "Bela Vista", city: "São Paulo", state: "SP" };
+  const cityWide = { street: null, neighborhood: null, city: "Foz do Iguaçu", state: "pr" };
+
+  it("fills the empty fields and asks to focus the number while it is empty", () => {
+    const result = applyCepAnswer({ ...emptyAddress(), postalCode: "01310-100" }, paulista);
+    expect(result.address).toMatchObject(paulista);
+    expect(result.filled).toEqual(["street", "neighborhood", "city", "state"]);
+    expect(result.autofill).toEqual(paulista);
+    expect(result.focusNumber).toBe(true);
+    expect(applyCepAnswer({ ...emptyAddress(), number: "12" }, paulista).focusNumber).toBe(false);
+  });
+
+  it("never overwrites what the buyer typed (e.g. a draft)", () => {
+    const typed = { ...emptyAddress(), street: "Rua Minha", city: "Cidade Minha" };
+    const result = applyCepAnswer(typed, paulista);
+    expect(result.address).toMatchObject({ street: "Rua Minha", city: "Cidade Minha", neighborhood: "Bela Vista", state: "SP" });
+    expect(result.filled).toEqual(["neighborhood", "state"]);
+    expect(result.autofill).toEqual({ neighborhood: "Bela Vista", state: "SP" });
+  });
+
+  it("on a new CEP, replaces every autofilled field and clears those the new CEP has no value for", () => {
+    const first = applyCepAnswer(emptyAddress(), paulista);
+    const second = applyCepAnswer(first.address, cityWide, first.autofill);
+    // No "Bela Vista" left next to the new city
+    expect(second.address).toMatchObject({ street: "", neighborhood: "", city: "Foz do Iguaçu", state: "PR" });
+    expect(second.autofill).toEqual({ city: "Foz do Iguaçu", state: "PR" });
+    // Once cleared, the next CEP fills them again
+    expect(applyCepAnswer(second.address, paulista, second.autofill).address).toMatchObject(paulista);
+  });
+
+  it("keeps an autofilled field the buyer edited afterwards, even when the new CEP has no value for it", () => {
+    const first = applyCepAnswer(emptyAddress(), paulista);
+    const edited = { ...first.address, neighborhood: "Bela Vista (fundos)" };
+    const second = applyCepAnswer(edited, cityWide, first.autofill);
+    expect(second.address).toMatchObject({ street: "", neighborhood: "Bela Vista (fundos)", city: "Foz do Iguaçu", state: "PR" });
+    expect(second.autofill).not.toHaveProperty("neighborhood");
+  });
+
+  it("ignores an invalid UF and trims the answer", () => {
+    const result = applyCepAnswer(emptyAddress(), { street: "  Rua A  ", neighborhood: " ", city: " Foz ", state: "XX" });
+    expect(result.address).toMatchObject({ street: "Rua A", neighborhood: "", city: "Foz", state: "" });
+    expect(result.filled).toEqual(["street", "city"]);
   });
 });

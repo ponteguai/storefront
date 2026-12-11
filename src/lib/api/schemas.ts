@@ -197,6 +197,16 @@ export type ShipmentEvent = z.infer<typeof shipmentEventSchema>;
 
 export const paymentLinkSchema = z.object({ checkoutUrl: nullableString.transform(httpUrlOrNull) });
 
+/** `GET /v1/public/postal-codes/{postalCode}`: prefill for the address form. Blank strings count as missing. */
+export const postalCodeAddressSchema = z.object({
+  postalCode: z.string(),
+  street: nullableString.transform((value) => value?.trim() || null),
+  neighborhood: nullableString.transform((value) => value?.trim() || null),
+  city: z.string().transform((value) => value.trim()),
+  state: z.string().transform((value) => value.trim().toUpperCase()),
+});
+export type PostalCodeAddress = z.infer<typeof postalCodeAddressSchema>;
+
 export const errorBodySchema = z.object({
   error: z.object({ code: z.string().optional(), message: z.string().optional() }),
 });

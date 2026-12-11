@@ -68,6 +68,51 @@ export function normalizeUf(value: string): string | null {
   return UFS.has(uf) ? uf : null;
 }
 
+/** The fields a CEP lookup can fill (the buyer always types the number and the complement). */
+export const CEP_FIELDS = ["street", "neighborhood", "city", "state"] as const;
+export type CepField = (typeof CEP_FIELDS)[number];
+/** What the last lookup wrote into each field, to tell it apart from what the buyer typed. */
+export type CepAutofill = Partial<Record<CepField, string>>;
+
+export interface CepAnswer {
+  street: string | null;
+  neighborhood: string | null;
+  city: string;
+  state: string;
+}
+
+/**
+ * Fills street, neighborhood, city and UF from a CEP lookup, but only fields that are empty or still hold what an earlier
+ * lookup wrote: anything the buyer typed is kept. `focusNumber` tells whether the number is still to be typed.
+ */
+export function applyCepAnswer(
+  address: AddressFormValues,
+  answer: CepAnswer,
+  previous: CepAutofill = {},
+): { address: AddressFormValues; autofill: CepAutofill; filled: CepField[]; focusNumber: boolean } {
+  const next = { ...address };
+  const autofill: CepAutofill = {};
+  const filled: CepField[] = [];
+  const found: Record<CepField, string> = {
+    street: answer.street?.trim().slice(0, LIMITS.street[1]) ?? "",
+    neighborhood: answer.neighborhood?.trim().slice(0, LIMITS.neighborhood[1]) ?? "",
+    city: answer.city.trim().slice(0, LIMITS.city[1]),
+    state: normalizeUf(answer.state) ?? "",
+  };
+  for (const field of CEP_FIELDS) {
+    const current = address[field];
+    const ours = current !== "" && current === previous[field];
+    if (current.trim() !== "" && !ours) continue;
+    // A CEP that covers a whole city has no street: clear what an earlier lookup wrote, never what the buyer typed
+    next[field] = found[field] || (ours ? "" : current);
+    if (found[field]) {
+      autofill[field] = found[field];
+      filled.push(field);
+    }
+  }
+  return { address: next, autofill, filled, focusNumber: next.number.trim() === "" };
+}
+
 /** Limits mirror the platform API (shipping-address.ts). */
 const LIMITS = { recipientName: [2, 120], street: [1, 160], number: [1, 20], neighborhood: [1, 80], city: [1, 80] } as const;
 const MAX_COMPLEMENT = 80;

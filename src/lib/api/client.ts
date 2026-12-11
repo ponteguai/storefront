@@ -4,6 +4,7 @@ import {
   checkoutResultSchema,
   errorBodySchema,
   paymentLinkSchema,
+  postalCodeAddressSchema,
   productListSchema,
   productSchema,
   publicOrderSchema,
@@ -13,6 +14,7 @@ import {
   type CartLineInput,
   type CheckoutInput,
   type CheckoutResult,
+  type PostalCodeAddress,
   type Product,
   type PublicOrder,
   type Quote,
@@ -202,6 +204,10 @@ export function createApiClient(options: ApiClientOptions) {
 
     getOrder: (token: string, call?: CallOptions): Promise<PublicOrder> =>
       request({ path: `/v1/public/orders/${encodeURIComponent(token)}`, schema: publicOrderSchema, options: call }),
+
+    /** Street, neighborhood, city and UF of a CEP (8 digits, hyphen optional). 404: unknown CEP; 503: CEP databases down. */
+    lookupPostalCode: (postalCode: string, call?: CallOptions): Promise<PostalCodeAddress> =>
+      request({ path: `/v1/public/postal-codes/${encodeURIComponent(postalCode)}`, schema: postalCodeAddressSchema, options: call }),
 
     createPaymentLink: (token: string, call?: CallOptions): Promise<{ checkoutUrl: string | null }> =>
       request({
