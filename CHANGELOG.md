@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.1.0] - 2026-12-09
 
+### Fixed
+
+- The store's search box keeps the searched text: the header is rendered without the URL, so the box now reads `?q=` in the browser (`SearchInput`); without JavaScript it still works as a plain GET form.
+
 ### Changed
 
 - **Cart**: "Esvaziar carrinho" asks for confirmation in an in-page dialog (`ConfirmDialog`, built on `<dialog>`) instead of clearing at once. The docs label check also accepts JSX text that follows a closing expression brace (`{pending ? <Spinner /> : <Icon />} Salvar`), which the dashboard's new button markup uses.

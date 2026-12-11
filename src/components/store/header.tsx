@@ -7,6 +7,7 @@ import type { StoreTheme } from "@/lib/theme/schema";
 import { storeHref, type StoreContext } from "@/lib/tenancy/store-href";
 import { cn } from "@/lib/utils";
 import { CartBadge } from "./cart-badge";
+import { SearchInput } from "./search-input";
 
 type HeaderStyle = StoreTheme["layout"]["header"];
 
@@ -35,14 +36,7 @@ export function SearchForm({ ctx, id, className }: { ctx: StoreContext; id: stri
       </label>
       <div className="relative w-full">
         <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-500" />
-        <input
-          id={id}
-          name="q"
-          type="search"
-          maxLength={100}
-          placeholder="Buscar produtos"
-          className="h-11 w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3 text-base"
-        />
+        <SearchInput id={id} />
       </div>
     </form>
   );
