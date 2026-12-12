@@ -135,7 +135,8 @@ const server = createServer((req, res) => {
       body = JSON.parse(Buffer.concat(chunks).toString() || "{}");
     } catch {}
     const path = url.pathname;
-    console.log(req.method, req.url);
+    // The path comes from the request: keep it on one log line
+    console.log(req.method, String(req.url).replace(/\r?\n|\r/g, " "));
 
     if (path === "/v1/public/resolve") {
       const host = url.searchParams.get("host") ?? "";

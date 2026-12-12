@@ -73,12 +73,22 @@ export function stripFences(markdown: string): string {
   return markdown.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, "");
 }
 
+/** Removes HTML tags until none is left, so nested input such as `<<b>script>` cannot leave a tag behind. */
+const stripTags = (text: string): string => {
+  let current = text;
+  for (let previous = ""; previous !== current; ) {
+    previous = current;
+    current = current.replace(/<[^>]+>/g, "");
+  }
+  return current;
+};
+
 export const plainHeading = (text: string): string =>
-  text
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[`*]/g, "")
-    .replace(/<[^>]+>/g, "")
-    .trim();
+  stripTags(
+    text
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/[`*]/g, ""),
+  ).trim();
 
 /** h2/h3 of a page with the same ids that rehype-slug generates (both use github-slugger). */
 export function extractHeadings(markdown: string): Heading[] {
