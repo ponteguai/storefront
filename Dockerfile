@@ -13,7 +13,7 @@
 ARG PNPM_VERSION=12.5.1
 
 # Literal tags (no ARG interpolation) so Dependabot can update the base image
-FROM node:22-alpine AS base
+FROM node:25-alpine AS base
 ARG PNPM_VERSION
 # libc6-compat: prebuilt native binaries (sharp, lightningcss) expect glibc symbols
 RUN apk add --no-cache libc6-compat && npm install -g pnpm@${PNPM_VERSION}
@@ -51,7 +51,7 @@ ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
 RUN --mount=type=secret,id=sentry_auth_token \
     SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" pnpm build
 
-FROM node:22-alpine AS runner
+FROM node:25-alpine AS runner
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
