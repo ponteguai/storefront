@@ -15,7 +15,7 @@ export default defineConfig({
       reportsDirectory: "./coverage",
       // Logic and components. Next.js route files (src/app) are framework glue, exercised by `next build`.
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/app/**", "src/**/*.d.ts", "src/docs/components/**", "src/docs/tests/**"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/app/**", "src/instrumentation*.ts", "src/**/*.d.ts", "src/docs/components/**", "src/docs/tests/**"],
       // Measured on 2026-12-05: statements 70.13, branches 65.18, functions 60.37, lines 70.37. Thresholds sit about
       // 5 points below, so CI fails on a real regression but not on noise. Raise them when coverage grows.
       thresholds: {

@@ -5,7 +5,9 @@
 # Run:    docker run -p 3000:3000 -e API_URL=http://api:3001 -e PLATFORM_DOMAIN=loja.example.com ponteguai-storefront
 #
 # NEXT_PUBLIC_API_URL is inlined into the browser bundle and the CSP at BUILD time: the image only works against the
-# API origin it was built for. API_URL, PLATFORM_DOMAIN, DASHBOARD_ORIGINS and DEV_STORE_SLUG are read at runtime.
+# API origin it was built for. NEXT_PUBLIC_SENTRY_DSN / NEXT_PUBLIC_SENTRY_ENVIRONMENT are inlined the same way (empty =
+# no browser error tracking). API_URL, PLATFORM_DOMAIN, DASHBOARD_ORIGINS, DEV_STORE_SLUG, SENTRY_DSN, SENTRY_ENVIRONMENT
+# and SENTRY_TRACES_SAMPLE_RATE are read at runtime.
 
 # Keep in sync with "packageManager" in package.json
 ARG PNPM_VERSION=12.5.1
@@ -33,12 +35,21 @@ ARG IMAGE_OPTIMIZE_HOSTS
 ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_MCP_BASE_URL
 ARG NEXT_PUBLIC_SECURITY_CONTACT_URL
+# Browser error tracking (empty = off); the DSN's host is added to the CSP connect-src
+ARG NEXT_PUBLIC_SENTRY_DSN
+ARG NEXT_PUBLIC_SENTRY_ENVIRONMENT
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
     IMAGE_OPTIMIZE_HOSTS=${IMAGE_OPTIMIZE_HOSTS} \
     NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
     NEXT_PUBLIC_MCP_BASE_URL=${NEXT_PUBLIC_MCP_BASE_URL} \
-    NEXT_PUBLIC_SECURITY_CONTACT_URL=${NEXT_PUBLIC_SECURITY_CONTACT_URL}
-RUN pnpm build
+    NEXT_PUBLIC_SECURITY_CONTACT_URL=${NEXT_PUBLIC_SECURITY_CONTACT_URL} \
+    NEXT_PUBLIC_SENTRY_DSN=${NEXT_PUBLIC_SENTRY_DSN} \
+    NEXT_PUBLIC_SENTRY_ENVIRONMENT=${NEXT_PUBLIC_SENTRY_ENVIRONMENT}
+# Source map upload: pass the token as a BuildKit secret so it never lands in an image layer or the build args, e.g.
+#   docker build --secret id=sentry_auth_token,env=SENTRY_AUTH_TOKEN ...
+# Without the secret the build skips the upload and works the same.
+RUN --mount=type=secret,id=sentry_auth_token \
+    SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" pnpm build
 
 FROM node:22-alpine AS runner
 ENV NODE_ENV=production \

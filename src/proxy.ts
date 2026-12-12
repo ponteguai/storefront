@@ -5,12 +5,13 @@ import { createApiResolver } from "@/lib/tenancy/api-resolver";
 import { createCachedResolver } from "@/lib/tenancy/resolve-cache";
 import { decideRoute } from "@/lib/tenancy/routing";
 import { STORE_MODE_HEADER } from "@/lib/tenancy/headers";
-import { apiOriginFrom } from "@/lib/security/csp";
+import { apiOriginFrom, sentryOriginFromDsn } from "@/lib/security/csp";
 import { previewResponseHeaders } from "@/lib/security/headers";
 import { PREVIEW_HEADER, PREVIEW_PARAM, parsePreviewToken } from "@/lib/theme/preview";
 
 const tenancy = readTenancyConfig();
 const apiOrigin = apiOriginFrom(process.env.NEXT_PUBLIC_API_URL);
+const sentryOrigin = sentryOriginFromDsn(process.env.NEXT_PUBLIC_SENTRY_DSN);
 // Best-effort per-instance cache (30 s found / 10 s not found); the shared layer is the API's own CDN cache. Nothing
 // here is needed for correctness, so a cold or recycled serverless instance just asks the API again
 const resolver = createCachedResolver(createApiResolver(serverApiUrl(), undefined, undefined, serverApiHeaders()));
@@ -85,7 +86,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (request.nextUrl.searchParams.has(PREVIEW_PARAM)) {
     // A design preview is shown inside the dashboard's iframe: only these responses may be framed, only by those
     // origins (the generic rule in next.config.ts skips requests with ?preview and denies framing everywhere else)
-    const headers = previewResponseHeaders({ apiOrigin, dev: process.env.NODE_ENV !== "production", dashboardOrigins: process.env.DASHBOARD_ORIGINS });
+    const headers = previewResponseHeaders({ apiOrigin, dev: process.env.NODE_ENV !== "production", dashboardOrigins: process.env.DASHBOARD_ORIGINS, sentryOrigin });
     for (const [key, value] of Object.entries(headers)) response.headers.set(key, value);
     response.headers.delete("x-frame-options");
   }

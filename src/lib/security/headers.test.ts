@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../../next.config";
+import { buildCsp, sentryOriginFromDsn } from "./csp";
 import { buildHeaderRules, previewResponseHeaders, resolveHeaders } from "./headers";
 
 const API = "https://api.example.com";
@@ -42,6 +43,31 @@ describe("security headers for regular pages", () => {
     expect(dev).toContain("'unsafe-eval'");
     expect(dev).toContain("ws:");
     expect(dev).not.toContain("upgrade-insecure-requests");
+  });
+});
+
+describe("error tracker origin in connect-src", () => {
+  it("derives the ingest origin from the DSN (never hard-coded) and ignores anything unusable", () => {
+    expect(sentryOriginFromDsn("https://abc123@o42.ingest.de.sentry.io/7")).toBe("https://o42.ingest.de.sentry.io");
+    expect(sentryOriginFromDsn("https://abc@errors.example.com:8443/1")).toBe("https://errors.example.com:8443");
+    for (const dsn of [undefined, null, "", "  ", "not a url", "javascript:alert(1)", "ftp://k@host/1"]) expect(sentryOriginFromDsn(dsn)).toBeNull();
+  });
+
+  it("adds it next to the API origin, and only the origin (no key, no project path)", () => {
+    const sentryOrigin = sentryOriginFromDsn("https://abc123@o42.ingest.sentry.io/7");
+    const csp = resolveHeaders(buildHeaderRules({ apiOrigin: API, dev: false, sentryOrigin }), { query: [] })["content-security-policy"] ?? "";
+    expect(csp).toContain(`connect-src 'self' ${API} https://o42.ingest.sentry.io;`);
+    expect(csp).not.toContain("abc123");
+    expect(csp).not.toMatch(/connect-src[^;]*\*/);
+    const preview = previewResponseHeaders({ apiOrigin: API, dev: false, dashboardOrigins: undefined, sentryOrigin })["content-security-policy"] ?? "";
+    expect(preview).toContain(`connect-src 'self' ${API} https://o42.ingest.sentry.io;`);
+  });
+
+  it("leaves the CSP exactly as before without a DSN, and does not repeat an origin", () => {
+    const without = resolveHeaders(buildHeaderRules({ apiOrigin: API, dev: false, sentryOrigin: null }), { query: [] })["content-security-policy"];
+    expect(without).toBe(resolveHeaders(prodRules, { query: [] })["content-security-policy"]);
+    expect(without).toContain(`connect-src 'self' ${API};`);
+    expect(buildCsp({ apiOrigin: API, dev: false, sentryOrigin: API })).toContain(`connect-src 'self' ${API};`);
   });
 });
 
