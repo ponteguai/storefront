@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Manual, segurança e clientes**: deleting a whole company (an LGPD erasure request included) is done by the platform on request (the company is suspended, then deleted with all its data); erasing one customer's data inside a store is still a request to the platform. The admin API reference (`content/openapi`) is synced with api 0.4.0 (plan grants, announcements, tenant deletion, health, channels, AI usage, search).
 - **Manual, agentes**: "Consultar catálogo" also sends product photos (every photo of each product, grouped, name and price on the first; up to 5 products and 20 photos per reply).
 - **Manual, agentes**: a new agent starts from an instructions template (bracketed parts to fill in, a warning while some are left, «Usar modelo de instruções» when the field is empty).
 - **Manual, fee base for stores without online payment**: "Assinatura" and "Loja" say that orders a store without Pagar.me arranges with the buyer count toward revenue and the platform fee once marked as paid ("Marcar como pago"), like any sale; orders still waiting or cancelled do not.
