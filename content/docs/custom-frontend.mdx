@@ -50,7 +50,7 @@ That setting also tells the platform that the store has its own frontend:
 
 - the first origin is the store's address, returned as `externalFrontendUrl` by `resolveStore` and `getStore`;
 - the reference storefront **stops serving the store**: its catalog, cart, checkout and order tracking pages show only a notice with a link to that address;
-- the store **cannot have a custom domain** on the platform (the dashboard and the API refuse to set both);
+- the store **cannot have a custom domain** on the platform (the API refuses to set both; when the owner saves allowed origins in the dashboard on a store that has domains, the dashboard asks for confirmation and removes the domains first);
 - buyer e-mails (order confirmation, shipment, refund) carry an "Ir para a loja" button to that address.
 
 See [Custom domains](/docs/storefront/custom-domains/#external-frontend) for the details. A store that never lists an allowed origin keeps being served by the platform, with or without a custom domain.
