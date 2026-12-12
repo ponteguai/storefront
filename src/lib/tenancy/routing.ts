@@ -1,6 +1,7 @@
 import type { ResolvedStore } from "@/lib/api/schemas";
 import type { ResolveQuery, StoreResolver } from "./api-resolver";
 import { classifyHost, isDocsSegment, parseSlug, type TenancyConfig } from "./hosts";
+import { PREVIEW_PARAM } from "@/lib/theme/preview";
 import type { StoreMode } from "./store-href";
 
 export interface RouteRequest {
@@ -20,6 +21,8 @@ export type RouteDecision =
   /** The public documentation site at the root of the platform host: its landing page `/` and `DOCS_SEGMENTS` (`/docs/...`, `/manual/...`). */
   | { type: "docs" }
   | { type: "not-found" }
+  /** The store has its own frontend: nothing of it is rendered here, the visitor gets a notice pointing to `url`. */
+  | { type: "external-frontend"; url: string }
   /** A custom domain that could not be resolved right now (API down or rate limited). */
   | { type: "unavailable"; retryAfterSeconds: number };
 
@@ -29,6 +32,17 @@ function canonicalRedirect(store: ResolvedStore, config: TenancyConfig, rest: st
   // Without a platform domain (development) there is no canonical host to move to
   if (config.platformDomain === null || !store.customDomain) return null;
   return `https://${store.customDomain}${joinPath("", rest)}${search}`;
+}
+
+/**
+ * A store with its own frontend is not served here: every page of it (catalog, cart, checkout, order tracking) shows the
+ * notice instead. A design preview, which only the dashboard can sign, is still rendered. Its robots.txt and sitemap
+ * have nothing to publish.
+ */
+function externalFrontend(store: ResolvedStore, path: string, search: string): RouteDecision | null {
+  if (!store.externalFrontendUrl || new URLSearchParams(search).has(PREVIEW_PARAM)) return null;
+  if (path === "/robots.txt" || path === "/sitemap.xml") return { type: "not-found" };
+  return { type: "external-frontend", url: store.externalFrontendUrl };
 }
 
 function resolveQueryFor(cls: ReturnType<typeof classifyHost>, config: TenancyConfig, slug?: string): ResolveQuery {
@@ -59,6 +73,8 @@ export async function decideRoute(req: RouteRequest, config: TenancyConfig, reso
     if (outcome.status === "error") return { type: "unavailable", retryAfterSeconds: outcome.retryAfterSeconds ?? 5 };
     const slug = parseSlug(outcome.store.slug);
     if (!slug) return { type: "not-found" };
+    // A store with its own frontend has no custom domain: the host does not serve it
+    if (outcome.store.externalFrontendUrl) return { type: "not-found" };
     return rewrite(slug, "custom_domain", pathname);
   }
 
@@ -74,6 +90,8 @@ export async function decideRoute(req: RouteRequest, config: TenancyConfig, reso
     const outcome = await resolve(resolveQueryFor(cls, config, slug));
     if (outcome.status === "not_found") return { type: "not-found" };
     if (outcome.status === "found") {
+      const external = externalFrontend(outcome.store, rest, req.search);
+      if (external) return external;
       const canonical = canonicalRedirect(outcome.store, config, rest, req.search);
       if (canonical) return { type: "redirect", location: canonical };
       const current = parseSlug(outcome.store.redirectToSlug);
@@ -85,6 +103,10 @@ export async function decideRoute(req: RouteRequest, config: TenancyConfig, reso
   // pinned (development): the store owns the whole host, like on a custom domain
   const outcome = await resolve(resolveQueryFor(cls, config));
   if (outcome.status === "not_found") return { type: "not-found" };
+  if (outcome.status === "found") {
+    const external = externalFrontend(outcome.store, pathname, req.search);
+    if (external) return external;
+  }
   return rewrite(cls.slug, "custom_domain", pathname);
 }
 

@@ -7,9 +7,9 @@ const prod: TenancyConfig = { platformDomain: "loja.example.com", devStoreSlug: 
 const dev: TenancyConfig = { platformDomain: null, devStoreSlug: null };
 const devPinned: TenancyConfig = { platformDomain: null, devStoreSlug: "acme" };
 
-const store = (overrides: Partial<{ slug: string; mode: "path" | "custom_domain"; customDomain: string | null; redirectToSlug: string | null }> = {}): ResolveOutcome => ({
+const store = (overrides: Partial<{ slug: string; mode: "path" | "custom_domain"; customDomain: string | null; redirectToSlug: string | null; externalFrontendUrl: string | null }> = {}): ResolveOutcome => ({
   status: "found",
-  store: { slug: "acme", name: "Acme", mode: "path", customDomain: null, redirectToSlug: null, ...overrides },
+  store: { slug: "acme", name: "Acme", mode: "path", customDomain: null, redirectToSlug: null, externalFrontendUrl: null, ...overrides },
 });
 
 const resolver = (outcome: ResolveOutcome) => vi.fn<StoreResolver>(async (_query: ResolveQuery) => outcome);
@@ -94,6 +94,45 @@ describe("path mode (platform host)", () => {
   it("still serves the page when the lookup fails (the page itself handles API trouble)", async () => {
     const decision = await decideRoute(req("loja.example.com", "/acme"), prod, resolver({ status: "error", retryAfterSeconds: null }));
     expect(decision).toMatchObject({ type: "rewrite", mode: "path" });
+  });
+});
+
+describe("store with an external frontend", () => {
+  const external = "https://loja.exemplo.com.br/";
+  const withFrontend = (overrides: Parameters<typeof store>[0] = {}) => store({ externalFrontendUrl: external, ...overrides });
+
+  it("serves nothing of the store on the platform host: catalog, cart, checkout and order tracking all get the notice", async () => {
+    for (const path of ["/acme", "/acme/", "/acme/produto/abc", "/acme/carrinho", "/acme/checkout", "/acme/pedido/token123"]) {
+      expect(await decideRoute(req("loja.example.com", path), prod, resolver(withFrontend())), path).toEqual({ type: "external-frontend", url: external });
+    }
+  });
+
+  it("shows the notice for a former slug too, instead of redirecting", async () => {
+    const decision = await decideRoute(req("loja.example.com", "/antiga/carrinho"), prod, resolver(withFrontend({ slug: "nova", redirectToSlug: "nova" })));
+    expect(decision).toEqual({ type: "external-frontend", url: external });
+  });
+
+  it("publishes no robots.txt or sitemap for it", async () => {
+    for (const path of ["/acme/robots.txt", "/acme/sitemap.xml"]) {
+      expect(await decideRoute(req("loja.example.com", path), prod, resolver(withFrontend())), path).toEqual({ type: "not-found" });
+    }
+  });
+
+  it("does not serve it on a custom domain", async () => {
+    expect(await decideRoute(req("minhaloja.com.br", "/"), prod, resolver(withFrontend({ mode: "custom_domain" })))).toEqual({ type: "not-found" });
+  });
+
+  it("still renders a design preview, which only the dashboard can sign", async () => {
+    expect(await decideRoute(req("loja.example.com", "/acme", "?preview=abc.def"), prod, resolver(withFrontend()))).toMatchObject({ type: "rewrite", mode: "path" });
+  });
+
+  it("is the same in a pinned development host", async () => {
+    expect(await decideRoute(req("localhost:3002", "/carrinho"), devPinned, resolver(withFrontend({ mode: "custom_domain" })))).toEqual({ type: "external-frontend", url: external });
+  });
+
+  it("keeps serving stores without one, with or without a custom domain", async () => {
+    expect(await decideRoute(req("loja.example.com", "/acme/carrinho"), prod, resolver(store()))).toMatchObject({ type: "rewrite", mode: "path" });
+    expect(await decideRoute(req("minhaloja.com.br", "/carrinho"), prod, resolver(store({ mode: "custom_domain", customDomain: "minhaloja.com.br" })))).toMatchObject({ type: "rewrite", mode: "custom_domain" });
   });
 });
 

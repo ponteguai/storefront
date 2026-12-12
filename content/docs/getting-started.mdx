@@ -39,6 +39,7 @@ The response carries what a header and footer need (name, logo, brand color, con
   "contactPhone": "+55 45 99999-0000",
   "customDomain": null,
   "redirectToSlug": null,
+  "externalFrontendUrl": null,
   "theme": null,
   "testMode": false,
   "onlinePayments": true
@@ -46,6 +47,7 @@ The response carries what a header and footer need (name, logo, brand color, con
 ```
 
 A `404` means the slug is unknown or the store is not active. If `redirectToSlug` is set, the slug was renamed: use the new one.
+If `externalFrontendUrl` is set, the store has its own frontend: do not render the store, point visitors to that address ([Custom domains](/docs/storefront/custom-domains/#external-frontend)).
 `testMode: true` means the store's payment gateway uses a sandbox key: orders placed now are **test orders** and no real payment happens.
 Show a visible notice and do not let search engines index the store ([Test mode](/docs/concepts/#test-mode)). The profile is cached for up to 60 seconds.
 `onlinePayments: false` means the store has no payment gateway: orders are placed without paying and the store arranges the payment ([Stores without online payment](/docs/public-api/checkout-flow/#stores-without-online-payment)).

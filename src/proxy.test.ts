@@ -34,6 +34,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("proxy: store with an external frontend", () => {
+  it("rewrites every page to the notice, handing it the address in a header it controls, uncached and unindexed", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ...store, externalFrontendUrl: "https://loja.exemplo.com.br" }), { status: 200, headers: { "content-type": "application/json" } })));
+    const { proxy } = await loadProxy();
+    for (const path of ["/acme", "/acme/carrinho", "/acme/pedido/token123"]) {
+      const response = await proxy(request(`http://localhost:3002${path}`, { "x-storefront-external": "https://evil.example" }));
+      expect(response.headers.get("x-middleware-rewrite")).toMatch(/\/externo$/);
+      expect(response.headers.get("x-middleware-request-x-storefront-external")).toBe("https://loja.exemplo.com.br/");
+      expect(response.headers.get("x-robots-tag")).toContain("noindex");
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    }
+  });
+});
+
 describe("proxy: design preview headers", () => {
   it("adds the dashboard-embeddable CSP, no-store and noindex only when ?preview= is present", async () => {
     const { proxy } = await loadProxy({ DASHBOARD_ORIGINS: "https://painel.example.com" });

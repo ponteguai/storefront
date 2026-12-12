@@ -43,6 +43,8 @@ export const storefrontSchema = z.object({
   mode: z.enum(["custom_domain", "path"]),
   customDomain: nullableString,
   redirectToSlug: nullableString,
+  /** The store has its own frontend: it is not rendered here, visitors are pointed to this address. Older APIs: null. */
+  externalFrontendUrl: nullableString.transform(httpsUrlOrNull),
 });
 export type ResolvedStore = z.infer<typeof storefrontSchema>;
 

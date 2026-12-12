@@ -258,7 +258,7 @@ describe("describeApiError (pt-BR, never the API's English text)", () => {
 });
 
 describe("createApiResolver (proxy lookups)", () => {
-  const storefront = { slug: "acme", name: "Acme", mode: "path", customDomain: null, redirectToSlug: null };
+  const storefront = { slug: "acme", name: "Acme", mode: "path", customDomain: null, redirectToSlug: null, externalFrontendUrl: null };
 
   it("maps 200 to found, sending host and slug", async () => {
     api = await startFakeApi((_req, res) => json(res, 200, storefront));
@@ -268,6 +268,14 @@ describe("createApiResolver (proxy lookups)", () => {
     expect(url.pathname).toBe("/v1/public/resolve");
     expect(url.searchParams.get("host")).toBe("loja.example.com");
     expect(url.searchParams.get("slug")).toBe("acme");
+  });
+
+  it("keeps the external frontend address only when it is an https URL (an older API sends none)", async () => {
+    api = await startFakeApi((_req, res) => json(res, 200, { ...storefront, externalFrontendUrl: "https://loja.exemplo.com.br" }));
+    expect(await createApiResolver(api.url)({ slug: "acme" })).toMatchObject({ store: { externalFrontendUrl: "https://loja.exemplo.com.br/" } });
+    await api.close();
+    api = await startFakeApi((_req, res) => json(res, 200, { ...storefront, externalFrontendUrl: "javascript:alert(1)" }));
+    expect(await createApiResolver(api.url)({ slug: "acme" })).toMatchObject({ store: { externalFrontendUrl: null } });
   });
 
   it("maps 404 to not_found, 429/5xx/garbage/network to error", async () => {

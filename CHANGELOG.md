@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-12
+
+### Added
+
+- **Stores with an external frontend are not served**: when the API reports `externalFrontendUrl` (the store lists allowed origins), every page of the store on the platform address (catalog, product, cart, checkout and order tracking) shows a notice with a link to that address (`/externo`, `noindex`, no cache); its `robots.txt` and sitemap answer 404 and a custom domain does not serve it. A design preview (`?preview=`, signed by the dashboard) still renders. Docs and the manual describe the rule (an external frontend and a custom domain are exclusive); the synced OpenAPI spec (api 0.5.0) and the typed client snippet have `externalFrontendUrl`.
+
 ## [0.1.0] - 2026-12-09
 
 ### Fixed

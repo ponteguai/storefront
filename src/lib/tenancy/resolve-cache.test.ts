@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ResolveOutcome, StoreResolver } from "./api-resolver";
 import { createCachedResolver } from "./resolve-cache";
 
-const found: ResolveOutcome = { status: "found", store: { slug: "acme", name: "Acme", mode: "path", customDomain: null, redirectToSlug: null } };
+const found: ResolveOutcome = { status: "found", store: { slug: "acme", name: "Acme", mode: "path", customDomain: null, redirectToSlug: null, externalFrontendUrl: null } };
 const notFound: ResolveOutcome = { status: "not_found" };
 const failed = (retryAfterSeconds: number | null = null): ResolveOutcome => ({ status: "error", retryAfterSeconds });
 
@@ -51,7 +51,7 @@ describe("createCachedResolver", () => {
   });
 
   it("keys on host and slug together: one host's answer is never served for another", async () => {
-    const other: ResolveOutcome = { status: "found", store: { slug: "outra", name: "Outra", mode: "custom_domain", customDomain: "b.com", redirectToSlug: null } };
+    const other: ResolveOutcome = { status: "found", store: { slug: "outra", name: "Outra", mode: "custom_domain", customDomain: "b.com", redirectToSlug: null, externalFrontendUrl: null } };
     const { inner, resolve } = setup((call) => [found, other, notFound][call] ?? notFound);
     expect(await resolve({ host: "a.com" })).toEqual(found);
     expect(await resolve({ host: "b.com" })).toEqual(other);
