@@ -27,7 +27,7 @@ description: Mensagens de erro reais do painel e o que fazer, problemas comuns p
 | "O provedor externo não respondeu como esperado. Tente novamente em instantes." | Um serviço de terceiros (Pagar.me, WhatsApp, IA) falhou. Tente de novo; se persistir, veja a área correspondente |
 | "O serviço está temporariamente indisponível. Tente novamente em instantes." | Instabilidade passageira |
 | "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente." | Sua internet caiu ou a plataforma está fora do ar |
-| "O servidor demorou demais para responder. Tente novamente." | Tente de novo. Se o problema for ao gerar design com IA, aguarde antes de repetir |
+| "O servidor demorou demais para responder. Tente novamente." | Tente de novo. Se continuar, avise a operação |
 | "Ocorreu um erro inesperado. Tente novamente." | Erro não previsto. Se repetir, avise a operação |
 | "Não foi possível carregar esta página" (com o botão **Tentar novamente**) | Clique em **Tentar novamente** |
 | "Página não encontrada" | O endereço não existe ou o registro foi removido. Volte ao início |
@@ -51,15 +51,13 @@ description: Mensagens de erro reais do painel e o que fazer, problemas comuns p
 | "Uma das imagens ainda não foi enviada. Envie-a de novo antes de salvar." / "Uma das imagens não pertence a esta conta. Envie a imagem novamente." | Remova a imagem da lista e envie de novo |
 | "Falha de rede durante o envio" da imagem | Verifique a internet. Se persistir, pode ser uma configuração do servidor de imagens: avise a operação |
 
-### Aparência e IA
+### Aparência
 
 | Mensagem | O que fazer |
 | --- | --- |
-| "A IA de design não está disponível" | A operação precisa configurar a IA. Use o editor manual |
-| "Você atingiu o limite de sugestões por hora. Tente novamente em N minutos." | Espere o tempo indicado |
-| "A IA não conseguiu gerar um design agora. Tente novamente em instantes ou com outra descrição." | Tente de novo, com uma descrição diferente |
-| "Não foi possível ler o site de referência (redirecionamentos demais). Envie um print da página." | Envie um print como imagem de referência |
 | A pré-visualização fica em branco | Depende da configuração da instalação. Avise a operação. Veja [Aparência](/manual/aparencia/) |
+| Ao salvar origens: "Esta loja tem domínio personalizado, então não pode ter front externo. Remova os domínios antes de cadastrar origens permitidas." | Uma loja tem domínio próprio **ou** front externo. Remova os domínios na aba Domínios ou deixe as origens em branco |
+| Ao adicionar domínio: "Esta loja usa um front externo (origens permitidas), então não pode ter domínio personalizado. Esvazie as origens permitidas antes de adicionar um domínio." | Esvazie as «Origens permitidas» nas Configurações |
 
 ### Pedidos, envios e pagamentos
 

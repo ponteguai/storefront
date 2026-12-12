@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.2.0] - 2026-12-12
 
+### Changed
+
+- **The AI design studio is gone from the docs and the manual**: the page `/docs/ai-design-studio` became [Custom frontend with AI](/docs/custom-frontend/) (the prompt the dashboard gives owners, the public MCP flow, and what changes once an external frontend is published). The manual's "Aparência" chapter now covers the manual editor and the card "Quer uma loja mais personalizada?" with «Copiar prompt»; the glossary, FAQ error table, team permissions and security chapters no longer mention the studio. The security page no longer lists the reference-URL reader. The synced admin OpenAPI spec (api 0.5.0) has no `theme/suggest`, `designRunsPerMonth` or `designRuns`.
+
+### Removed
+
+- The e2e test of the AI design suggestions (the API no longer has the endpoint nor the fake model).
+
 ### Added
 
 - **Stores with an external frontend are not served**: when the API reports `externalFrontendUrl` (the store lists allowed origins), every page of the store on the platform address (catalog, product, cart, checkout and order tracking) shows a notice with a link to that address (`/externo`, `noindex`, no cache); its `robots.txt` and sitemap answer 404 and a custom domain does not serve it. A design preview (`?preview=`, signed by the dashboard) still renders. Docs and the manual describe the rule (an external frontend and a custom domain are exclusive); the synced OpenAPI spec (api 0.5.0) and the typed client snippet have `externalFrontendUrl`.

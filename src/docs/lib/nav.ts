@@ -14,7 +14,7 @@ export const NAV: NavSection[] = [
     pages: ["public-api/overview", "public-api/errors", "public-api/checkout-flow", "public-api/order-tracking"],
   },
   { title: "Building a storefront", pages: ["storefront/building", "storefront/themes", "storefront/custom-domains"] },
-  { title: "MCP server", pages: ["mcp/overview", "mcp/authenticated", "mcp/clients", "mcp/prompts", "ai-design-studio"] },
+  { title: "MCP server", pages: ["mcp/overview", "mcp/authenticated", "mcp/clients", "mcp/prompts", "custom-frontend"] },
   { title: "Operations", pages: ["emails", "security", "faq"] },
 ];
 

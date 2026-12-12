@@ -7,9 +7,9 @@
       "operations": 11
     },
     "dashboard": {
-      "sha256": "12fc59777fa729e07b0cbe67c65e3b695c4900a4c0f8753bf5b8a5e8cdb72ace",
+      "sha256": "2fd6f5a9668d0f60835629a7e60b35f91d1f3c06b0f71f294ab787c1b2a99fc6",
       "version": "1.0.0",
-      "operations": 113
+      "operations": 112
     }
   }
 }
