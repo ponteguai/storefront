@@ -135,8 +135,10 @@ const server = createServer((req, res) => {
       body = JSON.parse(Buffer.concat(chunks).toString() || "{}");
     } catch {}
     const path = url.pathname;
-    // The method and the path come from the request: keep them on one log line
-    console.log(String(req.method).replace(/\r?\n|\r/g, " "), String(req.url).replace(/\r?\n|\r/g, " "));
+    // The method and the path come from the request: strip line breaks so each request is exactly one log line
+    const logMethod = req.method.replace(/\n|\r/g, "");
+    const logUrl = req.url.replace(/\n|\r/g, "");
+    console.log(logMethod, logUrl);
 
     if (path === "/v1/public/resolve") {
       const host = url.searchParams.get("host") ?? "";
