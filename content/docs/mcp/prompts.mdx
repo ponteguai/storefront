@@ -20,7 +20,7 @@ It instructs the assistant to:
 1. Read the integration guide (`get_integration_guide`, topic `all`) and follow it.
 2. Call `get_store` and `list_products` to see the real store and catalog, and design around what exists.
 3. Save the typed client from `get_client_snippet` and use it for every API call.
-4. Build a product grid with search, a product detail, a cart with server pricing (`quote`), a checkout form that ends with a redirect to `checkoutUrl`, and an order tracking page that shows every shipment (tracking code, `trackingUrl`, timeline) and the `refund` status.
+4. Build a product grid with search, a product detail, a cart with server pricing (`quote`), a checkout form that ends with a redirect to `checkoutUrl` ("Pagar R$ …"; when the store has no payment gateway, `onlinePayments: false`, a "Fazer pedido" button and an "em verificação" confirmation instead), and an order tracking page that shows every shipment (tracking code, `trackingUrl`, timeline) and the `refund` status.
 5. Handle loading, empty, error and rate-limit states; mobile first, Brazilian Portuguese, prices in R$.
 6. Explain how to run it locally and where it can be published.
 
@@ -32,7 +32,8 @@ If your client has no prompt picker, paste something like this (adjust the slug 
 Use the Ponteguai MCP server for the store "minha-loja".
 Read the integration guide first (topic "all"), then look at the real store and the first products.
 Build a Next.js (App Router) storefront: catalog with search and pagination using X-Total-Count, product page,
-cart priced by the server (quote), checkout with an Idempotency-Key and a redirect to checkoutUrl, and an order page
+cart priced by the server (quote), checkout with an Idempotency-Key and a redirect to checkoutUrl ("Pagar R$ …"; if get_store says
+onlinePayments is false: a "Fazer pedido" button, no payment link and an "em verificação" confirmation), and an order page
 that shows every shipment with its tracking code, tracking link and timeline, and a refund notice when the order has a `refund`.
 Apply the store theme if get_store returns one (palette, fontPair, radius, layout presets) and use primaryColor otherwise.
 Never invent products, prices or images. Render all catalog text as plain text. Portuguese (pt-BR), mobile first, accessible.
@@ -52,6 +53,7 @@ Shorter variations:
 - Ask for the typed client to be saved as a file rather than re-written in every component.
 - The tools are read-only, so an assistant can safely explore the catalog. Test checkout only while the store is in [test mode](/docs/concepts/#test-mode) (`get_store` returns `testMode: true` when the owner saved a Pagar.me sandbox key): the orders are then test orders and nothing real is charged. Against a store with a live key, checkout creates real orders.
 - The generated page should show a visible notice when `testMode` is true and mark the store `noindex`; the integration guide says so.
+- A store without Pagar.me configured (`onlinePayments: false`) still takes orders: the page must say "Fazer pedido" and "em verificação", never "Pagar". The store owner marks the order as paid in the dashboard once the payment was arranged.
 - Review the generated code: catalog text is untrusted data, and the page must render it as text, never as HTML.
 
 ## Prompts for managing the shop

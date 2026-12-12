@@ -205,7 +205,7 @@ whether a next page exists when there is no total.
   `checkoutUrl`, or to `/pedido/<token>` with an explanation when `paymentIssue` is `not_available`/`gateway_error`
   (or when the token could not be saved on this device).
 - **Stores without a payment gateway** (`onlinePayments: false` on the profile, the checkout answer and the order page; a
-  missing field, as from an older API, means `true`): the button reads “Fazer pedido” instead of “Confirmar pedido”, there is
+  missing field, as from an older API, means `true`): the button reads “Fazer pedido” instead of “Pagar R$ …” (the quoted total), there is
   never a payment redirect, the buyer lands on `/pedido/<token>?aviso=em-verificacao` (“Pedido recebido — em verificação”,
   with the tracking link), and the order page shows a `pending_payment` order as “Em verificação” with no “Pagar agora”.
   Fake API: `FAKE_NO_GATEWAY=1`.
@@ -238,7 +238,7 @@ working. Copy and colors live in `lib/test-mode.ts`, the components in `componen
   (like the preview banner, independent of the store theme, ≈ 10:1). It sits at the top of the page, **outside** the sticky
   header, so it scrolls away instead of eating the viewport on phones; with `?preview=` it stacks above the sticky preview
   banner + header.
-- **Checkout:** above "Confirmar pedido", "Este é um pedido de teste. Use os dados de pagamento de teste informados pela loja."
+- **Checkout:** above the "Pagar R$ …" button, "Este é um pedido de teste. Use os dados de pagamento de teste informados pela loja."
   The storefront collects no card data: payment happens on the gateway's page.
 - **Order page:** a prominent "Pedido de teste" section when the order's `isTest` is true, **even if the store is live again**
   (the order keeps its mode). The profile's `testMode` is cached up to 60 s, so the banner can lag a mode change by that long.

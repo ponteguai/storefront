@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Checkout button with a payment gateway**: reads "Pagar R$ …" (the quoted total; "Pagar" until the quote is known) with "Você será direcionado ao ambiente seguro de pagamento." under it, instead of "Confirmar pedido"; stores without a gateway keep "Fazer pedido".
+- **Docs, MCP**: the public MCP page documents `onlinePayments` (`get_store` and its `onlinePaymentsNote`, the typed client and `takesOnlinePayments()`, the build prompt and tips: "Fazer pedido" and "em verificação" instead of "Pagar"), brand search and filter ignoring accents; the authenticated MCP page says that a product's `imageUrls`, in order, are the photos the WhatsApp agent sends a buyer who asks for them, and that `create_product` accepts a missing SKU.
 - **Manual, segurança e clientes**: deleting a whole company (an LGPD erasure request included) is done by the platform on request (the company is suspended, then deleted with all its data); erasing one customer's data inside a store is still a request to the platform. The admin API reference (`content/openapi`) is synced with api 0.4.0 (plan grants, announcements, tenant deletion, health, channels, AI usage, search).
 - **Manual, agentes**: "Consultar catálogo" also sends product photos (every photo of each product, grouped, name and price on the first; up to 5 products and 20 photos per reply).
 - **Manual, agentes**: a new agent starts from an instructions template (bracketed parts to fill in, a warning while some are left, «Usar modelo de instruções» when the field is empty).

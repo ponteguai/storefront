@@ -191,7 +191,7 @@ export function CheckoutView() {
   }
 
   const quote = state.status === "ready" ? state.quote : state.status === "loading" ? state.previous : null;
-  const copy = checkoutCopy(onlinePayments);
+  const copy = checkoutCopy(onlinePayments, state.status === "ready" ? state.quote.totalCents : null);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">

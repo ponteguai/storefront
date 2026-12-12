@@ -66,7 +66,7 @@ test.describe('a store in test mode (sandbox Pagar.me key)', () => {
     await expect(storeBanner(page)).toHaveCount(1);
     await page.getByRole('link', { name: 'Finalizar compra' }).click();
 
-    const confirm = page.getByRole('button', { name: 'Confirmar pedido' });
+    const confirm = page.getByRole('button', { name: /^Pagar/ });
     await expect(confirm).toBeEnabled();
     await expect(storeBanner(page)).toHaveCount(1);
     const note = page.getByText(CHECKOUT_NOTE);
@@ -173,7 +173,7 @@ test.describe('a store in test mode (sandbox Pagar.me key)', () => {
       }
 
       await page.goto(`/${shop.slug}/checkout`);
-      const confirm = page.getByRole('button', { name: 'Confirmar pedido' });
+      const confirm = page.getByRole('button', { name: /^Pagar/ });
       await expect(confirm).toBeEnabled();
       await expect(page.getByText(CHECKOUT_NOTE)).toBeVisible();
       await confirm.scrollIntoViewIfNeeded();
