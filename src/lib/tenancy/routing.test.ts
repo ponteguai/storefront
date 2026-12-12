@@ -122,8 +122,8 @@ describe("store with an external frontend", () => {
     expect(await decideRoute(req("minhaloja.com.br", "/"), prod, resolver(withFrontend({ mode: "custom_domain" })))).toEqual({ type: "not-found" });
   });
 
-  it("still renders a design preview, which only the dashboard can sign", async () => {
-    expect(await decideRoute(req("loja.example.com", "/acme", "?preview=abc.def"), prod, resolver(withFrontend()))).toMatchObject({ type: "rewrite", mode: "path" });
+  it("shows the notice for a design preview too", async () => {
+    expect(await decideRoute(req("loja.example.com", "/acme", "?preview=abc.def"), prod, resolver(withFrontend()))).toEqual({ type: "external-frontend", url: external });
   });
 
   it("is the same in a pinned development host", async () => {

@@ -1,7 +1,6 @@
 import type { ResolvedStore } from "@/lib/api/schemas";
 import type { ResolveQuery, StoreResolver } from "./api-resolver";
 import { classifyHost, isDocsSegment, parseSlug, type TenancyConfig } from "./hosts";
-import { PREVIEW_PARAM } from "@/lib/theme/preview";
 import type { StoreMode } from "./store-href";
 
 export interface RouteRequest {
@@ -35,12 +34,11 @@ function canonicalRedirect(store: ResolvedStore, config: TenancyConfig, rest: st
 }
 
 /**
- * A store with its own frontend is not served here: every page of it (catalog, cart, checkout, order tracking) shows the
- * notice instead. A design preview, which only the dashboard can sign, is still rendered. Its robots.txt and sitemap
- * have nothing to publish.
+ * A store with its own frontend is not served here: every page of it (catalog, cart, checkout, order tracking, and a
+ * design preview too) shows the notice instead. Its robots.txt and sitemap have nothing to publish.
  */
-function externalFrontend(store: ResolvedStore, path: string, search: string): RouteDecision | null {
-  if (!store.externalFrontendUrl || new URLSearchParams(search).has(PREVIEW_PARAM)) return null;
+function externalFrontend(store: ResolvedStore, path: string): RouteDecision | null {
+  if (!store.externalFrontendUrl) return null;
   if (path === "/robots.txt" || path === "/sitemap.xml") return { type: "not-found" };
   return { type: "external-frontend", url: store.externalFrontendUrl };
 }
@@ -90,7 +88,7 @@ export async function decideRoute(req: RouteRequest, config: TenancyConfig, reso
     const outcome = await resolve(resolveQueryFor(cls, config, slug));
     if (outcome.status === "not_found") return { type: "not-found" };
     if (outcome.status === "found") {
-      const external = externalFrontend(outcome.store, rest, req.search);
+      const external = externalFrontend(outcome.store, rest);
       if (external) return external;
       const canonical = canonicalRedirect(outcome.store, config, rest, req.search);
       if (canonical) return { type: "redirect", location: canonical };
@@ -104,7 +102,7 @@ export async function decideRoute(req: RouteRequest, config: TenancyConfig, reso
   const outcome = await resolve(resolveQueryFor(cls, config));
   if (outcome.status === "not_found") return { type: "not-found" };
   if (outcome.status === "found") {
-    const external = externalFrontend(outcome.store, pathname, req.search);
+    const external = externalFrontend(outcome.store, pathname);
     if (external) return external;
   }
   return rewrite(cls.slug, "custom_domain", pathname);
