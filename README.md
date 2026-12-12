@@ -458,7 +458,7 @@ cancel-in-progress, `contents: read` only):
 - **e2e:** checks this repository and `ponteguai-api` out side by side (secret `REPOS_TOKEN`: read access to the API repository), starts the
   API backend and runs the Playwright suite in `e2e/` against `next dev` (see [End-to-end](#end-to-end-playwright)).
 
-`codeql.yml` runs CodeQL (`security-extended`) on pushes and pull requests to `dev` only; `dependabot.yml` updates npm
+`codeql.yml` runs CodeQL (`security-extended`) on pushes and pull requests to `dev` only (results in the job summary and the `codeql-results` artifact: uploading to the Security tab needs GitHub Code Security on a private repository); `dependabot.yml` updates npm
 (minor/patch grouped), GitHub Actions and Docker weekly. Locally, `pnpm-workspace.yaml` sets `pmOnFail: ignore` so pnpm
 does not try to download the pinned version from a user-level registry that may be unreachable.
 
