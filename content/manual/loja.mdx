@@ -1,13 +1,13 @@
 ---
 title: Sua loja - perfil, endereço e configurações
-description: Nome, endereço (slug), logo, cor, contato, status, avisos por e-mail e origens permitidas. O que o comprador vê e como ele compra.
+description: Nome, endereço (slug), logo, cor, contato, status, avisos ao comprador por e-mail e WhatsApp e origens permitidas. O que o comprador vê e como ele compra.
 ---
 
 Cada loja tem sua própria página no painel. Abra **«Lojas»**, clique no nome da loja e use as abas:
 
 | Aba | O que tem | Quem altera |
 | --- | --- | --- |
-| **Configurações** | Identificação, logo, cor, contato, avisos por e-mail, origens permitidas | Proprietário e Administrador |
+| **Configurações** | Identificação, logo, cor, contato, avisos por e-mail e WhatsApp, origens permitidas | Proprietário e Administrador |
 | **Aparência** | Design da loja e prompt para uma loja personalizada com IA. Veja [Aparência](/manual/aparencia/) | Proprietário e Administrador |
 | **Produtos publicados** | O que aparece na loja. Veja [Catálogo](/manual/catalogo/#publicar-nas-lojas) | Proprietário, Administrador e Operador |
 | **Domínios** | Domínio próprio. Veja [Domínios](/manual/dominios/) | Proprietário e Administrador |
@@ -56,6 +56,22 @@ Com a loja **Suspensa**, a vitrine deixa de aparecer para os compradores, como s
 O interruptor **Avisar o comprador por e-mail quando o envio mudar de status** vem ligado. Ele controla os e-mails de envio (postado, entregue, problema na entrega). Detalhes em [Envios e rastreio](/manual/envios/#avisos-automáticos-por-e-mail).
 
 O interruptor **Avisar o comprador por e-mail quando houver reembolso** também vem ligado. Ele controla o e-mail que o comprador recebe a cada reembolso concluído, inclusive os manuais. Detalhes em [Reembolsos](/manual/reembolsos/#e-mail-ao-comprador).
+
+### Avisos ao comprador por WhatsApp
+
+Na seção **Notificações aos compradores**, o grupo **Por WhatsApp** tem três interruptores, todos **desligados** por padrão (a mensagem sai do número da sua loja, então você decide quando ligar):
+
+- **Avisar o comprador por WhatsApp quando o pedido for recebido**: resumo do pedido e, quando houver, o link de pagamento.
+- **Avisar o comprador por WhatsApp quando o envio mudar de status**: envio postado (ou em trânsito), entregue ou com problema, com o código e o link de rastreio.
+- **Avisar o comprador por WhatsApp quando houver reembolso**: reembolso concluído, inclusive os manuais.
+
+Como funcionam:
+
+- A mensagem só sai quando o **cliente do pedido tem telefone** cadastrado. Números sem código de país são tratados como brasileiros (DDD + número).
+- Ela sai pelo **canal de WhatsApp conectado desta loja** (veja [WhatsApp e canais](/manual/whatsapp-canais/)). Sem canal conectado, nada é enviado: o card mostra o aviso «Esta loja ainda não tem um canal de WhatsApp conectado, então nenhuma mensagem será enviada.»
+- Cada evento gera **no máximo uma** mensagem (o pedido recebido, cada status de envio e cada reembolso). Se o envio falhar, ele **não é refeito depois**.
+- É independente do e-mail: o comprador pode receber os dois. A mensagem não aparece nas **Conversas**.
+- O texto é fixo e escrito em primeira pessoa do plural pela loja ("Recebemos seu pedido..."). Em pedidos de teste, a mensagem começa avisando que é um teste.
 
 ### Origens permitidas (frontend externo)
 
