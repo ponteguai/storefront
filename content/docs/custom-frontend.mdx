@@ -18,7 +18,7 @@ store-tied MCP server (`https://mcp.<domain>/stores/<slug>/mcp`). It tells the a
 4. save the typed client from `get_client_snippet` and use it for every API call;
 5. build the catalog with search, the product page, the cart priced by the server, the checkout and the order tracking page, applying the store's theme or brand color when `get_store` returns one;
 6. never invent products, prices or images, render catalog text as plain text, and answer in Brazilian Portuguese, mobile first and accessible;
-7. say, at the end, which published address the owner must add to the store's allowed origins.
+7. say, at the end, which published address the owner must set as the store's external frontend address.
 
 You can build the same prompt by hand: see [Prompts](/docs/mcp/prompts/).
 
@@ -39,21 +39,21 @@ sequenceDiagram
   MCP-->>AI: real catalog, contract and a typed client
   AI-->>O: the generated frontend
   O->>O: publish it (Vercel, Netlify, Cloudflare Pages...)
-  O->>D: add its address to the store's allowed origins
-  Note over D,API: the first origin becomes externalFrontendUrl
+  O->>D: set its address as the store's external frontend
+  Note over D,API: that address becomes externalFrontendUrl
 ```
 
 ## What changes once the frontend is published
 
-Browsers may call the API only from origins the platform allows for the store, so the owner lists the published address under the store's **allowed origins** ("Origens permitidas" in the store's settings).
+Browsers may call the API only from origins the platform allows for the store, so the owner sets the published address as the store's **external frontend address** ("Endereço da loja (front externo)" in the store's settings). Other addresses that may call the API too (a staging site, for example) go under **Também permitidas**, up to 3.
 That setting also tells the platform that the store has its own frontend:
 
-- the first origin is the store's address, returned as `externalFrontendUrl` by `resolveStore` and `getStore`;
+- the address is the store's own, returned as `externalFrontendUrl` by `resolveStore` and `getStore` (the "also allowed" ones are not public);
 - the reference storefront **stops serving the store**: its catalog, cart, checkout and order tracking pages show only a notice with a link to that address;
-- the store **cannot have a custom domain** on the platform (the API refuses to set both; when the owner saves allowed origins in the dashboard on a store that has domains, the dashboard asks for confirmation and removes the domains first);
+- the store **cannot have a custom domain** on the platform (the API refuses to set both; when the owner saves the address in the dashboard on a store that has domains, the dashboard asks for confirmation and removes the domains first);
 - buyer e-mails (order confirmation, shipment, refund) carry an "Ir para a loja" button to that address.
 
-See [Custom domains](/docs/storefront/custom-domains/#external-frontend) for the details. A store that never lists an allowed origin keeps being served by the platform, with or without a custom domain.
+See [Custom domains](/docs/storefront/custom-domains/#external-frontend) for the details. A store without an external frontend address keeps being served by the platform, with or without a custom domain.
 
 ## Tokens, not code
 

@@ -9,7 +9,7 @@ A **tenant** is a customer account of the platform (a company). People join a te
 A tenant owns one or more **stores**. Every piece of tenant data is isolated at the database level, so one tenant can never read another's data.
 
 A **store** is what buyers see: a public profile (name, description, logo, brand color, contact), a catalog, a [theme](#themes), and settings such as its
-status (`active` or `suspended`) and its `allowedOrigins`. Only active stores answer on the public API; unknown or suspended stores return `404`.
+status (`active` or `suspended`), its optional `externalFrontendUrl` (its own frontend) and the `allowedOrigins` that may also call the API. Only active stores answer on the public API; unknown or suspended stores return `404`.
 
 ## Slugs
 

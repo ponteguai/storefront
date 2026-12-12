@@ -40,14 +40,14 @@ Se o editor manual não basta, o card **Quer uma loja mais personalizada?** traz
 2. Abra a ferramenta de IA e cole o prompt. Se ela pedir para conectar um servidor MCP, use o endereço que aparece no próprio prompt (termina em `/stores/<slug da loja>/mcp`) e não precisa de login.
 3. Peça ajustes à vontade: cores, textos, fotos, seções. A IA só **lê** o seu catálogo; ela não altera produtos, pedidos nem configurações.
 4. Publique o site onde preferir (por exemplo Vercel, Netlify ou Cloudflare Pages).
-5. Na aba **Configurações** da loja, em **Origens permitidas**, cadastre o endereço publicado (só o endereço, como `https://minhaloja.vercel.app`) e salve. Sem isso o navegador bloqueia as chamadas do site à API.
+5. Na aba **Configurações** da loja, em **Endereço da loja (front externo)**, cadastre o endereço publicado (só o endereço, como `https://minhaloja.vercel.app`) e salve. Sem isso o navegador bloqueia as chamadas do site à API.
 6. Teste um pedido de ponta a ponta antes de divulgar. Com a loja em [modo de teste](/manual/pagamentos/), nenhum pagamento real é cobrado.
 
-<Callout type="warning" title="O que muda quando você cadastra a origem">
-A **primeira origem** da lista passa a ser o endereço da sua loja. A Ponteguai **deixa de exibir a loja** no próprio site: qualquer endereço da loja (`ponteguai.com.br/slug`, carrinho, finalização e acompanhamento do pedido) mostra só um aviso com o link para o seu site. Os e-mails ao comprador ganham o botão **Ir para a loja**. A loja também **não pode ter domínio personalizado** na Ponteguai: ao salvar as origens, se a loja tiver domínios, uma janela avisa **«Remover os domínios personalizados?»** e, ao confirmar em **«Remover domínios e salvar»**, os domínios são removidos e as origens salvas. Se voltar atrás, esvazie a lista de origens e a loja volta a ser exibida pela plataforma (os domínios removidos precisam ser adicionados de novo).
+<Callout type="warning" title="O que muda quando você cadastra o endereço">
+Esse endereço passa a ser o endereço da sua loja. A Ponteguai **deixa de exibir a loja** no próprio site: qualquer endereço da loja (`ponteguai.com.br/slug`, carrinho, finalização e acompanhamento do pedido) mostra só um aviso com o link para o seu site. Os e-mails ao comprador ganham o botão **Ir para a loja**. A loja também **não pode ter domínio personalizado** na Ponteguai: ao salvar, se a loja tiver domínios, uma janela avisa **«Remover os domínios personalizados?»** e, ao confirmar em **«Remover domínios e salvar»**, os domínios são removidos e o endereço salvo. Se voltar atrás, esvazie o endereço e a loja volta a ser exibida pela plataforma (os domínios removidos precisam ser adicionados de novo). Outros endereços que também devem chamar a API (um site de testes, por exemplo) ficam em **Também permitidas**, até 3.
 </Callout>
 
-Quando a loja já usa um front externo, a aba mostra só este card, com o aviso **Esta loja já usa um front externo**: o design da plataforma (**Design atual** e **Editor manual**) fica oculto, porque a plataforma não exibe a loja. Para voltar a usá-lo, esvazie as **Origens permitidas** nas Configurações.
+Quando a loja já usa um front externo, a aba mostra só este card, com o aviso **Esta loja já usa um front externo**: o design da plataforma (**Design atual** e **Editor manual**) fica oculto, porque a plataforma não exibe a loja. Para voltar a usá-lo, esvazie o **Endereço da loja (front externo)** nas Configurações.
 
 ### Cuidados
 

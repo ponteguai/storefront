@@ -34,7 +34,7 @@ Browsers may call `/v1/public/*` **per store**, from these origins only:
 
 - the store's verified **custom domains**;
 - the platform domain itself (path mode, `<platform domain>/<slug>`). Other names under the platform domain are not stores and are not allowed;
-- any `https` origin the store owner lists under the store's **allowed origins** in the dashboard (for example a frontend hosted on `https://my-shop.vercel.app`);
+- the store's **external frontend address** and up to 3 "also allowed" origins, set by the owner in the dashboard (for example a frontend hosted on `https://my-shop.vercel.app`);
 - `localhost` and `127.0.0.1`, on any port, for development.
 
 Other origins get no CORS headers and the browser blocks the call. No credentials are ever involved.

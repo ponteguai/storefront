@@ -9,7 +9,7 @@ export interface Storefront {
   mode: "custom_domain" | "path";
   customDomain: string | null;
   redirectToSlug: string | null;
-  /** The store has its own frontend (its first allowed origin): do not render the store, point visitors to this address. */
+  /** The store has its own frontend (its main address): do not render the store, point visitors to this address. */
   externalFrontendUrl: string | null;
 }
 
@@ -49,7 +49,7 @@ export interface StoreProfile {
   contactPhone: string | null;
   customDomain: string | null;
   redirectToSlug: string | null;
-  /** The store has its own frontend (its first allowed origin): do not render the store, point visitors to this address. */
+  /** The store has its own frontend (its main address): do not render the store, point visitors to this address. */
   externalFrontendUrl: string | null;
   theme: StoreTheme | null;
   /** The store's payment gateway uses a sandbox key: orders placed now are TEST orders. Show a notice and do not index the store. */

@@ -1,13 +1,13 @@
 ---
 title: Sua loja - perfil, endereço e configurações
-description: Nome, endereço (slug), logo, cor, contato, status, avisos ao comprador por e-mail e WhatsApp e origens permitidas. O que o comprador vê e como ele compra.
+description: Nome, endereço (slug), logo, cor, contato, status, avisos ao comprador por e-mail e WhatsApp e origem do front externo. O que o comprador vê e como ele compra.
 ---
 
 Cada loja tem sua própria página no painel. Abra **«Lojas»**, clique no nome da loja e use as abas:
 
 | Aba | O que tem | Quem altera |
 | --- | --- | --- |
-| **Configurações** | Identificação, logo, cor, contato, avisos por e-mail e WhatsApp, origens permitidas | Proprietário e Administrador |
+| **Configurações** | Identificação, logo, cor, contato, avisos por e-mail e WhatsApp, endereço do front externo | Proprietário e Administrador |
 | **Aparência** | Design da loja e prompt para uma loja personalizada com IA. Veja [Aparência](/manual/aparencia/) | Proprietário e Administrador |
 | **Produtos publicados** | O que aparece na loja. Veja [Catálogo](/manual/catalogo/#publicar-nas-lojas) | Proprietário, Administrador e Operador |
 | **Domínios** | Domínio próprio. Veja [Domínios](/manual/dominios/) | Proprietário e Administrador |
@@ -73,17 +73,17 @@ Como funcionam:
 - É independente do e-mail: o comprador pode receber os dois. A mensagem não aparece nas **Conversas**.
 - O texto é fixo e escrito em primeira pessoa do plural pela loja ("Recebemos seu pedido..."). Em pedidos de teste, a mensagem começa avisando que é um teste.
 
-### Origens permitidas (frontend externo)
+### Endereço da loja (frontend externo)
 
-Esta opção é para quem **hospeda a própria página da loja em outro endereço** (por exemplo, uma loja feita por uma agência ou gerada por IA e publicada na Vercel). Para que o navegador possa conversar com a loja, liste o endereço dessa página:
+Esta opção é para quem **hospeda a própria página da loja em outro endereço** (por exemplo, uma loja feita por uma agência ou gerada por IA e publicada na Vercel). Em **Integração com front externo**:
 
-1. Em **Integração com front externo**, clique em **«Adicionar origem»**.
-2. Digite só o endereço, sem caminho, por exemplo `https://minha-loja.vercel.app`.
-3. Salve. Você pode listar até 10 origens.
+1. Em **Endereço da loja (front externo)**, digite só o endereço, sem caminho, por exemplo `https://minha-loja.vercel.app`.
+2. Se a página também for aberta por outro endereço (por exemplo, um de testes), adicione-o em **Também permitidas** com **«Adicionar origem»**. Você pode listar até 3, e esse campo só aparece liberado depois que o endereço da loja estiver preenchido.
+3. Salve.
 
-A **primeira origem da lista** é o endereço da sua loja. Com ela cadastrada, a Ponteguai **deixa de exibir a loja**: qualquer endereço da loja no site da plataforma (`ponteguai.com.br/slug`, carrinho, finalização e acompanhamento do pedido) mostra apenas um aviso com o link para a sua página. Os e-mails ao comprador (confirmação do pedido, envio e reembolso) ganham o botão **Ir para a loja** com esse mesmo endereço.
+O **endereço da loja** é o principal: com ele cadastrado, a Ponteguai **deixa de exibir a loja**: qualquer endereço da loja no site da plataforma (`ponteguai.com.br/slug`, carrinho, finalização e acompanhamento do pedido) mostra apenas um aviso com o link para a sua página. Os e-mails ao comprador (confirmação do pedido, envio e reembolso) ganham o botão **Ir para a loja** com esse mesmo endereço. Os endereços de **Também permitidas** só têm permissão para conversar com a API da loja: não aparecem no aviso nem nos e-mails.
 
-Uma loja com página externa **não pode ter domínio próprio** na Ponteguai: ao salvar origens numa loja que tem domínios, uma janela pede confirmação e **remove os domínios** (os registros DNS no seu provedor não são alterados). Para adicionar um domínio depois, esvazie a lista de origens.
+Uma loja com página externa **não pode ter domínio próprio** na Ponteguai: ao salvar o endereço numa loja que tem domínios, uma janela pede confirmação e **remove os domínios** (os registros DNS no seu provedor não são alterados). Para adicionar um domínio depois, esvazie o endereço da loja (os endereços de **Também permitidas** saem junto).
 
 O endereço `localhost` já é sempre permitido (para testes), então não precisa listar. Se a loja de vocês é a que a plataforma fornece, deixe em branco.
 
