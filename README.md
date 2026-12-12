@@ -83,11 +83,9 @@ the list in sync. Build-time variables: `NEXT_PUBLIC_MCP_BASE_URL`, `NEXT_PUBLIC
 | `VERCEL` | set by the platform | Presence means "running on Vercel": trusts Vercel's client-IP headers and skips `output: "standalone"`. Do not set it yourself. |
 | `PORT`, `HOSTNAME` | server (runtime), Docker only | Standard Next.js standalone server settings; the Docker image sets `3000` and `0.0.0.0`. Meaningless on Vercel. |
 | `NODE_ENV` | runtime/build | Set by Next (`production` in the image); development relaxes the CSP for HMR. |
-| `SENTRY_DSN` | server + edge (runtime) | Optional. Sentry DSN for server-side errors. **Empty = error monitoring is a no-op** (dev, tests, CI, e2e), see "Error monitoring". |
-| `SENTRY_ENVIRONMENT` | server + edge (runtime) | Environment tag of server events. Default `NODE_ENV`. |
+| `NEXT_PUBLIC_SENTRY_DSN` | server, edge and browser, **build time** | Optional. One DSN for all three (inlined). **Empty = error monitoring is a no-op** (dev, tests, CI, e2e), see "Error monitoring". Its host is added to the CSP `connect-src`. Docker: `--build-arg`. |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | server, edge and browser, **build time** | Environment tag of the events. Default `NODE_ENV`. |
 | `SENTRY_TRACES_SAMPLE_RATE` | server + edge (runtime) | Share of server requests traced, 0-1. Default `0` (off). The browser never traces. |
-| `NEXT_PUBLIC_SENTRY_DSN` | browser, **build time** | Optional. DSN for browser errors (inlined). Its host is added to the CSP `connect-src`. Docker: `--build-arg`. |
-| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | browser, **build time** | Environment tag of browser events. Default `NODE_ENV`. |
 | `SENTRY_AUTH_TOKEN` | build time, **secret** | Optional. Uploads source maps to Sentry (org `ponteguai`, project `storefront`) and removes them from the build output. Unset = no upload, the build works the same. Never `NEXT_PUBLIC_`. |
 | `FAKE_API_PORT`, `FAKE_THEME`, `FAKE_NO_TOTAL`, `FAKE_TEST_MODE`, `FAKE_OMIT_TEST_FIELDS`, `FAKE_NO_GATEWAY` | dev tool only | Used by `scripts/fake-api.mjs` (port, saved theme `night`/`linen`, `FAKE_NO_TOTAL=1` to omit `X-Total-Count`, `FAKE_TEST_MODE=1` to start in store test mode, `FAKE_OMIT_TEST_FIELDS=1` to emulate an older API without `testMode`/`isTest`/`onlinePayments`, `FAKE_NO_GATEWAY=1` for a store without a payment gateway). Not read by the app. |
 
@@ -369,8 +367,7 @@ API and the public MCP stay on a VPS. Docker/standalone (below) remains a suppor
    | `DASHBOARD_ORIGINS` | e.g. `https://painel.ponteguai.com.br` (design-preview iframe) |
    | `IMAGE_OPTIMIZE_HOSTS` | optional, e.g. `<project-ref>.supabase.co` (build time) |
    | `FRONTEND_TRUST_TOKEN` | same secret as the API's `FRONTEND_TRUST_TOKEN`, 32+ characters; mark it *Sensitive* |
-   | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | optional, the `storefront` project's DSN (server / browser; the second is build time: **redeploy**) |
-   | `SENTRY_ENVIRONMENT`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | optional, e.g. `production` (the second is build time) |
+   | `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | optional, the `storefront` project's DSN and e.g. `production`; one value for server, edge and browser, build time: **redeploy** |
    | `SENTRY_TRACES_SAMPLE_RATE` | optional, default `0` |
    | `SENTRY_AUTH_TOKEN` | optional, build-time source map upload; mark it *Sensitive* |
 
@@ -445,7 +442,7 @@ Multi-stage (`deps` → `build` → `runner`), Node 22 Alpine, Next `output: "st
 `nextjs` on port 3000 with `NODE_ENV=production`, and has a `HEALTHCHECK` on `/api/health`. **`NEXT_PUBLIC_API_URL` is a
 build argument** (it is inlined in the bundle and the CSP, as are `NEXT_PUBLIC_SENTRY_DSN` and
 `NEXT_PUBLIC_SENTRY_ENVIRONMENT`): build one image per API origin; the runtime variables
-(`API_URL`, `PLATFORM_DOMAIN`, `DASHBOARD_ORIGINS`, `DEV_STORE_SLUG`, `SENTRY_DSN`, `SENTRY_ENVIRONMENT`,
+(`API_URL`, `PLATFORM_DOMAIN`, `DASHBOARD_ORIGINS`, `DEV_STORE_SLUG`,
 `SENTRY_TRACES_SAMPLE_RATE`) can change per container. To upload source maps, pass the token as a BuildKit secret
 (`docker build --secret id=sentry_auth_token,env=SENTRY_AUTH_TOKEN ...`), never as a build argument. The pnpm version in the
 Dockerfile (`PNPM_VERSION`) must match `packageManager` in `package.json`.

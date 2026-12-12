@@ -5,9 +5,9 @@
 # Run:    docker run -p 3000:3000 -e API_URL=http://api:3001 -e PLATFORM_DOMAIN=loja.example.com ponteguai-storefront
 #
 # NEXT_PUBLIC_API_URL is inlined into the browser bundle and the CSP at BUILD time: the image only works against the
-# API origin it was built for. NEXT_PUBLIC_SENTRY_DSN / NEXT_PUBLIC_SENTRY_ENVIRONMENT are inlined the same way (empty =
-# no browser error tracking). API_URL, PLATFORM_DOMAIN, DASHBOARD_ORIGINS, DEV_STORE_SLUG, SENTRY_DSN, SENTRY_ENVIRONMENT
-# and SENTRY_TRACES_SAMPLE_RATE are read at runtime.
+# API origin it was built for. NEXT_PUBLIC_SENTRY_DSN / NEXT_PUBLIC_SENTRY_ENVIRONMENT are inlined the same way and serve
+# the server, the edge and the browser (empty = no error tracking). API_URL, PLATFORM_DOMAIN, DASHBOARD_ORIGINS,
+# DEV_STORE_SLUG and SENTRY_TRACES_SAMPLE_RATE are read at runtime.
 
 # Keep in sync with "packageManager" in package.json
 ARG PNPM_VERSION=12.5.1
