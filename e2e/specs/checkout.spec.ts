@@ -18,9 +18,9 @@ async function goToCheckout(page: Page, slug: string, productName = 'Carregador 
   await expect(page.getByRole('complementary', { name: 'Resumo do pedido' }).getByRole('definition')).toHaveText('R$ 89,90');
 }
 
-// "Confirmar pedido" when the store takes payments online, "Fazer pedido" when it has no payment gateway
+// "Pagar R$ …" when the store takes payments online (src/lib/checkout/payment-mode.ts), "Fazer pedido" when it has no payment gateway
 function confirm(page: Page) {
-  return page.getByRole('button', { name: /^(Confirmar|Fazer) pedido$/ });
+  return page.getByRole('button', { name: /^(Fazer pedido|Pagar)/ });
 }
 
 test.describe('checkout form validation (in the browser)', () => {
@@ -129,7 +129,7 @@ test.describe('checkout against the API', () => {
   test('with a payment gateway the buyer is sent to the payment page for exactly this order', async ({ page, provision, stack }) => {
     const shop = await provision({ products: PRODUCTS, paymentsMode: 'live' });
     await goToCheckout(page, shop.slug);
-    await expect(page.getByRole('button', { name: 'Confirmar pedido' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Pagar/ })).toBeVisible();
     await fillCheckout(page);
     await confirm(page).click();
 

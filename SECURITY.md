@@ -33,7 +33,9 @@ This is the public, anonymous storefront of a multi-tenant platform. The parts t
 - **Clickjacking.** Pages deny framing (`X-Frame-Options: DENY` and CSP `frame-ancestors 'none'`). Only responses to
   `?preview=<token>` requests can be embedded, and only by `DASHBOARD_ORIGINS`.
 - **Headers.** HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy` and a CSP that limits `connect-src` to this
-  origin and the API origin (see `src/lib/security/`).
+  origin, the API origin and, when error monitoring is on, the Sentry ingest origin (see `src/lib/security/`).
+- **Error monitoring is scrubbed.** Sentry events carry no cookies, headers other than a short allowlist, bodies, query
+  strings, user data or session replay, and order tokens are masked in URLs (see `src/lib/observability/`).
 
 Out of scope: vulnerabilities in the platform API or the dashboard (report them to those projects), and findings that
 need a compromised browser or a malicious store owner acting inside their own store's documented capabilities.

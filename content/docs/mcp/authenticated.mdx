@@ -141,8 +141,8 @@ Companies are rows in the platform's database, not Clerk organizations, so the t
 | `get_order_request` | One request | `read` | read | R I U |
 | `list_carriers` | Carrier codes and tracking-code examples | `read` | read | R I |
 | `preview_theme` | A signed 30-minute link that shows an **unsaved** design on the storefront (nothing is saved) | `stores:manage` | read | R I |
-| `create_product` | Create an active product (it still has to be published in a store from the dashboard to be sold there; a duplicate SKU is a `conflict`) | `catalog:write` | write | |
-| `update_product` | Change product fields | `catalog:write` | write | I |
+| `create_product` | Create an active product (it still has to be published in a store from the dashboard to be sold there; a duplicate SKU is a `conflict`; `sku` may be omitted and is then generated). Its `imageUrls`, in order, are also the photos the store's WhatsApp agent sends a buyer who asks for them: all of them, grouped by product, the first with name and price | `catalog:write` | write | |
+| `update_product` | Change product fields (reordering `imageUrls` changes the photo the WhatsApp agent sends first) | `catalog:write` | write | I |
 | `set_product_active` | Deactivate or activate a product (**no hard delete**) | `catalog:write` | write | I |
 | `update_order_status` | Mark `paid` (manual) or `cancelled` (irreversible); the status machine decides | `orders:write` | write | D I |
 | `create_shipment` | Allocate order items to a shipment | `shipments:write` | write | U |

@@ -83,11 +83,32 @@ the list in sync. Build-time variables: `NEXT_PUBLIC_MCP_BASE_URL`, `NEXT_PUBLIC
 | `VERCEL` | set by the platform | Presence means "running on Vercel": trusts Vercel's client-IP headers and skips `output: "standalone"`. Do not set it yourself. |
 | `PORT`, `HOSTNAME` | server (runtime), Docker only | Standard Next.js standalone server settings; the Docker image sets `3000` and `0.0.0.0`. Meaningless on Vercel. |
 | `NODE_ENV` | runtime/build | Set by Next (`production` in the image); development relaxes the CSP for HMR. |
+| `NEXT_PUBLIC_SENTRY_DSN` | server, edge and browser, **build time** | Optional. One DSN for all three (inlined). **Empty = error monitoring is a no-op** (dev, tests, CI, e2e), see "Error monitoring". Its host is added to the CSP `connect-src`. Docker: `--build-arg`. |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | server, edge and browser, **build time** | Environment tag of the events. Default `NODE_ENV`. |
+| `SENTRY_TRACES_SAMPLE_RATE` | server + edge (runtime) | Share of server requests traced, 0-1. Default `0` (off). The browser never traces. |
+| `SENTRY_AUTH_TOKEN` | build time, **secret** | Optional. Uploads source maps to Sentry (org `ponteguai`, project `storefront`) and removes them from the build output. Unset = no upload, the build works the same. Never `NEXT_PUBLIC_`. |
 | `FAKE_API_PORT`, `FAKE_THEME`, `FAKE_NO_TOTAL`, `FAKE_TEST_MODE`, `FAKE_OMIT_TEST_FIELDS`, `FAKE_NO_GATEWAY` | dev tool only | Used by `scripts/fake-api.mjs` (port, saved theme `night`/`linen`, `FAKE_NO_TOTAL=1` to omit `X-Total-Count`, `FAKE_TEST_MODE=1` to start in store test mode, `FAKE_OMIT_TEST_FIELDS=1` to emulate an older API without `testMode`/`isTest`/`onlinePayments`, `FAKE_NO_GATEWAY=1` for a store without a payment gateway). Not read by the app. |
 
-`NEXT_PUBLIC_API_URL` and `IMAGE_OPTIMIZE_HOSTS` are inlined at **build time**: in Docker they are `--build-arg`s, and the
-image only works against the API origin it was built for. `NEXT_PUBLIC_API_URL` must also be set for `pnpm start`
-(the CSP header is computed from it). Every variable is listed in `.env.example`.
+`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT` and `IMAGE_OPTIMIZE_HOSTS` are inlined at **build time**: in Docker they are `--build-arg`s, and the
+image only works against the API origin it was built for. `NEXT_PUBLIC_API_URL` (and `NEXT_PUBLIC_SENTRY_DSN`, if used) must also be set for `pnpm start`
+(the CSP header is computed from them). Every variable is listed in `.env.example`.
+
+### Error monitoring (Sentry)
+
+`@sentry/nextjs` reports **unexpected** errors only: server (`sentry.server.config.ts`, `onRequestError` in
+`src/instrumentation.ts`), edge (`sentry.edge.config.ts`) and browser (`src/instrumentation-client.ts`, plus
+`global-error.tsx`, `error.tsx` and `s/[slug]/error.tsx`). With an empty DSN nothing is initialised. The release is the
+`version` of `package.json` on both sides. There is no tunnel route: the browser talks to Sentry directly, so its ingest
+host (derived from `NEXT_PUBLIC_SENTRY_DSN`, never hard-coded) is allowed in the CSP `connect-src`.
+
+- **Not reported** (`src/lib/observability/report-filter.ts`): Next.js `redirect()`/`notFound()` control flow, aborted
+  requests, `ApiError` 4xx, and (browser only) requests that got no answer.
+- **Privacy / LGPD** (`src/lib/observability/scrub.ts`, applied to events, transactions, spans and breadcrumbs):
+  `sendDefaultPii: false`, no session replay, no user; cookies, request bodies, query strings and every header except
+  `user-agent`, `content-type` and `x-request-id` are dropped (so `X-Frontend-Token`, whose value is also blanked
+  wherever it appears, never leaves the server); the order token is masked in URLs, breadcrumbs, spans and transaction
+  names (`/pedido/[token]`); e-mails, bearer values and long opaque ids are masked; console breadcrumbs are dropped.
+- Release/source maps: the build uploads them only when `SENTRY_AUTH_TOKEN` is set (CI and local builds do not).
 
 ## Host resolution (`src/proxy.ts`)
 
@@ -205,7 +226,7 @@ whether a next page exists when there is no total.
   `checkoutUrl`, or to `/pedido/<token>` with an explanation when `paymentIssue` is `not_available`/`gateway_error`
   (or when the token could not be saved on this device).
 - **Stores without a payment gateway** (`onlinePayments: false` on the profile, the checkout answer and the order page; a
-  missing field, as from an older API, means `true`): the button reads “Fazer pedido” instead of “Confirmar pedido”, there is
+  missing field, as from an older API, means `true`): the button reads “Fazer pedido” instead of “Pagar R$ …” (the quoted total), there is
   never a payment redirect, the buyer lands on `/pedido/<token>?aviso=em-verificacao` (“Pedido recebido — em verificação”,
   with the tracking link), and the order page shows a `pending_payment` order as “Em verificação” with no “Pagar agora”.
   Fake API: `FAKE_NO_GATEWAY=1`.
@@ -238,7 +259,7 @@ working. Copy and colors live in `lib/test-mode.ts`, the components in `componen
   (like the preview banner, independent of the store theme, ≈ 10:1). It sits at the top of the page, **outside** the sticky
   header, so it scrolls away instead of eating the viewport on phones; with `?preview=` it stacks above the sticky preview
   banner + header.
-- **Checkout:** above "Confirmar pedido", "Este é um pedido de teste. Use os dados de pagamento de teste informados pela loja."
+- **Checkout:** above the "Pagar R$ …" button, "Este é um pedido de teste. Use os dados de pagamento de teste informados pela loja."
   The storefront collects no card data: payment happens on the gateway's page.
 - **Order page:** a prominent "Pedido de teste" section when the order's `isTest` is true, **even if the store is live again**
   (the order keeps its mode). The profile's `testMode` is cached up to 60 s, so the banner can lag a mode change by that long.
@@ -299,7 +320,8 @@ Try it locally: `FAKE_THEME=night node scripts/fake-api.mjs` serves a saved dark
 
 - Headers (`next.config.ts` -> `src/lib/security/headers.ts`, tested): `Strict-Transport-Security`,
   `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` (camera, microphone, geolocation, usb off),
-  `X-Permitted-Cross-Domain-Policies: none`, and a CSP (`default-src 'self'`, `connect-src 'self' <API origin>`,
+  `X-Permitted-Cross-Domain-Policies: none`, and a CSP (`default-src 'self'`, `connect-src 'self' <API origin>` plus the
+  Sentry ingest origin when `NEXT_PUBLIC_SENTRY_DSN` is set,
   `img-src 'self' data: blob: https:`, `object-src 'none'`, `base-uri`/`form-action 'self'`, `frame-ancestors 'none'`)
   plus `X-Frame-Options: DENY`. `img-src` allows any https host because tenants' images are arbitrary https URLs
   (`IMAGE_OPTIMIZE_HOSTS` only controls which hosts use the optimizer). **Clickjacking exception:** the two framing
@@ -345,6 +367,9 @@ API and the public MCP stay on a VPS. Docker/standalone (below) remains a suppor
    | `DASHBOARD_ORIGINS` | e.g. `https://painel.ponteguai.com.br` (design-preview iframe) |
    | `IMAGE_OPTIMIZE_HOSTS` | optional, e.g. `<project-ref>.supabase.co` (build time) |
    | `FRONTEND_TRUST_TOKEN` | same secret as the API's `FRONTEND_TRUST_TOKEN`, 32+ characters; mark it *Sensitive* |
+   | `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | optional, the `storefront` project's DSN and e.g. `production`; one value for server, edge and browser, build time: **redeploy** |
+   | `SENTRY_TRACES_SAMPLE_RATE` | optional, default `0` |
+   | `SENTRY_AUTH_TOKEN` | optional, build-time source map upload; mark it *Sensitive* |
 
    Do not set `VERCEL`, `PORT` or `HOSTNAME`. `TRUST_FORWARDED_FOR` is not needed on Vercel.
 3. **Domains.** Add the platform apex `ponteguai.com.br` and `www.ponteguai.com.br` to the project (Settings → Domains).
@@ -415,8 +440,11 @@ docker run -p 3000:3000 -e API_URL=http://api:3001 -e PLATFORM_DOMAIN=loja.examp
 
 Multi-stage (`deps` → `build` → `runner`), Node 22 Alpine, Next `output: "standalone"`, runs as the non-root user
 `nextjs` on port 3000 with `NODE_ENV=production`, and has a `HEALTHCHECK` on `/api/health`. **`NEXT_PUBLIC_API_URL` is a
-build argument** (it is inlined in the bundle and the CSP): build one image per API origin; the runtime variables
-(`API_URL`, `PLATFORM_DOMAIN`, `DASHBOARD_ORIGINS`, `DEV_STORE_SLUG`) can change per container. The pnpm version in the
+build argument** (it is inlined in the bundle and the CSP, as are `NEXT_PUBLIC_SENTRY_DSN` and
+`NEXT_PUBLIC_SENTRY_ENVIRONMENT`): build one image per API origin; the runtime variables
+(`API_URL`, `PLATFORM_DOMAIN`, `DASHBOARD_ORIGINS`, `DEV_STORE_SLUG`,
+`SENTRY_TRACES_SAMPLE_RATE`) can change per container. To upload source maps, pass the token as a BuildKit secret
+(`docker build --secret id=sentry_auth_token,env=SENTRY_AUTH_TOKEN ...`), never as a build argument. The pnpm version in the
 Dockerfile (`PNPM_VERSION`) must match `packageManager` in `package.json`.
 
 ## CI
@@ -430,7 +458,7 @@ cancel-in-progress, `contents: read` only):
 - **e2e:** checks this repository and `ponteguai-api` out side by side (secret `REPOS_TOKEN`: read access to the API repository), starts the
   API backend and runs the Playwright suite in `e2e/` against `next dev` (see [End-to-end](#end-to-end-playwright)).
 
-`codeql.yml` runs CodeQL (`security-extended`) on pushes, pull requests and weekly; `dependabot.yml` updates npm
+`codeql.yml` runs CodeQL (`security-extended`) on pushes and pull requests to `dev` only (results in the job summary and the `codeql-results` artifact: uploading to the Security tab needs GitHub Code Security on a private repository); `dependabot.yml` updates npm
 (minor/patch grouped), GitHub Actions and Docker weekly. Locally, `pnpm-workspace.yaml` sets `pmOnFail: ignore` so pnpm
 does not try to download the pinned version from a user-level registry that may be unreachable.
 

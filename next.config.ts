@@ -1,5 +1,7 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
-import { apiOriginFrom } from "./src/lib/security/csp";
+import pkg from "./package.json";
+import { apiOriginFrom, sentryOriginFromDsn } from "./src/lib/security/csp";
 import { buildHeaderRules } from "./src/lib/security/headers";
 
 const isDev = process.env.NODE_ENV !== "production";
@@ -13,6 +15,13 @@ try {
 }
 if (!isDev && !process.env.NEXT_PUBLIC_API_URL) {
   console.warn("NEXT_PUBLIC_API_URL is not set: browsers will try to reach the API at http://localhost:3001.");
+}
+
+// Ingest origin of the browser error tracker, allowed in the CSP `connect-src`. Empty DSN = error tracking off.
+const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN?.trim();
+const sentryOrigin = sentryOriginFromDsn(sentryDsn);
+if (sentryDsn && !sentryOrigin) {
+  console.warn("NEXT_PUBLIC_SENTRY_DSN is not a valid URL: browser error tracking is disabled.");
 }
 
 // Hostnames served through the next/image optimizer (e.g. your CDN). Everything else is rendered unoptimized.
@@ -29,14 +38,26 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   env: {
     SF_IMAGE_HOSTS: imageHosts.join(","),
+    // Same release on the server and in the browser: the version of package.json
+    NEXT_PUBLIC_SENTRY_RELEASE: pkg.version,
   },
   images: {
     remotePatterns: imageHosts.map((hostname) => ({ protocol: "https" as const, hostname })),
     formats: ["image/avif", "image/webp"],
   },
   async headers() {
-    return buildHeaderRules({ apiOrigin, dev: isDev });
+    return buildHeaderRules({ apiOrigin, dev: isDev, sentryOrigin });
   },
 };
 
-export default nextConfig;
+// Silent, no telemetry, no tunnel route. Source maps are uploaded (and removed from the build output) only when
+// SENTRY_AUTH_TOKEN is set; without it the build works the same and nothing is sent to Sentry.
+export default withSentryConfig(nextConfig, {
+  org: "ponteguai",
+  project: "storefront",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: true,
+  telemetry: false,
+  release: { name: pkg.version },
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN, deleteSourcemapsAfterUpload: true },
+});

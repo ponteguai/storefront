@@ -9,7 +9,7 @@ export interface HeaderRule {
 export const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), usb=(), payment=(self)";
 
 /** Header rules for next.config.ts, in application order (later rules win for the same header). */
-export function buildHeaderRules({ apiOrigin, dev }: { apiOrigin: string; dev: boolean }): HeaderRule[] {
+export function buildHeaderRules({ apiOrigin, dev, sentryOrigin }: { apiOrigin: string; dev: boolean; sentryOrigin?: string | null }): HeaderRule[] {
   return [
     {
       source: "/:path*",
@@ -27,7 +27,7 @@ export function buildHeaderRules({ apiOrigin, dev }: { apiOrigin: string; dev: b
       source: "/:path*",
       missing: [{ type: "query", key: "preview" }],
       headers: [
-        { key: "Content-Security-Policy", value: buildCsp({ apiOrigin, dev }) },
+        { key: "Content-Security-Policy", value: buildCsp({ apiOrigin, dev, sentryOrigin }) },
         { key: "X-Frame-Options", value: "DENY" },
       ],
     },
@@ -51,13 +51,15 @@ export function previewResponseHeaders({
   apiOrigin,
   dev,
   dashboardOrigins,
+  sentryOrigin,
 }: {
   apiOrigin: string;
   dev: boolean;
   dashboardOrigins: string | undefined | null;
+  sentryOrigin?: string | null;
 }): Record<string, string> {
   return {
-    "content-security-policy": buildCsp({ apiOrigin, dev, frameAncestors: previewFrameAncestors(dashboardOrigins) }),
+    "content-security-policy": buildCsp({ apiOrigin, dev, frameAncestors: previewFrameAncestors(dashboardOrigins), sentryOrigin }),
     "cache-control": "no-store",
     "x-robots-tag": "noindex, nofollow",
   };

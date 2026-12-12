@@ -36,9 +36,24 @@ export interface CspOptions {
   dev: boolean;
   /** Default `'none'`: nobody may frame the page. */
   frameAncestors?: string;
+  /** Ingest origin of the browser error tracker (see `sentryOriginFromDsn`); omitted when error tracking is off. */
+  sentryOrigin?: string | null;
 }
 
-export function buildCsp({ apiOrigin, dev, frameAncestors = "'none'" }: CspOptions): string {
+/** The ingest origin events are sent to (`https://o1.ingest.sentry.io`), taken from the DSN. Null when empty or invalid. */
+export function sentryOriginFromDsn(dsn: string | undefined | null): string | null {
+  const value = dsn?.trim();
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+export function buildCsp({ apiOrigin, dev, frameAncestors = "'none'", sentryOrigin }: CspOptions): string {
+  const connectOrigins = [apiOrigin, ...(sentryOrigin && sentryOrigin !== apiOrigin ? [sentryOrigin] : [])];
   return [
     "default-src 'self'",
     // Next.js hydration needs inline scripts; there is no third-party script anywhere
@@ -47,7 +62,7 @@ export function buildCsp({ apiOrigin, dev, frameAncestors = "'none'" }: CspOptio
     // Product images and logos are arbitrary https URLs chosen by each store
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' ${apiOrigin}${dev ? " ws: wss:" : ""}`,
+    `connect-src 'self' ${connectOrigins.join(" ")}${dev ? " ws: wss:" : ""}`,
     `frame-ancestors ${frameAncestors}`,
     "base-uri 'self'",
     "form-action 'self'",

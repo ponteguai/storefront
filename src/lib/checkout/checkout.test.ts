@@ -196,10 +196,12 @@ describe("validateCheckoutForm", () => {
 describe("payment mode (store with or without a payment gateway)", () => {
   const PAY = "https://pagamento.example.com/pay/1";
 
-  it("labels the button 'Fazer pedido' without a gateway and keeps 'Confirmar pedido' with one", () => {
-    expect(checkoutCopy(false).submit).toBe("Fazer pedido");
-    expect(checkoutCopy(false).footnote).not.toMatch(/pagamento, quando/);
-    expect(checkoutCopy(true).submit).toBe("Confirmar pedido");
+  it("labels the button 'Fazer pedido' without a gateway and 'Pagar R$ …' (the quoted total) with one", () => {
+    expect(checkoutCopy(false, 12_990).submit).toBe("Fazer pedido");
+    expect(checkoutCopy(false).footnote).toMatch(/combinar o pagamento/);
+    expect(checkoutCopy(true, 12_990).submit).toMatch(/^Pagar R\$\s129,90$/);
+    expect(checkoutCopy(true).submit).toBe("Pagar");
+    expect(checkoutCopy(true).footnote).toMatch(/ambiente seguro de pagamento/);
   });
 
   it("never sends the buyer to a payment page without a gateway", () => {
