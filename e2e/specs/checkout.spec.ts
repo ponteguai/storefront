@@ -18,9 +18,9 @@ async function goToCheckout(page: Page, slug: string, productName = 'Carregador 
   await expect(page.getByRole('complementary', { name: 'Resumo do pedido' }).getByRole('definition')).toHaveText('R$ 89,90');
 }
 
-// "Pagar R$ …" when the store takes payments online, "Fazer pedido" when it has no payment gateway
+// "Pagar R$ …" when the store takes payments online (src/lib/checkout/payment-mode.ts), "Fazer pedido" when it has no payment gateway
 function confirm(page: Page) {
-  return page.getByRole('button', { name: /^(Confirmar|Fazer) pedido$/ });
+  return page.getByRole('button', { name: /^(Fazer pedido|Pagar)/ });
 }
 
 test.describe('checkout form validation (in the browser)', () => {
