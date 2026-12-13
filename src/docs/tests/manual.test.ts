@@ -84,6 +84,7 @@ describe("manual: internal links and anchors", () => {
   const withoutSlash = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname);
   const manualAnchors = new Map(manual.map((doc) => [`/manual/${slugOf(doc)}`, extractHeadings(doc.body).map((heading) => heading.id)]));
   const docAnchors = new Map(docs.map((doc) => [`/docs/${slugOf(doc)}`, extractHeadings(doc.body).map((heading) => heading.id)]));
+  const LEGAL_ROUTES = new Set(["/privacidade", "/termos"]);
 
   it("resolve to an existing page and heading", () => {
     const broken: string[] = [];
@@ -94,7 +95,7 @@ describe("manual: internal links and anchors", () => {
         const [rawPath, hash] = match[1]!.split("#") as [string, string | undefined];
         const pathname = withoutSlash(rawPath);
         const anchors = pathname === "/manual" ? [] : (manualAnchors.get(pathname) ?? docAnchors.get(pathname));
-        const known = pathname === "/manual" || pathname === "/docs" || pathname === "/reference/public" || anchors !== undefined;
+        const known = pathname === "/manual" || pathname === "/docs" || pathname === "/reference/public" || LEGAL_ROUTES.has(pathname) || anchors !== undefined;
         if (!known || (hash && anchors && !anchors.includes(hash))) broken.push(`${slugOf(doc)}: ${match[1]}`);
       }
     }

@@ -39,7 +39,7 @@ import { useQuote } from "./use-quote";
 
 
 export function CheckoutView() {
-  const { slug, href, testMode, onlinePayments } = useStore();
+  const { slug, href, testMode, onlinePayments, privacyHref } = useStore();
   const router = useRouter();
   const cart = useCart();
   const { state, notice, reload } = useQuote(cart.items, cart.removeMany);
@@ -290,6 +290,13 @@ export function CheckoutView() {
           )}
         </Button>
         <p className="text-center text-xs text-gray-600">{copy.footnote}</p>
+        <p className="text-center text-xs text-gray-600" data-legal="checkout-privacy">
+          Ao finalizar, você concorda com a{" "}
+          <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-text underline">
+            Política de Privacidade<span className="sr-only"> (abre em uma nova aba)</span>
+          </a>
+          .
+        </p>
       </form>
 
       <aside aria-labelledby="checkout-resumo" className="h-fit rounded-xl border border-gray-200 bg-white p-4 lg:sticky lg:top-20">

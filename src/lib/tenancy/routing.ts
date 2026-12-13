@@ -17,7 +17,7 @@ export type RouteDecision =
   | { type: "redirect"; location: string }
   /** The bare platform host: robots.txt of the platform itself. */
   | { type: "platform-robots" }
-  /** The public documentation site at the root of the platform host: its landing page `/` and `DOCS_SEGMENTS` (`/docs/...`, `/manual/...`). */
+  /** The public documentation site at the root of the platform host: its landing page `/` and `DOCS_SEGMENTS` (`/docs/...`, `/manual/...`, `/privacidade`, `/termos`). */
   | { type: "docs" }
   | { type: "not-found" }
   /** The store has its own frontend: nothing of it is rendered here, the visitor gets a notice pointing to `url`. */

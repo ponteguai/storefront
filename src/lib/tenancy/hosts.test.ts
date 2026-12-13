@@ -9,8 +9,8 @@ describe("parseSlug", () => {
   it("reserves every slug the API reserves (keep in sync with the API's RESERVED_SLUGS)", () => {
     const apiList = [
       "about", "account", "admin", "api", "app", "assets", "auth", "billing", "blog", "cart", "cdn", "checkout", "dashboard",
-      "docs", "health", "help", "internal", "login", "logout", "mail", "manual", "mcp", "metrics", "oauth", "openapi", "pricing", "privacy",
-      "public", "reference", "register", "settings", "signup", "static", "status", "support", "terms", "webhook", "webhooks", "www", "_next",
+      "docs", "health", "help", "internal", "login", "logout", "mail", "manual", "mcp", "metrics", "oauth", "openapi", "pricing", "privacidade", "privacy",
+      "public", "reference", "register", "settings", "signup", "static", "status", "support", "termos", "terms", "webhook", "webhooks", "www", "_next",
     ];
     for (const slug of apiList) {
       expect(RESERVED_SLUGS.has(slug), slug).toBe(true);

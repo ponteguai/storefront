@@ -9,15 +9,17 @@ export interface TenancyConfig {
 export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "about", "account", "admin", "api", "app", "assets", "auth", "billing", "blog",   "cart", "cdn",
   "checkout", "dashboard", "docs", "health", "help", "internal", "login", "logout", "mail", "manual", "mcp",
-  "metrics", "oauth", "openapi", "pricing", "privacy", "public", "reference", "register", "settings", "signup", "static",
-  "status", "support", "terms", "webhook", "webhooks", "www", "_next",
+  "metrics", "oauth", "openapi", "pricing", "privacidade", "privacy", "public", "reference", "register", "settings", "signup", "static",
+  "status", "support", "termos", "terms", "webhook", "webhooks", "www", "_next",
 ]);
 
 /**
  * First path segments of the public documentation site served at the root of the platform host (`/` is its landing page).
  * Every one of them is a reserved slug, so no store can be named like a documentation page.
  */
-export const DOCS_SEGMENTS: ReadonlySet<string> = new Set(["docs", "manual", "reference", "openapi", "search-index.json", "sitemap.xml", "icon.svg"]);
+export const DOCS_SEGMENTS: ReadonlySet<string> = new Set([
+  "docs", "manual", "reference", "openapi", "privacidade", "termos", "search-index.json", "sitemap.xml", "icon.svg",
+]);
 
 /** Next serves the docs icon at a content-hashed URL (`/icon-<hash>.svg`), which can never be a store slug either. */
 const DOCS_ICON_RE = /^icon-[a-z0-9]{4,}\.svg$/;

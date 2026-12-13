@@ -12,15 +12,17 @@ interface StoreClientContext extends StoreContext {
   testMode: boolean;
   /** False when the store has no payment gateway (an older API omits the field: true). */
   onlinePayments: boolean;
+  /** Platform privacy policy: absolute on a custom domain, where the store owns the whole host. */
+  privacyHref: string;
 }
 
 const Ctx = createContext<StoreClientContext | null>(null);
 
 export function StoreProvider({ value, children }: { value: StoreClientContext; children: React.ReactNode }) {
-  const { slug, mode, preview, name, contactPhone, contactEmail, testMode, onlinePayments } = value;
+  const { slug, mode, preview, name, contactPhone, contactEmail, testMode, onlinePayments, privacyHref } = value;
   const memo = useMemo(
-    () => ({ slug, mode, preview, name, contactPhone, contactEmail, testMode, onlinePayments }),
-    [slug, mode, preview, name, contactPhone, contactEmail, testMode, onlinePayments],
+    () => ({ slug, mode, preview, name, contactPhone, contactEmail, testMode, onlinePayments, privacyHref }),
+    [slug, mode, preview, name, contactPhone, contactEmail, testMode, onlinePayments, privacyHref],
   );
   return <Ctx.Provider value={memo}>{children}</Ctx.Provider>;
 }

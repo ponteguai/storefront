@@ -52,7 +52,7 @@ In path mode every URL gets the `/{slug}` prefix (`/acme/carrinho`). Internally 
 The platform's public documentation lives in this repository (it used to be the separate `ponteguai-docs`): developer guides for
 storefront builders and AI assistants, the pt-BR **Manual do lojista** for store owners and the public API reference.
 It is served at the **root of the platform host** (`https://<PLATFORM_DOMAIN>/`, `/docs`, `/manual`, `/reference/public`,
-`/openapi/public.json`, `/search-index.json`, `/sitemap.xml`); a custom domain never serves it (there `/` and `/docs` belong to the store).
+`/openapi/public.json`, `/search-index.json`, `/sitemap.xml`) and the legal pages `/privacidade` and `/termos`; a custom domain never serves it (there `/` and `/docs` belong to the store).
 
 | Where | What |
 | --- | --- |
@@ -62,11 +62,21 @@ It is served at the **root of the platform host** (`https://<PLATFORM_DOMAIN>/`,
 | `docs-internal/` | Markdown for the team (dashboard API, admin API, audit log, architecture): **not published**, read on GitHub |
 | `scripts/docs/` | `pnpm docs:sync-specs` (copy `openapi/*.json` from `..\ponteguai-api`), `docs:check-specs`, `docs:check-labels` |
 
-The pages are prerendered at build time. The reserved first segments (`docs`, `manual`, `reference`, `openapi`) are
+The pages are prerendered at build time. The reserved first segments (`docs`, `manual`, `reference`, `openapi`, `privacidade`, `termos`) are
 also reserved store slugs, here (`src/lib/tenancy/hosts.ts`, `DOCS_SEGMENTS`) and in the API; a test keeps the route folders and
 the list in sync. Build-time variables: `NEXT_PUBLIC_MCP_BASE_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SECURITY_CONTACT_URL`
 (and `NEXT_PUBLIC_API_URL`, shared with the storefront). How accuracy is enforced (guides vs specs, samples, links, labels) is in
 [src/docs/README.md](src/docs/README.md).
+
+### Privacy policy and terms of use
+
+`/privacidade` (Política de Privacidade) and `/termos` (Termos de Uso) are pt-BR pages of the same documentation site: LGPD-oriented
+templates **meant to be reviewed by a lawyer** before launch (`src/docs/legal/`; bump `LEGAL_LAST_UPDATED` in `src/lib/legal/config.ts`
+with every edit of the texts). They are in the sitemap, indexable, and, like the docs, only served on the platform host: a custom domain
+never serves them (the path belongs to the store). The company identity is not hard-coded: `LEGAL_COMPANY_NAME`, `LEGAL_COMPANY_CNPJ`,
+`LEGAL_COMPANY_ADDRESS`, `LEGAL_PRIVACY_EMAIL` and `LEGAL_JURISDICTION` (see Environment) are read **at request time**, which is why the two
+pages are rendered on demand instead of prerendered. Store pages link to the platform policy (footer, and under the checkout button): relative
+in path mode, `https://<PLATFORM_DOMAIN>/privacidade` on a custom domain.
 
 ## Environment
 
@@ -78,6 +88,10 @@ the list in sync. Build-time variables: `NEXT_PUBLIC_MCP_BASE_URL`, `NEXT_PUBLIC
 | `DEV_STORE_SLUG` | server (runtime) | Development only: pins one store to localhost / IP hosts. |
 | `IMAGE_OPTIMIZE_HOSTS` | build time | Optional comma-separated image hostnames served through `next/image` optimization. |
 | `DASHBOARD_ORIGINS` | server (runtime) | Optional comma-separated origins (`https://painel.example.com`) allowed to embed **design previews** in an iframe. |
+| `LEGAL_COMPANY_NAME` | server (runtime) | Company that operates the platform, named in the privacy policy and the terms (`/privacidade`, `/termos`). Default `Ponteguai`. |
+| `LEGAL_COMPANY_CNPJ`, `LEGAL_COMPANY_ADDRESS` | server (runtime) | Optional. Shown next to the company name only when set. |
+| `LEGAL_PRIVACY_EMAIL` | server (runtime) | Privacy contact (Encarregado) and contact of the terms, shown as a `mailto:` link. Unset or not an e-mail address: the pages say the contact is the one indicated in the dashboard and on the site. **Set it before going live.** |
+| `LEGAL_JURISDICTION` | server (runtime) | Court clause of the terms ("Fica eleito o ..."). Default `foro da comarca da sede da empresa`. |
 | `FRONTEND_TRUST_TOKEN` | server (runtime), **secret** | Same value as the API's `FRONTEND_TRUST_TOKEN`. Sent as `X-Frontend-Token` on every server-side API call (generous shared bucket), plus `X-Client-Ip` on per-buyer dynamic calls, see "Trusted frontend headers". Never `NEXT_PUBLIC_`. |
 | `TRUST_FORWARDED_FOR` | server (runtime) | Self-hosting only: `true` when a proxy in front **overwrites** `X-Forwarded-For`. Ignored on Vercel. |
 | `VERCEL` | set by the platform | Presence means "running on Vercel": trusts Vercel's client-IP headers and skips `output: "standalone"`. Do not set it yourself. |
@@ -365,6 +379,7 @@ API and the public MCP stay on a VPS. Docker/standalone (below) remains a suppor
    | `NEXT_PUBLIC_API_URL` | the same URL (build time: **redeploy** after changing it) |
    | `PLATFORM_DOMAIN` | `ponteguai.com.br` (must equal the API's `PLATFORM_DOMAIN`) |
    | `DASHBOARD_ORIGINS` | e.g. `https://painel.ponteguai.com.br` (design-preview iframe) |
+   | `LEGAL_PRIVACY_EMAIL` | the privacy contact shown on `/privacidade` and `/termos`; optionally `LEGAL_COMPANY_NAME`, `LEGAL_COMPANY_CNPJ`, `LEGAL_COMPANY_ADDRESS`, `LEGAL_JURISDICTION` (runtime) |
    | `IMAGE_OPTIMIZE_HOSTS` | optional, e.g. `<project-ref>.supabase.co` (build time) |
    | `FRONTEND_TRUST_TOKEN` | same secret as the API's `FRONTEND_TRUST_TOKEN`, 32+ characters; mark it *Sensitive* |
    | `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | optional, the `storefront` project's DSN and e.g. `production`; one value for server, edge and browser, build time: **redeploy** |

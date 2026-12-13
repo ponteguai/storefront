@@ -150,7 +150,7 @@ describe("internal links", () => {
     ...docs.map((doc) => [`/docs/${slugOf(doc)}`, extractHeadings(doc.body).map((heading) => heading.id)] as [string, string[]]),
     ...loadManual().map((doc) => [`/manual/${slugOf(doc)}`, extractHeadings(doc.body).map((heading) => heading.id)] as [string, string[]]),
   ]);
-  const staticRoutes = new Set(["/", "/docs", "/manual", "/reference/public"]);
+  const staticRoutes = new Set(["/", "/docs", "/manual", "/reference/public", "/privacidade", "/termos"]);
 
   it("resolve to a page, an anchor that exists, or a known route", () => {
     const broken: string[] = [];

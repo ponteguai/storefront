@@ -33,17 +33,18 @@ describe("path mode (platform host)", () => {
 
   it("serves the documentation site at the platform root and under its reserved segments, never a store", async () => {
     const resolve = resolver(store());
-    for (const path of ["/", "/docs", "/docs/", "/docs/public-api/overview/", "/manual/pedidos", "/reference/public", "/openapi/public.json", "/search-index.json", "/sitemap.xml", "/icon.svg", "/icon-12djat.svg"]) {
+    for (const path of ["/", "/docs", "/docs/", "/docs/public-api/overview/", "/manual/pedidos", "/reference/public", "/openapi/public.json", "/search-index.json", "/sitemap.xml", "/icon.svg", "/icon-12djat.svg", "/privacidade", "/termos", "/termos/"]) {
       expect(await decideRoute(req("loja.example.com", path), prod, resolve), path).toEqual({ type: "docs" });
       expect(await decideRoute(req("www.loja.example.com", path), prod, resolve), path).toEqual({ type: "docs" });
     }
     expect(await decideRoute(req("localhost:3002", "/docs/x"), dev, resolve)).toEqual({ type: "docs" });
+    expect(await decideRoute(req("localhost:3002", "/privacidade"), dev, resolve)).toEqual({ type: "docs" });
     expect(resolve).not.toHaveBeenCalled();
   });
 
-  it("does not serve the documentation on a custom domain or in a pinned development host: those paths belong to the store", async () => {
+  it("does not serve the documentation or the legal pages on a custom domain or in a pinned development host: those paths belong to the store", async () => {
     const resolve = resolver(store({ mode: "custom_domain" }));
-    for (const path of ["/", "/docs", "/manual/x"]) {
+    for (const path of ["/", "/docs", "/manual/x", "/privacidade", "/termos"]) {
       expect(await decideRoute(req("minhaloja.com.br", path), prod, resolve), path).toMatchObject({ type: "rewrite", mode: "custom_domain" });
       expect(await decideRoute(req("localhost:3002", path), devPinned, resolve), path).toMatchObject({ type: "rewrite", mode: "custom_domain" });
     }
