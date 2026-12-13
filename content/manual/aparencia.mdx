@@ -26,6 +26,10 @@ Para descartar o design personalizado, clique em **«Voltar ao padrão»** e con
 A pré-visualização depende de configurações da sua instalação (o endereço da vitrine e a autorização para exibi-la dentro do painel). Se a tela avisar que falta configurar, ou se o quadro ficar em branco, fale com quem administra a plataforma. O restante do painel funciona normalmente.
 </Callout>
 
+## Domínio próprio
+
+Com o design da plataforma, a loja pode ter um **domínio próprio** (por exemplo `www.minhamarca.com.br`). A seção **Domínio próprio** da aba **Aparência** fica fechada enquanto a loja não tem domínio: clique no título para abri-la. O passo a passo está em [Domínios](/manual/dominios/). Uma loja com front externo não tem domínio próprio, e esta seção some.
+
 ## Quer uma loja mais personalizada?
 
 Se o editor manual não basta, o card **Quer uma loja mais personalizada?** traz um **prompt pronto**. Você o cola em uma ferramenta de IA (ChatGPT, Claude, Lovable, Cursor, v0 ou parecida), e ela:
@@ -40,14 +44,22 @@ Se o editor manual não basta, o card **Quer uma loja mais personalizada?** traz
 2. Abra a ferramenta de IA e cole o prompt. Se ela pedir para conectar um servidor MCP, use o endereço que aparece no próprio prompt (termina em `/stores/<slug da loja>/mcp`) e não precisa de login.
 3. Peça ajustes à vontade: cores, textos, fotos, seções. A IA só **lê** o seu catálogo; ela não altera produtos, pedidos nem configurações.
 4. Publique o site onde preferir (por exemplo Vercel, Netlify ou Cloudflare Pages).
-5. Na aba **Configurações** da loja, em **Endereço da loja (front externo)**, cadastre o endereço publicado (só o endereço, como `https://minhaloja.vercel.app`) e salve. Sem isso o navegador bloqueia as chamadas do site à API.
+5. Ainda na aba **Aparência**, no card **Integração com front externo**, cadastre o endereço publicado em **Endereço da loja (front externo)** (só o endereço, como `https://minhaloja.vercel.app`) e clique em **«Salvar front externo»**. Sem isso o navegador bloqueia as chamadas do site à API.
 6. Teste um pedido de ponta a ponta antes de divulgar. Com a loja em [modo de teste](/manual/pagamentos/), nenhum pagamento real é cobrado.
 
+### Front externo: endereço da loja
+
+No card **Integração com front externo**:
+
+1. Em **Endereço da loja (front externo)**, digite só o endereço, sem caminho.
+2. Se a página também for aberta por outro endereço (por exemplo, um de testes), adicione-o em **Também permitidas** com **«Adicionar origem»**. Você pode listar até 3, e esse campo só é liberado depois que o endereço da loja estiver preenchido.
+3. Clique em **«Salvar front externo»**.
+
 <Callout type="warning" title="O que muda quando você cadastra o endereço">
-Esse endereço passa a ser o endereço da sua loja. A Ponteguai **deixa de exibir a loja** no próprio site: qualquer endereço da loja (`ponteguai.com.br/slug`, carrinho, finalização e acompanhamento do pedido) mostra só um aviso com o link para o seu site. Os e-mails ao comprador ganham o botão **Ir para a loja**. A loja também **não pode ter domínio personalizado** na Ponteguai: ao salvar, se a loja tiver domínios, uma janela avisa **«Remover os domínios personalizados?»** e, ao confirmar em **«Remover domínios e salvar»**, os domínios são removidos e o endereço salvo. Se voltar atrás, esvazie o endereço e a loja volta a ser exibida pela plataforma (os domínios removidos precisam ser adicionados de novo). Outros endereços que também devem chamar a API (um site de testes, por exemplo) ficam em **Também permitidas**, até 3.
+Esse endereço passa a ser o endereço da sua loja. A Ponteguai **deixa de exibir a loja** no próprio site: qualquer endereço da loja (`ponteguai.com.br/slug`, carrinho, finalização e acompanhamento do pedido) mostra só um aviso com o link para o seu site. Os e-mails ao comprador ganham o botão **Ir para a loja**. Os endereços de **Também permitidas** só podem conversar com a API da loja: não aparecem no aviso nem nos e-mails. A loja também **não pode ter domínio personalizado** na Ponteguai: ao salvar, se a loja tiver domínios, uma janela avisa **«Remover os domínios personalizados?»** e, ao confirmar em **«Remover domínios e salvar»**, os domínios são removidos e o endereço salvo (os registros DNS no seu provedor não mudam). Se voltar atrás, esvazie o endereço (os de **Também permitidas** saem junto) e a loja volta a ser exibida pela plataforma; os domínios removidos precisam ser adicionados de novo. `localhost` já é sempre permitido, não precisa listar.
 </Callout>
 
-Quando a loja já usa um front externo, a aba mostra só este card, com o aviso **Esta loja já usa um front externo**: o design da plataforma (**Design atual** e **Editor manual**) fica oculto, porque a plataforma não exibe a loja. Para voltar a usá-lo, esvazie o **Endereço da loja (front externo)** nas Configurações.
+Quando a loja já usa um front externo, a aba mostra só o card do prompt, com o aviso **Esta loja já usa um front externo**, e o card **Integração com front externo**: o design da plataforma (**Design atual**, **Domínio próprio** e **Editor manual**) fica oculto, porque a plataforma não exibe a loja. Para voltar a usá-lo, esvazie o **Endereço da loja (front externo)** e salve.
 
 ### Cuidados
 

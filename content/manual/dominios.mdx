@@ -8,7 +8,7 @@ Sem domínio próprio, a loja responde no **endereço da plataforma**, `pontegua
 Só Proprietário e Administrador adicionam, verificam e removem domínios. Os demais veem a lista.
 
 <Callout type="warning" title="Já tinha um domínio próprio antes da mudança de hospedagem?">
-A hospedagem dos domínios próprios mudou e **os endereços de destino são novos**. Se a sua loja já tinha um domínio, ele volta para **Pendente**, a loja deixa de abrir nele e passa a abrir só em `ponteguai.com.br/slug` até você atualizar o DNS. Abra a aba **«Domínios»** da loja, crie no seu provedor de DNS os registros que o painel mostra agora (**substituindo** o CNAME antigo: o mesmo nome não pode ter dois destinos) e clique em **«Verificar»**. O passo a passo está abaixo.
+A hospedagem dos domínios próprios mudou e **os endereços de destino são novos**. Se a sua loja já tinha um domínio, ele volta para **Pendente**, a loja deixa de abrir nele e passa a abrir só em `ponteguai.com.br/slug` até você atualizar o DNS. Abra a aba **«Aparência»** da loja e, nela, a seção **«Domínio próprio»**, crie no seu provedor de DNS os registros que o painel mostra agora (**substituindo** o CNAME antigo: o mesmo nome não pode ter dois destinos) e clique em **«Verificar»**. O passo a passo está abaixo.
 </Callout>
 
 ## Antes de começar
@@ -20,7 +20,7 @@ A hospedagem dos domínios próprios mudou e **os endereços de destino são nov
 
 ## Como adicionar um domínio
 
-1. Abra **«Lojas»**, entre na loja e clique na aba **«Domínios»**.
+1. Abra **«Lojas»**, entre na loja, clique na aba **«Aparência»** e abra a seção **«Domínio próprio»**.
 2. Em **«Adicionar domínio»**, digite só o domínio em **«Domínio»**: sem `https://` e sem caminho, por exemplo `www.exemplo.com.br`.
 3. Clique em **«Adicionar domínio»**. O domínio entra na lista com o status **Pendente**, e o painel mostra os **registros DNS** que você precisa criar.
 4. Na tabela, veja **Tipo**, **Nome/Host**, **Valor** e **Para quê**, com botões de copiar. Os registros mudam conforme o domínio (veja a próxima seção): **copie do painel**, não de outro lugar.
@@ -81,4 +81,4 @@ Se depois disso nada resolver, fale com quem administra a plataforma e informe o
 
 ## Se a página da sua loja fica em outro endereço
 
-Se você publicou a loja em outro serviço (por exemplo, uma página feita por agência na Vercel), o domínio próprio desta aba **não** é o caminho: veja **Endereço da loja (front externo)** em [Loja](/manual/loja/#endereço-da-loja-frontend-externo). Uma loja com página externa não pode ter domínio próprio aqui, e a Ponteguai não exibe a loja no próprio site.
+Se você publicou a loja em outro serviço (por exemplo, uma página feita por agência na Vercel), o domínio próprio desta página **não** é o caminho: veja **Endereço da loja (front externo)** em [Aparência](/manual/aparencia/#front-externo-endereço-da-loja). Uma loja com página externa não pode ter domínio próprio, e a Ponteguai não exibe a loja no próprio site.

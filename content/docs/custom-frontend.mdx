@@ -45,7 +45,7 @@ sequenceDiagram
 
 ## What changes once the frontend is published
 
-Browsers may call the API only from origins the platform allows for the store, so the owner sets the published address as the store's **external frontend address** ("Endereço da loja (front externo)" in the store's settings). Other addresses that may call the API too (a staging site, for example) go under **Também permitidas**, up to 3.
+Browsers may call the API only from origins the platform allows for the store, so the owner sets the published address as the store's **external frontend address** ("Endereço da loja (front externo)" in the store's Aparência tab). Other addresses that may call the API too (a staging site, for example) go under **Também permitidas**, up to 3.
 That setting also tells the platform that the store has its own frontend:
 
 - the address is the store's own, returned as `externalFrontendUrl` by `resolveStore` and `getStore` (the "also allowed" ones are not public);

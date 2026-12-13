@@ -7,10 +7,9 @@ Cada loja tem sua própria página no painel. Abra **«Lojas»**, clique no nome
 
 | Aba | O que tem | Quem altera |
 | --- | --- | --- |
-| **Configurações** | Identificação, logo, cor, contato, avisos por e-mail e WhatsApp, endereço do front externo | Proprietário e Administrador |
-| **Aparência** | Design da loja e prompt para uma loja personalizada com IA. Veja [Aparência](/manual/aparencia/) | Proprietário e Administrador |
+| **Configurações** | Identificação, logo, cor, contato e avisos por e-mail e WhatsApp | Proprietário e Administrador |
+| **Aparência** | Design da loja, domínio próprio, prompt para uma loja personalizada com IA e o endereço do front externo. Veja [Aparência](/manual/aparencia/) e [Domínios](/manual/dominios/) | Proprietário e Administrador |
 | **Produtos publicados** | O que aparece na loja. Veja [Catálogo](/manual/catalogo/#publicar-nas-lojas) | Proprietário, Administrador e Operador |
-| **Domínios** | Domínio próprio. Veja [Domínios](/manual/dominios/) | Proprietário e Administrador |
 | **Pagamentos** | Chaves do Pagar.me; uma chave de teste (`sk_test_`) coloca a loja em modo de teste. Veja [Pagamentos](/manual/pagamentos/) | Proprietário e Administrador (a aba nem aparece para os outros papéis) |
 
 No topo da página há ainda o atalho **Novo pedido nesta loja**. Quem não pode alterar as configurações vê os campos bloqueados e o aviso "Somente administradores podem alterar as configurações da loja."
@@ -75,17 +74,7 @@ Como funcionam:
 
 ### Endereço da loja (frontend externo)
 
-Esta opção é para quem **hospeda a própria página da loja em outro endereço** (por exemplo, uma loja feita por uma agência ou gerada por IA e publicada na Vercel). Em **Integração com front externo**:
-
-1. Em **Endereço da loja (front externo)**, digite só o endereço, sem caminho, por exemplo `https://minha-loja.vercel.app`.
-2. Se a página também for aberta por outro endereço (por exemplo, um de testes), adicione-o em **Também permitidas** com **«Adicionar origem»**. Você pode listar até 3, e esse campo só aparece liberado depois que o endereço da loja estiver preenchido.
-3. Salve.
-
-O **endereço da loja** é o principal: com ele cadastrado, a Ponteguai **deixa de exibir a loja**: qualquer endereço da loja no site da plataforma (`ponteguai.com.br/slug`, carrinho, finalização e acompanhamento do pedido) mostra apenas um aviso com o link para a sua página. Os e-mails ao comprador (confirmação do pedido, envio e reembolso) ganham o botão **Ir para a loja** com esse mesmo endereço. Os endereços de **Também permitidas** só têm permissão para conversar com a API da loja: não aparecem no aviso nem nos e-mails.
-
-Uma loja com página externa **não pode ter domínio próprio** na Ponteguai: ao salvar o endereço numa loja que tem domínios, uma janela pede confirmação e **remove os domínios** (os registros DNS no seu provedor não são alterados). Para adicionar um domínio depois, esvazie o endereço da loja (os endereços de **Também permitidas** saem junto).
-
-O endereço `localhost` já é sempre permitido (para testes), então não precisa listar. Se a loja de vocês é a que a plataforma fornece, deixe em branco.
+Para quem **hospeda a própria página da loja em outro endereço** (por exemplo, uma loja feita por uma agência ou gerada por IA e publicada na Vercel), o endereço dessa página é cadastrado na aba **Aparência**, no card **Integração com front externo**, não aqui nas Configurações. O passo a passo, o que muda na loja e a regra de que uma loja com página externa não tem domínio próprio estão em [Aparência](/manual/aparencia/#front-externo-endereço-da-loja).
 
 ## O que o comprador vê e faz
 
