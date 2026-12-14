@@ -6,6 +6,8 @@ import { LoadError } from "@/components/store/load-error";
 import { Pagination } from "@/components/store/pagination";
 import { ProductGrid } from "@/components/store/product-card";
 import { Hero } from "@/components/theme/hero";
+import { BannersCarousel } from "@/components/store/banners-carousel";
+import { resolveBannerLinks } from "@/lib/banners";
 import { HomeSections } from "@/components/theme/home-sections";
 import { buttonClass } from "@/components/ui/button";
 import { catalogPath, parseCatalogQuery } from "@/lib/catalog-query";
@@ -66,6 +68,11 @@ export default async function CatalogPage({ params, searchParams }: Props) {
 
   return (
     <div>
+      {isHome && profile.ok && profile.data.banners.length > 0 ? (
+        <div className="mb-[var(--sf-section)]">
+          <BannersCarousel banners={resolveBannerLinks(profile.data.banners, ctx)} />
+        </div>
+      ) : null}
       {hero && profile.ok ? <Hero hero={hero} profile={profile.data} /> : null}
       {theme && sections.length > 0 ? <HomeSections sections={sections} ctx={ctx} theme={theme} /> : null}
 

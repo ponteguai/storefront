@@ -1,6 +1,6 @@
 {
   "name": "ponteguai-storefront",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Public multi-tenant storefront (Next.js) of the Ponteguai platform",
   "private": true,
   "license": "UNLICENSED",

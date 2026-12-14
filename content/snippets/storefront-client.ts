@@ -52,10 +52,25 @@ export interface StoreProfile {
   /** The store has its own frontend (its main address): do not render the store, point visitors to this address. */
   externalFrontendUrl: string | null;
   theme: StoreTheme | null;
+  /** Home banners showing now, in display order (zero to six): show them before the products. Each is a picture for wide screens and an optional one for phones, with optional text and button over it, and an optional link (an https address, or a page of the store such as "/perfumes"). */
+  banners: StoreBanner[];
   /** The store's payment gateway uses a sandbox key: orders placed now are TEST orders. Show a notice and do not index the store. */
   testMode: boolean;
   /** False: the store has no payment gateway. Label the button "Fazer pedido" and never offer a payment link. Older APIs omit it: treat missing as true. */
   onlinePayments: boolean;
+}
+
+export interface StoreBanner {
+  id: string;
+  imageUrl: string;
+  mobileImageUrl: string | null;
+  alt: string;
+  title: string | null;
+  text: string | null;
+  ctaLabel: string | null;
+  link: string | null;
+  tone: "dark" | "light";
+  position: "left" | "right";
 }
 
 export interface Product {

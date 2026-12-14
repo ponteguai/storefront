@@ -29,6 +29,7 @@ const profile = (overrides: Partial<StoreProfile> = {}): StoreProfile => ({
   customDomain: null,
   redirectToSlug: null,
   theme: null,
+  banners: [],
   testMode: false,
   onlinePayments: true,
   ...overrides,
