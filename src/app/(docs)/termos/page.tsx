@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
 import { TermsDocument } from "@/docs/legal/terms";
-import { readLegalConfig } from "@/lib/legal/config";
-
-// The company identity comes from environment variables read at request time (not baked in at build time)
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "Termos de Uso · Ponteguai" },
@@ -12,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function TermsPage() {
-  return <TermsDocument config={readLegalConfig()} />;
+  return <TermsDocument />;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LEGAL_PAGES, type LegalPage } from "@/lib/legal/links";
-import { LEGAL_LAST_UPDATED, formatLegalDate, type LegalConfig } from "@/lib/legal/config";
+import { LEGAL_COMPANY_NAME, LEGAL_LAST_UPDATED, LEGAL_PRIVACY_EMAIL, formatLegalDate } from "@/lib/legal/config";
 
 export interface LegalSection {
   id: string;
@@ -9,20 +9,14 @@ export interface LegalSection {
   body: ReactNode;
 }
 
-/** The company that operates the platform, with the optional fields only when configured. */
-export function CompanyIdentity({ config }: { config: LegalConfig }) {
-  return (
-    <>
-      <strong>{config.companyName}</strong>
-      {config.companyCnpj ? <>, inscrita no CNPJ sob o nº {config.companyCnpj}</> : null}
-      {config.companyAddress ? <>, com sede em {config.companyAddress}</> : null}
-    </>
-  );
+/** The company that operates the platform. */
+export function CompanyIdentity() {
+  return <strong>{LEGAL_COMPANY_NAME}</strong>;
 }
 
-/** The privacy contact, or a plain pointer to where the platform publishes it when no address is configured. */
-export function PrivacyContact({ email }: { email: string | null }) {
-  return email ? <a href={`mailto:${email}`}>{email}</a> : <>o canal de contato indicado no painel e no site da Ponteguai</>;
+/** The privacy contact, as a mailto: link. */
+export function PrivacyContact() {
+  return <a href={`mailto:${LEGAL_PRIVACY_EMAIL}`}>{LEGAL_PRIVACY_EMAIL}</a>;
 }
 
 /** A table that scrolls sideways on small screens without breaking the page, reachable by keyboard. */

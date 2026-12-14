@@ -1,11 +1,10 @@
-import type { LegalConfig } from "@/lib/legal/config";
 import { CompanyIdentity, DataTable, LegalDocument, PrivacyContact, type LegalSection } from "./document";
 
 /**
- * Template for review by a lawyer: it describes what the platform does today (see the API and infra READMEs) and takes the
- * company's identity from the configuration. Edit LEGAL_LAST_UPDATED in lib/legal/config.ts with every change.
+ * Template for review by a lawyer: it describes what the platform does today (see the API and infra READMEs).
+ * Edit LEGAL_LAST_UPDATED in lib/legal/config.ts with every change.
  */
-export function privacySections(config: LegalConfig): LegalSection[] {
+export function privacySections(): LegalSection[] {
   return [
     {
       id: "quem-somos",
@@ -14,7 +13,7 @@ export function privacySections(config: LegalConfig): LegalSection[] {
         <>
           <p>
             A Ponteguai é uma plataforma que permite a empresas (“empresas” ou “lojistas”) abrir lojas virtuais, gerir catálogo, pedidos e envios, receber pagamentos pelo
-            próprio gateway e atender clientes pelo WhatsApp com um agente de inteligência artificial. Ela é operada por <CompanyIdentity config={config} /> (“Ponteguai”,
+            próprio gateway e atender clientes pelo WhatsApp com um agente de inteligência artificial. Ela é operada por <CompanyIdentity /> (“Ponteguai”,
             “nós”).
           </p>
           <p>Esta política explica como tratamos dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018). Atuamos em dois papéis diferentes:</p>
@@ -272,7 +271,7 @@ export function privacySections(config: LegalConfig): LegalSection[] {
           </p>
           <h3 id="direitos-empresas">Se você é uma empresa ou pessoa da equipe de uma empresa</h3>
           <p>
-            Dados da sua conta e da sua empresa: escreva para <PrivacyContact email={config.privacyEmail} />. Para excluir a empresa inteira, peça a mesma equipe: a
+            Dados da sua conta e da sua empresa: escreva para <PrivacyContact />. Para excluir a empresa inteira, peça a mesma equipe: a
             plataforma suspende a empresa e faz a exclusão completa e definitiva.
           </p>
           <p>
@@ -308,7 +307,7 @@ export function privacySections(config: LegalConfig): LegalSection[] {
       body: (
         <>
           <p>
-            <strong>Contato de privacidade (Encarregado pelo tratamento de dados pessoais):</strong> <PrivacyContact email={config.privacyEmail} />.
+            <strong>Contato de privacidade (Encarregado pelo tratamento de dados pessoais):</strong>             <PrivacyContact />.
           </p>
           <p>
             Se achar que o tratamento dos seus dados viola a lei, você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD), em{" "}
@@ -323,13 +322,13 @@ export function privacySections(config: LegalConfig): LegalSection[] {
   ];
 }
 
-export function PrivacyDocument({ config }: { config: LegalConfig }) {
+export function PrivacyDocument() {
   return (
     <LegalDocument
       current="privacidade"
       title="Política de Privacidade"
       lead="Como a Ponteguai trata dados pessoais: o que coletamos, por quê, com quem compartilhamos, por quanto tempo guardamos e como você exerce os seus direitos."
-      sections={privacySections(config)}
+      sections={privacySections()}
     />
   );
 }

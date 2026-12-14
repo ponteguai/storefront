@@ -1,12 +1,11 @@
 import Link from "next/link";
-import type { LegalConfig } from "@/lib/legal/config";
 import { CompanyIdentity, LegalDocument, PrivacyContact, type LegalSection } from "./document";
 
 /**
- * Template for review by a lawyer: it describes how the platform works today (see the API README, billing and tenant deletion)
- * and takes the company's identity from the configuration. Edit LEGAL_LAST_UPDATED in lib/legal/config.ts with every change.
+ * Template for review by a lawyer: it describes how the platform works today (see the API README, billing and tenant deletion).
+ * Edit LEGAL_LAST_UPDATED in lib/legal/config.ts with every change.
  */
-export function termsSections(config: LegalConfig): LegalSection[] {
+export function termsSections(): LegalSection[] {
   return [
     {
       id: "aceitacao",
@@ -14,7 +13,7 @@ export function termsSections(config: LegalConfig): LegalSection[] {
       body: (
         <>
           <p>
-            Estes Termos de Uso regem o uso da plataforma Ponteguai, operada por <CompanyIdentity config={config} /> (“Ponteguai”, “nós”), por empresas, lojistas e suas
+            Estes Termos de Uso regem o uso da plataforma Ponteguai, operada por <CompanyIdentity /> (“Ponteguai”, “nós”), por empresas, lojistas e suas
             equipes (“você” ou “empresa”). Ao criar uma conta, convidar pessoas ou usar a plataforma, você declara que leu e aceita estes Termos e a{" "}
             <Link href="/privacidade">Política de Privacidade</Link>.
           </p>
@@ -265,13 +264,10 @@ export function termsSections(config: LegalConfig): LegalSection[] {
       ),
     },
     {
-      id: "lei-e-foro",
-      title: "Lei aplicável e foro",
+      id: "lei-aplicavel",
+      title: "Lei aplicável",
       body: (
-        <p>
-          Estes Termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o <strong>{config.jurisdiction}</strong> para resolver as controvérsias que
-          decorram deles, ressalvado o foro do consumidor quando a lei o assegurar.
-        </p>
+        <p>Estes Termos são regidos pelas leis da República Federativa do Brasil, ressalvados os direitos do consumidor assegurados em lei.</p>
       ),
     },
     {
@@ -279,20 +275,20 @@ export function termsSections(config: LegalConfig): LegalSection[] {
       title: "Contato",
       body: (
         <p>
-          Dúvidas sobre estes Termos, pedidos de encerramento e assuntos de privacidade: <PrivacyContact email={config.privacyEmail} />.
+          Dúvidas sobre estes Termos, pedidos de encerramento e assuntos de privacidade: <PrivacyContact />.
         </p>
       ),
     },
   ];
 }
 
-export function TermsDocument({ config }: { config: LegalConfig }) {
+export function TermsDocument() {
   return (
     <LegalDocument
       current="termos"
       title="Termos de Uso"
       lead="As regras para usar a Ponteguai: o que o serviço oferece, como funciona a cobrança, o que cada parte deve fazer e o que acontece ao encerrar a conta."
-      sections={termsSections(config)}
+      sections={termsSections()}
     />
   );
 }

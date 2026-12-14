@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
 import { PrivacyDocument } from "@/docs/legal/privacy";
-import { readLegalConfig } from "@/lib/legal/config";
-
-// The company identity comes from environment variables read at request time (not baked in at build time)
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "Política de Privacidade · Ponteguai" },
@@ -12,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
-  return <PrivacyDocument config={readLegalConfig()} />;
+  return <PrivacyDocument />;
 }
