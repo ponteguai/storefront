@@ -4,6 +4,7 @@ import type { StoreProfile } from "@/lib/api/schemas";
 import { mailtoLink, waLink } from "@/lib/format/phone";
 import type { StoreTheme } from "@/lib/theme/schema";
 import { storeHref, type StoreContext } from "@/lib/tenancy/store-href";
+import { platformLegalHref } from "@/lib/legal/links";
 
 function Contacts({ profile }: { profile: StoreProfile }) {
   const whatsapp = waLink(profile.contactPhone);
@@ -31,6 +32,17 @@ function Contacts({ profile }: { profile: StoreProfile }) {
         ) : null}
       </ul>
     </div>
+  );
+}
+
+function LegalLine({ ctx }: { ctx: StoreContext }) {
+  return (
+    <p className="mx-auto max-w-6xl px-4 pb-6 text-xs text-gray-600" data-legal="privacy">
+      Loja criada com a plataforma Ponteguai.{" "}
+      <a href={platformLegalHref(ctx.mode, "privacidade")} className="inline-flex min-h-9 items-center font-medium text-brand-text underline">
+        Política de Privacidade
+      </a>
+    </p>
   );
 }
 
@@ -71,6 +83,7 @@ export function StoreFooter({
           </nav>
           {hasContact ? <Contacts profile={profile} /> : null}
         </div>
+        <LegalLine ctx={ctx} />
       </footer>
     );
   }
@@ -84,6 +97,7 @@ export function StoreFooter({
         </div>
         {hasContact ? <Contacts profile={profile} /> : null}
       </div>
+      <LegalLine ctx={ctx} />
     </footer>
   );
 }

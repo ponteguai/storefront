@@ -52,7 +52,7 @@ In path mode every URL gets the `/{slug}` prefix (`/acme/carrinho`). Internally 
 The platform's public documentation lives in this repository (it used to be the separate `ponteguai-docs`): developer guides for
 storefront builders and AI assistants, the pt-BR **Manual do lojista** for store owners and the public API reference.
 It is served at the **root of the platform host** (`https://<PLATFORM_DOMAIN>/`, `/docs`, `/manual`, `/reference/public`,
-`/openapi/public.json`, `/search-index.json`, `/sitemap.xml`); a custom domain never serves it (there `/` and `/docs` belong to the store).
+`/openapi/public.json`, `/search-index.json`, `/sitemap.xml`) and the legal pages `/privacidade` and `/termos`; a custom domain never serves it (there `/` and `/docs` belong to the store).
 
 | Where | What |
 | --- | --- |
@@ -62,11 +62,21 @@ It is served at the **root of the platform host** (`https://<PLATFORM_DOMAIN>/`,
 | `docs-internal/` | Markdown for the team (dashboard API, admin API, audit log, architecture): **not published**, read on GitHub |
 | `scripts/docs/` | `pnpm docs:sync-specs` (copy `openapi/*.json` from `..\ponteguai-api`), `docs:check-specs`, `docs:check-labels` |
 
-The pages are prerendered at build time. The reserved first segments (`docs`, `manual`, `reference`, `openapi`) are
+The pages are prerendered at build time. The reserved first segments (`docs`, `manual`, `reference`, `openapi`, `privacidade`, `termos`) are
 also reserved store slugs, here (`src/lib/tenancy/hosts.ts`, `DOCS_SEGMENTS`) and in the API; a test keeps the route folders and
 the list in sync. Build-time variables: `NEXT_PUBLIC_MCP_BASE_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SECURITY_CONTACT_URL`
 (and `NEXT_PUBLIC_API_URL`, shared with the storefront). How accuracy is enforced (guides vs specs, samples, links, labels) is in
 [src/docs/README.md](src/docs/README.md).
+
+### Privacy policy and terms of use
+
+`/privacidade` (Política de Privacidade) and `/termos` (Termos de Uso) are pt-BR pages of the same documentation site: LGPD-oriented
+templates **meant to be reviewed by a lawyer** before launch (`src/docs/legal/`; bump `LEGAL_LAST_UPDATED` in `src/lib/legal/config.ts`
+with every edit of the texts). They are in the sitemap, indexable, and, like the docs, only served on the platform host: a custom domain
+never serves them (the path belongs to the store). The company name and the privacy contact (`privacidade@ponteguai.com.br`) are constants in
+`src/lib/legal/config.ts` (`LEGAL_COMPANY_NAME`, `LEGAL_PRIVACY_EMAIL`), so the pages are static and have no environment variables. The pages
+carry no CNPJ, address or court clause. Store pages link to the platform policy (footer, and under the checkout button): relative
+in path mode, `https://<PLATFORM_DOMAIN>/privacidade` on a custom domain.
 
 ## Environment
 

@@ -6,6 +6,7 @@ import { ProductGrid } from "@/components/store/product-card";
 import { StoreProvider } from "@/components/store/store-provider";
 import type { StoreProfile } from "@/lib/api/schemas";
 import { contrastRatio } from "@/lib/format/color";
+import { platformLegalHref } from "@/lib/legal/links";
 import { PREVIEW_BANNER_COLORS } from "@/lib/theme/preview";
 import type { StoreContext } from "@/lib/tenancy/store-href";
 import { homeSections, heroContent } from "@/lib/theme/sections";
@@ -37,7 +38,7 @@ const ctxOf = (overrides: Partial<StoreContext> = {}): StoreContext => ({ slug: 
 
 function render(node: React.ReactNode, ctx: StoreContext = ctxOf()): string {
   return renderToStaticMarkup(
-    <StoreProvider value={{ slug: ctx.slug, mode: ctx.mode, preview: ctx.preview, name: "Acme", contactPhone: null, contactEmail: null, testMode: false, onlinePayments: true }}>{node}</StoreProvider>,
+    <StoreProvider value={{ slug: ctx.slug, mode: ctx.mode, preview: ctx.preview, name: "Acme", contactPhone: null, contactEmail: null, testMode: false, onlinePayments: true, privacyHref: platformLegalHref(ctx.mode, "privacidade") }}>{node}</StoreProvider>,
   );
 }
 
@@ -181,6 +182,15 @@ describe("StoreFooter variants", () => {
     expect(html).toContain("Navegue");
     expect(html).toContain(`href="/acme/pedido?preview=${TOKEN}"`);
     expect(html).toContain("mailto:contato@acme.com.br");
+  });
+
+  it("links the platform privacy policy: relative in path mode, absolute on a custom domain", () => {
+    for (const variant of ["simple", "columns"] as const) {
+      expect(render(<StoreFooter profile={profile()} ctx={ctxOf()} variant={variant} />), variant).toContain('href="/privacidade"');
+    }
+    const custom = render(<StoreFooter profile={profile()} ctx={ctxOf({ mode: "custom_domain" })} />);
+    expect(custom).toMatch(/href="https?:\/\/[^"]+\/privacidade"/);
+    expect(custom).not.toContain('href="/privacidade"');
   });
 
   it("escapes hostile descriptions and drops the contact column without contacts", () => {

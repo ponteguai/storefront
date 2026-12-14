@@ -149,7 +149,7 @@ Companies are rows in the platform's database, not Clerk organizations, so the t
 | `update_shipment` | Carrier, tracking code (format validated, `force` overrides), estimate and status; e-mails the buyer once per event | `shipments:write` | write | I W U |
 | `add_shipment_event` | A timeline note (`visibleToBuyer`) | `orders:write` | write | U |
 | `update_customer` | Name, phone, e-mail and kind | `customers:write` | write | I U |
-| `update_store_settings` | Name, description, logo, brand color, contact, buyer-notification switches and `allowedOrigins` (not status, slug or domains) | `stores:manage` | write | I |
+| `update_store_settings` | Name, description, logo, brand color, contact, buyer-notification switches, `externalFrontendUrl` and `allowedOrigins` (not status, slug or domains) | `stores:manage` | write | I |
 | `update_theme` | Publish a structured theme (strict schema and contrast rules) or `null` to remove it | `stores:manage` | write | D I |
 | `approve_order_request` | Price every item (unit prices in centavos, one per requested item) and create the real order, pending payment; a request can be decided only once | `orders:write` | write | D |
 | `reject_order_request` | Turn a request down, with an optional note kept in the audit trail | `orders:write` | write | D |

@@ -8,6 +8,7 @@ import { TestModeBanner } from "@/components/store/test-mode";
 import { PreviewBanner } from "@/components/theme/preview-banner";
 import { PreviewNotice } from "@/components/theme/preview-notice";
 import { getPreview, getRequestOrigin, getStoreContext, loadProfile, resolveTheme } from "@/lib/server/store";
+import { platformLegalHref } from "@/lib/legal/links";
 import { describeStore } from "@/lib/seo";
 import { TEST_MODE_ROBOTS } from "@/lib/test-mode";
 import { layoutOf, themeToCssVars } from "@/lib/theme/tokens";
@@ -70,7 +71,7 @@ export default async function StoreLayout({ children, params }: Props) {
 
   return (
     <div style={style} className={cn("flex min-h-dvh flex-col", theme && "store-themed")}>
-      <StoreProvider value={{ slug: ctx.slug, mode: ctx.mode, preview: ctx.preview, name: profile.name, contactPhone: profile.contactPhone, contactEmail: profile.contactEmail, testMode: profile.testMode, onlinePayments: profile.onlinePayments }}>
+      <StoreProvider value={{ slug: ctx.slug, mode: ctx.mode, preview: ctx.preview, name: profile.name, contactPhone: profile.contactPhone, contactEmail: profile.contactEmail, testMode: profile.testMode, onlinePayments: profile.onlinePayments, privacyHref: platformLegalHref(ctx.mode, "privacidade") }}>
         <a
           href="#conteudo"
           className="sr-only z-40 rounded bg-white px-3 py-2 text-sm font-semibold text-gray-900 focus:not-sr-only focus:absolute focus:left-2 focus:top-2"

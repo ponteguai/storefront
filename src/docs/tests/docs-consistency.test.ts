@@ -40,7 +40,7 @@ describe("pages and navigation", () => {
       "mcp/authenticated",
       "mcp/clients",
       "mcp/prompts",
-      "ai-design-studio",
+      "custom-frontend",
       "emails",
       "security",
       "faq",
@@ -62,7 +62,7 @@ describe("every page compiles as MDX", () => {
   });
 
   it("has a diagram on the pages that promise one", () => {
-    for (const slug of ["public-api/checkout-flow", "storefront/custom-domains", "ai-design-studio"]) {
+    for (const slug of ["public-api/checkout-flow", "storefront/custom-domains", "custom-frontend"]) {
       const doc = docs.find((candidate) => slugOf(candidate) === slug)!;
       expect(extractFences(doc.body).some((fence) => fence.lang === "mermaid"), slug).toBe(true);
     }
@@ -90,7 +90,7 @@ describe("API paths written in the guides exist in the specs", () => {
       seen += uses.length;
       expect(checkApiPaths(uses, specs), slugOf(doc)).toEqual([]);
     }
-    expect(seen).toBeGreaterThan(40);
+    expect(seen).toBeGreaterThan(30);
   });
 
   it("every public operation is described by at least one guide", () => {
@@ -150,7 +150,7 @@ describe("internal links", () => {
     ...docs.map((doc) => [`/docs/${slugOf(doc)}`, extractHeadings(doc.body).map((heading) => heading.id)] as [string, string[]]),
     ...loadManual().map((doc) => [`/manual/${slugOf(doc)}`, extractHeadings(doc.body).map((heading) => heading.id)] as [string, string[]]),
   ]);
-  const staticRoutes = new Set(["/", "/docs", "/manual", "/reference/public"]);
+  const staticRoutes = new Set(["/", "/docs", "/manual", "/reference/public", "/privacidade", "/termos"]);
 
   it("resolve to a page, an anchor that exists, or a known route", () => {
     const broken: string[] = [];

@@ -9,7 +9,7 @@ A **tenant** is a customer account of the platform (a company). People join a te
 A tenant owns one or more **stores**. Every piece of tenant data is isolated at the database level, so one tenant can never read another's data.
 
 A **store** is what buyers see: a public profile (name, description, logo, brand color, contact), a catalog, a [theme](#themes), and settings such as its
-status (`active` or `suspended`) and its `allowedOrigins`. Only active stores answer on the public API; unknown or suspended stores return `404`.
+status (`active` or `suspended`), its optional `externalFrontendUrl` (its own frontend) and the `allowedOrigins` that may also call the API. Only active stores answer on the public API; unknown or suspended stores return `404`.
 
 ## Slugs
 
@@ -90,4 +90,4 @@ A storefront should show a clear notice when `testMode` is true (and on a tracki
 
 A store can have a **theme**: a validated set of design tokens (palette, font pair, radius, density, layout presets, hero texts, home sections). It is
 structured data, never HTML or CSS, so it can be applied safely by any storefront. `theme: null` means "use the default look". See
-[Store themes](/docs/storefront/themes/) and [AI design studio](/docs/ai-design-studio/).
+[Store themes](/docs/storefront/themes/) and [Custom frontend with AI](/docs/custom-frontend/).

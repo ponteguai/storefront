@@ -140,7 +140,7 @@ describe("the typed client only does what the public contract allows", () => {
 });
 
 describe("the typed client's interfaces match the schemas of the spec", () => {
-  const source = fs.readFileSync(path.join(repoRoot, "content", "snippets", "storefront-client.ts"), "utf8");
+  const source = fs.readFileSync(path.join(repoRoot, "content", "snippets", "storefront-client.ts"), "utf8").replace(/\r\n/g, "\n");
   const interfaceKeys = (name: string): string[] => {
     const body = new RegExp(`export interface ${name} \\{\\n([\\s\\S]*?)\\n\\}`).exec(source)?.[1];
     expect(body, `interface ${name}`).toBeDefined();

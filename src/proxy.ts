@@ -4,7 +4,7 @@ import { readTenancyConfig } from "@/lib/tenancy/hosts";
 import { createApiResolver } from "@/lib/tenancy/api-resolver";
 import { createCachedResolver } from "@/lib/tenancy/resolve-cache";
 import { decideRoute } from "@/lib/tenancy/routing";
-import { STORE_MODE_HEADER } from "@/lib/tenancy/headers";
+import { EXTERNAL_FRONTEND_HEADER, STORE_MODE_HEADER } from "@/lib/tenancy/headers";
 import { apiOriginFrom, sentryOriginFromDsn } from "@/lib/security/csp";
 import { previewResponseHeaders } from "@/lib/security/headers";
 import { PREVIEW_HEADER, PREVIEW_PARAM, parsePreviewToken } from "@/lib/theme/preview";
@@ -17,6 +17,7 @@ const sentryOrigin = sentryOriginFromDsn(process.env.NEXT_PUBLIC_SENTRY_DSN);
 const resolver = createCachedResolver(createApiResolver(serverApiUrl(), undefined, undefined, serverApiHeaders()));
 
 const NOT_FOUND_PATH = "/_store-not-found";
+const EXTERNAL_PATH = "/externo";
 
 function requestProtocol(request: NextRequest): "http" | "https" {
   // Behind TLS termination the app sees http: with a platform domain (production) every public URL is https
@@ -54,6 +55,14 @@ async function route(request: NextRequest): Promise<NextResponse> {
           "cache-control": "no-store",
         },
       });
+    case "external-frontend": {
+      const headers = new Headers(request.headers);
+      headers.set(EXTERNAL_FRONTEND_HEADER, decision.url);
+      const response = NextResponse.rewrite(new URL(EXTERNAL_PATH, request.url), { request: { headers } });
+      response.headers.set("x-robots-tag", "noindex, nofollow");
+      response.headers.set("cache-control", "no-store");
+      return response;
+    }
     case "not-found": {
       const response = NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url));
       response.headers.set("x-robots-tag", "noindex");

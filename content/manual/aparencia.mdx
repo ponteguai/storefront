@@ -1,11 +1,16 @@
 ---
-title: Aparência da loja e estúdio de design com IA
-description: Gere propostas de design por descrição, imagens ou site de referência, veja na loja de verdade e publique, ou ajuste tudo à mão.
+title: Aparência da loja e loja personalizada com IA
+description: Ajuste cores, fontes e layout da loja à mão, ou copie um prompt para uma ferramenta de IA criar um site totalmente personalizado ligado à plataforma.
 ---
 
-O design da loja (cores, fontes, layout e textos da página inicial) fica na aba **Aparência** da loja: **«Lojas»** → clique na loja → **Aparência**. Só Proprietário e Administrador alteram. Os demais veem apenas o design atual.
+O design da loja (cores, fontes, layout e textos da página inicial) fica na aba **Aparência** da loja: **«Lojas»** → clique na loja → **Aparência**. Só Proprietário e Administrador alteram o design. Os demais veem apenas o design atual.
 
-Um design é só um conjunto de escolhas (cores, estilo de fonte, cantos, espaçamento, formato do cabeçalho, da grade e do rodapé, textos). Ele **não é código**: ninguém, nem a IA, injeta HTML ou scripts na sua loja. As cores de texto são sempre corrigidas para ficarem legíveis.
+Um design é só um conjunto de escolhas (cores, estilo de fonte, cantos, espaçamento, formato do cabeçalho, da grade e do rodapé, textos). Ele **não é código**: ninguém injeta HTML ou scripts na sua loja. As cores de texto são sempre corrigidas para ficarem legíveis.
+
+Você tem dois caminhos:
+
+- **Editor manual**: a loja continua na Ponteguai e você ajusta o visual dela.
+- **Loja personalizada com IA**: você usa uma ferramenta de IA para criar o seu próprio site, que fala com a Ponteguai.
 
 ## Design atual
 
@@ -21,42 +26,47 @@ Para descartar o design personalizado, clique em **«Voltar ao padrão»** e con
 A pré-visualização depende de configurações da sua instalação (o endereço da vitrine e a autorização para exibi-la dentro do painel). Se a tela avisar que falta configurar, ou se o quadro ficar em branco, fale com quem administra a plataforma. O restante do painel funciona normalmente.
 </Callout>
 
-## Estúdio de IA
+## Domínio próprio
 
-Você descreve o que quer e a IA propõe **de 1 a 3 designs**. Nada é salvo até você escolher **«Aplicar este design»**.
+Com o design da plataforma, a loja pode ter um **domínio próprio** (por exemplo `www.minhamarca.com.br`). A seção **Domínio próprio** da aba **Aparência** fica fechada enquanto a loja não tem domínio: clique no título para abri-la. O passo a passo está em [Domínios](/manual/dominios/). Uma loja com front externo não tem domínio próprio, e esta seção some.
 
-### Como gerar propostas
+## Quer uma loja mais personalizada?
 
-1. Em **Estúdio de IA**, escreva em **«Descreva a loja e o visual que você quer»** (até 1500 caracteres). Fale do público, do estilo e das cores. Quanto mais específico, melhor. Os botões de exemplo, como "Perfumes importados, visual elegante e minimalista", preenchem o campo para você ajustar.
-2. Opcional: em **Imagens de referência (opcional)**, arraste ou escolha até 3 imagens (PNG, JPEG ou WebP) com o estilo que você gosta: logotipo, foto da vitrine, print de um perfil. As imagens são reduzidas e comprimidas no seu navegador antes do envio.
-3. Opcional: em **«Site de referência (opcional)»**, cole o endereço `https://` de um site cujo estilo você quer seguir. A plataforma lê o texto da página para extrair cores e textos.
-4. Escolha **«Quantas sugestões?»** (1, 2 ou 3).
-5. Clique em **«Gerar sugestões»**. Leva de 20 a 60 segundos: **não feche a página**. O botão fica desativado até a IA terminar.
+Se o editor manual não basta, o card **Quer uma loja mais personalizada?** traz um **prompt pronto**. Você o cola em uma ferramenta de IA (ChatGPT, Claude, Lovable, Cursor, v0 ou parecida), e ela:
 
-Você precisa informar pelo menos uma coisa: descrição, imagem ou site de referência.
+1. conecta-se ao **servidor MCP** da Ponteguai, que já vem indicado no prompt, com o endereço da sua loja;
+2. lê o seu **catálogo real** e as regras da API (preços calculados pelo servidor, checkout, acompanhamento de pedido);
+3. gera um site completo (catálogo com busca, página de produto, carrinho, checkout e acompanhamento do pedido), que usa a API da Ponteguai.
 
-<Callout type="warning" title="Instagram e Facebook costumam bloquear a leitura">
-Perfis de redes sociais normalmente não podem ser lidos automaticamente. Se for o caso, a tela avisa em **Sobre a leitura da referência**: envie um print do perfil nas imagens.
+### Como usar
+
+1. Na aba **Aparência**, no card **Quer uma loja mais personalizada?**, clique em **«Copiar prompt»**. O texto também fica selecionável na caixa **Prompt para a ferramenta de IA**.
+2. Abra a ferramenta de IA e cole o prompt. Se ela pedir para conectar um servidor MCP, use o endereço que aparece no próprio prompt (termina em `/stores/<slug da loja>/mcp`) e não precisa de login.
+3. Peça ajustes à vontade: cores, textos, fotos, seções. A IA só **lê** o seu catálogo; ela não altera produtos, pedidos nem configurações.
+4. Publique o site onde preferir (por exemplo Vercel, Netlify ou Cloudflare Pages).
+5. Ainda na aba **Aparência**, no card **Integração com front externo**, cadastre o endereço publicado em **Endereço da loja (front externo)** (só o endereço, como `https://minhaloja.vercel.app`) e clique em **«Salvar front externo»**. Sem isso o navegador bloqueia as chamadas do site à API.
+6. Teste um pedido de ponta a ponta antes de divulgar. Com a loja em [modo de teste](/manual/pagamentos/), nenhum pagamento real é cobrado.
+
+### Front externo: endereço da loja
+
+No card **Integração com front externo**:
+
+1. Em **Endereço da loja (front externo)**, digite só o endereço, sem caminho.
+2. Se a página também for aberta por outro endereço (por exemplo, um de testes), adicione-o em **Também permitidas** com **«Adicionar origem»**. Você pode listar até 3, e esse campo só é liberado depois que o endereço da loja estiver preenchido.
+3. Clique em **«Salvar front externo»**.
+
+<Callout type="warning" title="O que muda quando você cadastra o endereço">
+Esse endereço passa a ser o endereço da sua loja. A Ponteguai **deixa de exibir a loja** no próprio site: qualquer endereço da loja (`ponteguai.com.br/slug`, carrinho, finalização e acompanhamento do pedido) mostra só um aviso com o link para o seu site. Os e-mails ao comprador ganham o botão **Ir para a loja**. Os endereços de **Também permitidas** só podem conversar com a API da loja: não aparecem no aviso nem nos e-mails. A loja também **não pode ter domínio personalizado** na Ponteguai: ao salvar, se a loja tiver domínios, uma janela avisa **«Remover os domínios personalizados?»** e, ao confirmar em **«Remover domínios e salvar»**, os domínios são removidos e o endereço salvo (os registros DNS no seu provedor não mudam). Se voltar atrás, esvazie o endereço (os de **Também permitidas** saem junto) e a loja volta a ser exibida pela plataforma; os domínios removidos precisam ser adicionados de novo. `localhost` já é sempre permitido, não precisa listar.
 </Callout>
 
-### Escolher e publicar
+Quando a loja já usa um front externo, a aba mostra só o card do prompt, com o aviso **Esta loja já usa um front externo**, e o card **Integração com front externo**: o design da plataforma (**Design atual**, **Domínio próprio** e **Editor manual**) fica oculto, porque a plataforma não exibe a loja. Para voltar a usá-lo, esvazie o **Endereço da loja (front externo)** e salve.
 
-Cada proposta vem em um cartão com nome, o motivo da escolha, a paleta de cores, um resumo do layout e uma **pré-visualização na loja de verdade**. Em cada cartão:
+### Cuidados
 
-| Botão | O que faz |
-| --- | --- |
-| **«Aplicar este design»** | Publica na loja agora. O selo **Aplicado** aparece no cartão |
-| **«Ajustar manualmente»** | Carrega o design no editor manual, mais abaixo na página, para você mexer antes de publicar |
-| **«Descartar»** | Tira a proposta da lista |
-
-As pré-visualizações valem por 30 minutos. Quando expiram, clique em **«Atualizar pré-visualizações»**.
-
-### Quando a IA não está disponível
-
-Se o administrador da plataforma ainda não configurou a IA, o estúdio mostra "A IA de design não está disponível". O editor manual continua funcionando. Outros avisos que você pode ver:
-
-- "Você atingiu o limite de sugestões por hora": espere o tempo indicado. Há um limite de pedidos por hora para cada empresa.
-- "A IA não conseguiu gerar um design agora": tente de novo ou com outra descrição.
+- O site gerado é **seu**: o código e a hospedagem ficam fora da Ponteguai. Peça à IA para mostrar como rodar e publicar, e guarde o projeto.
+- Confira o resultado no **celular** e faça um pedido de teste.
+- A IA não deve inventar produtos nem preços: tudo vem da API. Se algo aparecer errado, volte à conversa e peça a correção.
+- Para quem programa: o prompt e o servidor MCP estão descritos em [Custom frontend with AI](/docs/custom-frontend/) e [Prompts](/docs/mcp/prompts/).
 
 ## Editor manual
 
@@ -76,9 +86,7 @@ Todos os textos são texto simples: não use `<` nem `>`.
 
 ## Dicas para um bom resultado
 
-- Comece pela IA e termine no editor manual: peça 3 propostas, aplique a melhor e ajuste títulos e textos.
-- Descreva o **público** ("revendedores", "presentes", "jovens") e o **tom** ("direto", "elegante"), não só as cores.
-- Use o logotipo ou uma foto da vitrine como imagem de referência.
-- Confira a pré-visualização no **Celular**: a maioria dos compradores abre pelo telefone.
+- Comece pelo editor manual: ajuste cores, título e texto do botão antes de pensar em um site próprio.
 - Mantenha o título do destaque curto e o texto do botão claro, como "Ver produtos".
-- Depois de aplicar, abra a loja de verdade e olhe a página inicial e um produto.
+- Confira a pré-visualização no **Celular**: a maioria dos compradores abre pelo telefone.
+- Depois de salvar, abra a loja de verdade e olhe a página inicial e um produto.

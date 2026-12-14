@@ -27,7 +27,7 @@ description: Mensagens de erro reais do painel e o que fazer, problemas comuns p
 | "O provedor externo não respondeu como esperado. Tente novamente em instantes." | Um serviço de terceiros (Pagar.me, WhatsApp, IA) falhou. Tente de novo; se persistir, veja a área correspondente |
 | "O serviço está temporariamente indisponível. Tente novamente em instantes." | Instabilidade passageira |
 | "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente." | Sua internet caiu ou a plataforma está fora do ar |
-| "O servidor demorou demais para responder. Tente novamente." | Tente de novo. Se o problema for ao gerar design com IA, aguarde antes de repetir |
+| "O servidor demorou demais para responder. Tente novamente." | Tente de novo. Se continuar, avise a operação |
 | "Ocorreu um erro inesperado. Tente novamente." | Erro não previsto. Se repetir, avise a operação |
 | "Não foi possível carregar esta página" (com o botão **Tentar novamente**) | Clique em **Tentar novamente** |
 | "Página não encontrada" | O endereço não existe ou o registro foi removido. Volte ao início |
@@ -51,15 +51,13 @@ description: Mensagens de erro reais do painel e o que fazer, problemas comuns p
 | "Uma das imagens ainda não foi enviada. Envie-a de novo antes de salvar." / "Uma das imagens não pertence a esta conta. Envie a imagem novamente." | Remova a imagem da lista e envie de novo |
 | "Falha de rede durante o envio" da imagem | Verifique a internet. Se persistir, pode ser uma configuração do servidor de imagens: avise a operação |
 
-### Aparência e IA
+### Aparência
 
 | Mensagem | O que fazer |
 | --- | --- |
-| "A IA de design não está disponível" | A operação precisa configurar a IA. Use o editor manual |
-| "Você atingiu o limite de sugestões por hora. Tente novamente em N minutos." | Espere o tempo indicado |
-| "A IA não conseguiu gerar um design agora. Tente novamente em instantes ou com outra descrição." | Tente de novo, com uma descrição diferente |
-| "Não foi possível ler o site de referência (redirecionamentos demais). Envie um print da página." | Envie um print como imagem de referência |
 | A pré-visualização fica em branco | Depende da configuração da instalação. Avise a operação. Veja [Aparência](/manual/aparencia/) |
+| Ao salvar origens numa loja com domínio personalizado | A janela "Remover os domínios personalizados?" pede confirmação: uma loja tem domínio próprio **ou** front externo. Confirme para remover os domínios e salvar, ou cancele e deixe as origens em branco |
+| Ao adicionar domínio: "Esta loja usa um front externo, então não pode ter domínio personalizado. Esvazie o endereço da loja (front externo) antes de adicionar um domínio." | Esvazie o «Endereço da loja (front externo)» na aba Aparência |
 
 ### Pedidos, envios e pagamentos
 
@@ -192,6 +190,10 @@ Gere outro no pedido, em **Gerar link de acompanhamento** (o anterior para de fu
 
 Confira se o cliente tem **e-mail cadastrado**, se o interruptor de avisos da loja está ligado, se o status do envio é **Postado**, **Em trânsito**, **Entregue** ou **Falhou** (os outros não geram e-mail) e se o e-mail não foi para o spam. Os avisos são enviados uma única vez, sem nova tentativa. Veja [Envios e rastreio](/manual/envios/#avisos-automáticos-por-e-mail).
 
+### O cliente não pagou e não recebeu o lembrete por WhatsApp.
+
+Confira se **«Lembrar o comprador por WhatsApp quando o pedido não for pago»** está ligado na loja, se o pedido ainda está **Aguardando pagamento**, tem link de pagamento válido e **telefone**, se a loja tem um **canal de WhatsApp conectado**, se não é um pedido de **teste** e se já passaram 2 horas do pedido (o segundo lembrete sai depois de 1 dia). Cada lembrete é enviado uma única vez, sem nova tentativa. Veja [Sua loja](/manual/loja/#lembrete-de-pagamento-por-whatsapp).
+
 ### Posso ter mais de uma loja?
 
 Sim, até o limite do plano. Cada loja tem catálogo publicado, aparência, domínios e credenciais de pagamento próprios, mas os produtos e clientes são da empresa.
@@ -202,7 +204,7 @@ Não. A loja funciona no endereço da plataforma, `ponteguai.com.br/slug`. O dom
 
 ### O meu domínio próprio parou de abrir a loja. O que houve?
 
-Se ele aparece como **Pendente** na aba **«Domínios»**, é por causa da mudança de hospedagem dos domínios próprios: os endereços de destino mudaram. Crie no seu DNS os registros que o painel mostra agora (substituindo o CNAME antigo) e clique em **«Verificar»**. Enquanto isso a loja abre em `ponteguai.com.br/slug`. Veja [Domínios](/manual/dominios/).
+Se ele aparece como **Pendente** na seção **«Domínio próprio»** da aba **Aparência**, é por causa da mudança de hospedagem dos domínios próprios: os endereços de destino mudaram. Crie no seu DNS os registros que o painel mostra agora (substituindo o CNAME antigo) e clique em **«Verificar»**. Enquanto isso a loja abre em `ponteguai.com.br/slug`. Veja [Domínios](/manual/dominios/).
 
 ### Posso excluir um cliente ou os dados dele?
 

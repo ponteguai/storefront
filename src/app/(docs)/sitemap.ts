@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/docs",
     "/manual",
     "/reference/public",
+    "/privacidade",
+    "/termos",
     ...loadDocs().map((doc) => docHref(doc.slug)),
     ...loadManual().map((doc) => manualHref(doc.slug)),
   ];

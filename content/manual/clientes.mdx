@@ -7,7 +7,7 @@ Em **«Clientes»** ficam as pessoas e empresas que compram de você. Todo pedid
 
 ## Quem pode fazer o quê
 
-Proprietário, Administrador e Operador cadastram e editam clientes. Suporte só consulta. Veja [Equipe](/manual/equipe/#o-que-cada-função-pode-fazer).
+Proprietário, Administrador e Operador cadastram e editam clientes. Suporte só consulta. Exportar e excluir os dados pessoais de um cliente (LGPD) é só do Proprietário e do Administrador, como descrito [mais abaixo](#privacidade-lgpd-exportar-e-excluir-dados-pessoais). Veja [Equipe](/manual/equipe/#o-que-cada-função-pode-fazer).
 
 ## Procurar clientes
 
@@ -38,7 +38,47 @@ Na loja online, todo comprador vê o preço de varejo (ou o preço específico d
 
 Na página do cliente, o cartão **Pedidos do cliente** lista os pedidos mais recentes dele. O link **Ver na lista de pedidos** (ou "Ver todos os N pedidos") abre a lista de pedidos já filtrada por esse cliente. O botão **«Novo pedido»** no topo leva ao formulário de pedido.
 
+## Privacidade (LGPD): exportar e excluir dados pessoais
+
+Quando um cliente (o titular dos dados) pede uma cópia dos dados dele ou que eles sejam apagados, a sua empresa atende por conta própria, na página do cliente, no cartão **«Privacidade (LGPD)»**. Só **Proprietário** e **Administrador** veem esse cartão: Operador e Suporte não. Veja [Equipe](/manual/equipe/#o-que-cada-função-pode-fazer).
+
+### Exportar dados
+
+Clique em **«Exportar dados»**. O navegador baixa o arquivo `dados-cliente-XXXXXXXX.json` (os 8 primeiros caracteres do código do cliente) com tudo o que a plataforma guarda sobre ele:
+
+- o cadastro (nome, telefone, e-mail e tipo);
+- os pedidos, com itens, endereço de entrega, observações, envios (contato, observações e linha do tempo), pagamentos e reembolsos;
+- os [pedidos sob consulta](/manual/pedidos-sob-consulta/) dele;
+- as conversas de WhatsApp com o número dele, mensagem por mensagem.
+
+O arquivo é preparado na hora, a cada clique. Ele **contém dados pessoais**: envie ao titular por um meio seguro e não deixe cópias soltas. Não há como exportar um cliente cujos dados já foram removidos.
+
+### Excluir dados pessoais
+
+1. Clique em **«Excluir dados pessoais»**. Leia o aviso: não há como desfazer.
+2. Digite o nome do cliente, **exatamente** como está no cadastro, em **«Digite o nome do cliente para confirmar»**.
+3. Clique em **«Excluir definitivamente»**.
+
+**O que fica**: os pedidos e os pagamentos continuam na empresa, **anonimizados**, por obrigação fiscal e legal. Os valores, os itens e as datas permanecem, mas nada mais identifica a pessoa.
+
+**O que é removido**:
+
+- o nome, o telefone e o e-mail: o cadastro passa a se chamar **«Cliente removido»** e não pode mais ser editado;
+- nos pedidos do cliente: o endereço de entrega, as observações, o contato e as observações dos envios (inclusive nos eventos manuais da linha do tempo) e o link de acompanhamento;
+- as conversas de WhatsApp com o número do cliente (todas as mensagens);
+- nos pedidos sob consulta (pedidos avulsos), o nome, o telefone e as observações.
+
+<Callout type="warning" title="Não dá para desfazer, e há limites">
+A exclusão é definitiva. Ela vale só para o que está no Ponteguai: dados que **terceiros** guardam, como o **Pagar.me** (pagamentos) e o próprio **WhatsApp**, não são afetados. Se o titular também quiser apagá-los lá, o pedido é feito a eles.
+</Callout>
+
+**Pedidos em andamento bloqueiam a exclusão.** Enquanto o cliente tiver um pedido aguardando pagamento, pago ou em envio, a plataforma recusa, porque ainda precisa do contato e do endereço para entregar. O painel avisa com **«Há pedidos em andamento»** quando já vê um deles; conclua ou cancele esses pedidos e tente de novo.
+
+Depois da exclusão, a página do cliente mostra o aviso **«Dados pessoais removidos»** (com a data), sem o formulário de edição e sem as ações de privacidade; os pedidos continuam listados. Na lista de clientes, ele aparece como **«Cliente removido»** com a etiqueta **«Dados removidos»** e deixa de aparecer na busca do formulário de novo pedido.
+
+As duas ações ficam em **«Atividade»**, como **«Dados pessoais do cliente exportados»** e **«Dados pessoais do cliente removidos (LGPD)»**, com quem fez e quando. O registro guarda só a contagem (quantos pedidos e conversas), nunca os dados em si ([Atividade](/manual/atividade/)).
+
 ## O que não existe (ainda)
 
-- **Exclusão de clientes** e **exportação/exclusão de dados pessoais** (LGPD) de um cliente não são autoatendimento hoje. Se um titular pedir a exclusão ou a cópia dos dados dele, fale com quem administra a plataforma. Já a exclusão da **empresa inteira** (com todos os clientes e pedidos) é feita pela plataforma a pedido da empresa. Veja [Segurança e privacidade](/manual/seguranca/).
+- Não há como apagar o **cadastro** de um cliente da lista: o pedido de exclusão de um titular é atendido com **«Excluir dados pessoais»**, e o cadastro fica como **«Cliente removido»**. Já a exclusão da **empresa inteira** (com todos os clientes e pedidos) é feita pela plataforma a pedido da empresa. Veja [Segurança e privacidade](/manual/seguranca/).
 - Não há campos de CPF/CNPJ nem endereços salvos no cliente: o endereço de entrega é informado em cada pedido.

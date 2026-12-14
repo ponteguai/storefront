@@ -7,8 +7,7 @@ A store's design is a **theme**: structured design tokens, not HTML or CSS. It i
 CSS variables and presets. `theme: null` means the owner has not chosen a design: use the default look and `primaryColor` as the accent.
 
 <Callout type="note" title="Why tokens">
-Unknown fields, values outside the allowed lists and markup in texts are rejected when the theme is saved, and text colors are corrected to WCAG AA. A model's output (see the
-[AI design studio](/docs/ai-design-studio/)) can therefore never inject markup or scripts into a storefront. Render every theme text as plain text.
+Unknown fields, values outside the allowed lists and markup in texts are rejected when the theme is saved, and text colors are corrected to WCAG AA. A theme can therefore never inject markup or scripts into a storefront, whoever or whatever wrote it. Render every theme text as plain text. An owner who wants more than a theme can build a [custom frontend with AI](/docs/custom-frontend/).
 </Callout>
 
 ## `StoreTheme`

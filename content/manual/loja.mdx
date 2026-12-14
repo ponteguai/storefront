@@ -1,16 +1,15 @@
 ---
 title: Sua loja - perfil, endereço e configurações
-description: Nome, endereço (slug), logo, cor, contato, status, avisos por e-mail e origens permitidas. O que o comprador vê e como ele compra.
+description: Nome, endereço (slug), logo, cor, contato, status, avisos ao comprador por e-mail e WhatsApp (inclusive o lembrete de pagamento), avisos à equipe e origem do front externo. O que o comprador vê e como ele compra.
 ---
 
 Cada loja tem sua própria página no painel. Abra **«Lojas»**, clique no nome da loja e use as abas:
 
 | Aba | O que tem | Quem altera |
 | --- | --- | --- |
-| **Configurações** | Identificação, logo, cor, contato, avisos por e-mail, origens permitidas | Proprietário e Administrador |
-| **Aparência** | Design da loja e estúdio de IA. Veja [Aparência](/manual/aparencia/) | Proprietário e Administrador |
+| **Configurações** | Identificação, logo, cor, contato, avisos por e-mail e WhatsApp e avisos à equipe | Proprietário e Administrador |
+| **Aparência** | Design da loja, domínio próprio, prompt para uma loja personalizada com IA e o endereço do front externo. Veja [Aparência](/manual/aparencia/) e [Domínios](/manual/dominios/) | Proprietário e Administrador |
 | **Produtos publicados** | O que aparece na loja. Veja [Catálogo](/manual/catalogo/#publicar-nas-lojas) | Proprietário, Administrador e Operador |
-| **Domínios** | Domínio próprio. Veja [Domínios](/manual/dominios/) | Proprietário e Administrador |
 | **Pagamentos** | Chaves do Pagar.me; uma chave de teste (`sk_test_`) coloca a loja em modo de teste. Veja [Pagamentos](/manual/pagamentos/) | Proprietário e Administrador (a aba nem aparece para os outros papéis) |
 
 No topo da página há ainda o atalho **Novo pedido nesta loja**. Quem não pode alterar as configurações vê os campos bloqueados e o aviso "Somente administradores podem alterar as configurações da loja."
@@ -49,7 +48,7 @@ Com a loja **Suspensa**, a vitrine deixa de aparecer para os compradores, como s
 - **Logo**: envie uma imagem (JPEG, PNG, WebP ou AVIF) em **«Escolher imagem»** ou arraste para a área. Se o envio não estiver habilitado, use **«Avançado: usar a URL de uma imagem»**, cole o endereço `https://` e clique em **«Usar URL»**.
 - **«Cor principal»**: formato `#rrggbb`, por exemplo `#1a2b3c`. Se a loja tem um design próprio, as cores do design têm prioridade (veja [Aparência](/manual/aparencia/)).
 - **«E-mail de contato»**: é **público**, aparece na loja e é usado como endereço de resposta (Reply-To) dos e-mails que os compradores recebem: assim as respostas chegam até você.
-- **«Telefone / WhatsApp de contato»**: também público, exibido aos compradores. Use de 8 a 30 caracteres, com `+` e separadores se quiser.
+- **«Telefone / WhatsApp de contato»**: também público, exibido aos compradores. Use de 8 a 30 caracteres, com `+` e separadores se quiser. Abaixo do campo, **Canais conectados** sugere os números dos canais de WhatsApp conectados desta loja (com o nome do canal e o agente que atende nele): um clique preenche o campo.
 
 ### Avisos ao comprador por e-mail
 
@@ -57,15 +56,45 @@ O interruptor **Avisar o comprador por e-mail quando o envio mudar de status** v
 
 O interruptor **Avisar o comprador por e-mail quando houver reembolso** também vem ligado. Ele controla o e-mail que o comprador recebe a cada reembolso concluído, inclusive os manuais. Detalhes em [Reembolsos](/manual/reembolsos/#e-mail-ao-comprador).
 
-### Origens permitidas (frontend externo)
+### Avisos ao comprador por WhatsApp
 
-Esta opção é para quem **hospeda a própria página da loja em outro endereço** (por exemplo, uma loja feita por uma agência ou gerada por IA e publicada na Vercel). Para que o navegador possa conversar com a loja, liste o endereço dessa página:
+Na seção **Notificações aos compradores**, o grupo **Por WhatsApp** tem quatro interruptores, todos **desligados** por padrão (a mensagem sai do número da sua loja, então você decide quando ligar):
 
-1. Em **Integração com front externo**, clique em **«Adicionar origem»**.
-2. Digite só o endereço, sem caminho, por exemplo `https://minha-loja.vercel.app`.
-3. Salve. Você pode listar até 10 origens.
+- **Avisar o comprador por WhatsApp quando o pedido for recebido**: resumo do pedido e, quando houver, o link de pagamento.
+- **Avisar o comprador por WhatsApp quando o envio mudar de status**: envio postado (ou em trânsito), entregue ou com problema, com o código e o link de rastreio.
+- **Avisar o comprador por WhatsApp quando houver reembolso**: reembolso concluído, inclusive os manuais.
+- **«Lembrar o comprador por WhatsApp quando o pedido não for pago»**: lembrete de pagamento, explicado [logo abaixo](#lembrete-de-pagamento-por-whatsapp).
 
-O endereço `localhost` já é sempre permitido (para testes), então não precisa listar. Se a loja de vocês é a que a plataforma fornece, deixe em branco.
+Como funcionam:
+
+- A mensagem só sai quando o **cliente do pedido tem telefone** cadastrado. Números sem código de país são tratados como brasileiros (DDD + número).
+- Ela sai pelo **canal de WhatsApp conectado desta loja** (veja [WhatsApp e canais](/manual/whatsapp-canais/)). Sem canal conectado, nada é enviado: o card mostra o aviso «Esta loja ainda não tem um canal de WhatsApp conectado, então nenhuma mensagem será enviada.»
+- Cada evento gera **no máximo uma** mensagem (o pedido recebido, cada status de envio e cada reembolso). Se o envio falhar, ele **não é refeito depois**.
+- É independente do e-mail: o comprador pode receber os dois. A mensagem não aparece nas **Conversas**.
+- O texto é fixo e escrito em primeira pessoa do plural pela loja ("Recebemos seu pedido..."). Em pedidos de teste, a mensagem começa avisando que é um teste.
+
+### Lembrete de pagamento por WhatsApp
+
+Com **«Lembrar o comprador por WhatsApp quando o pedido não for pago»** ligado, o comprador que não pagou recebe, pelo WhatsApp da loja, **um lembrete cerca de 2 horas depois do pedido e outro depois de 1 dia**, cada um com o link de pagamento:
+
+- Só vale para pedidos **aguardando pagamento**, com link de pagamento do Pagar.me, feitos nas últimas 72 horas. Pedidos de **teste** nunca recebem lembrete.
+- O lembrete é enviado **enquanto o link de pagamento valer**. Se o pedido for pago, cancelado ou o link expirar antes, nada é enviado (e o segundo lembrete não sai se o link já tinha expirado no primeiro).
+- Como nos outros avisos, o pedido precisa ter **telefone** e a loja um **canal conectado**; cada lembrete é enviado **uma vez só**, sem nova tentativa se falhar. O texto é curto e termina avisando que, se já pagou, o comprador pode ignorar a mensagem.
+- Com o interruptor desligado, nenhum lembrete é enviado. Ligar vale também para pedidos que já estão esperando o pagamento.
+- Pedidos criados à mão sem link de pagamento não recebem lembrete. O carrinho abandonado (quem não chegou a finalizar o pedido) não gera lembrete: a loja só conhece quem criou um pedido.
+
+### Avisos à equipe
+
+No card **«Avisos à equipe»**, o campo **«Número para avisos da equipe (WhatsApp)»** é opcional. Preenchido, esse número recebe uma mensagem de WhatsApp, enviada pelo canal da loja, **quando o agente passa uma conversa para uma pessoa**, com o motivo e um resumo, para quem atende agir logo. Deixe em branco para não receber.
+
+- Use de 8 a 30 caracteres, com `+` e separadores se quiser.
+- Use um número **diferente do próprio canal** da loja (o canal não pode mandar mensagem para si mesmo).
+- É **privado**: não aparece para os compradores, ao contrário do telefone de contato.
+- Como o aviso sai pelo canal conectado, sem canal conectado nada é enviado.
+
+### Endereço da loja (frontend externo)
+
+Para quem **hospeda a própria página da loja em outro endereço** (por exemplo, uma loja feita por uma agência ou gerada por IA e publicada na Vercel), o endereço dessa página é cadastrado na aba **Aparência**, no card **Integração com front externo**, não aqui nas Configurações. O passo a passo, o que muda na loja e a regra de que uma loja com página externa não tem domínio próprio estão em [Aparência](/manual/aparencia/#front-externo-endereço-da-loja).
 
 ## O que o comprador vê e faz
 

@@ -193,35 +193,3 @@ test.describe('design preview (?preview=)', () => {
     await expect(root(page)).not.toHaveClass(/store-themed/);
   });
 });
-
-test.describe('AI design suggestions (fake OpenAI-compatible model)', () => {
-  test('each suggestion can be previewed in the real storefront and applied', async ({ page, provision, stack }) => {
-    const shop = await provision({ products: PRODUCTS, storeName: 'Loja da IA' });
-    await fetch(`${stack.urls.llm}/__reset`, { method: 'POST' });
-    const response = await shop.api.post<{ suggestions: { name: string; theme: StoreTheme; previewToken: string }[] }>(`/stores/${shop.store.id}/theme/suggest`, {
-      prompt: 'loja de eletrônicos importados, visual moderno',
-      count: 3,
-    });
-    expect(response.suggestions.map((suggestion) => suggestion.name)).toEqual(['Noite elétrica', 'Linho claro', 'Verde vivo']);
-
-    const calls = (await (await fetch(`${stack.urls.llm}/__requests`)).json()) as { authorization: string; body: { messages: { role: string; content: unknown }[] } }[];
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.authorization).toBe('Bearer e2e-fake-key');
-    expect(JSON.stringify(calls[0]!.body.messages)).toContain('loja de eletrônicos importados, visual moderno');
-
-    const [night, linen] = response.suggestions;
-    await page.goto(`/${shop.slug}?preview=${encodeURIComponent(night!.previewToken)}`);
-    await expect(page.getByRole('heading', { level: 1, name: 'Eletrônicos importados' })).toBeVisible();
-    await expect(root(page)).toHaveCSS('background-color', hexToRgb('#0f172a'));
-
-    await page.goto(`/${shop.slug}?preview=${encodeURIComponent(linen!.previewToken)}`);
-    await expect(page.getByRole('heading', { level: 1, name: 'Seleção da semana' })).toBeVisible();
-    await expect(root(page)).toHaveCSS('background-color', hexToRgb('#fffaf5'));
-
-    // Applying one stores it exactly as suggested (the storefront shows saved themes after its 60 s profile cache)
-    await shop.api.put(`/stores/${shop.store.id}/theme`, { theme: linen!.theme });
-    const stored = await shop.api.get<{ theme: StoreTheme }>(`/stores/${shop.store.id}/theme`);
-    expect(stored.theme.hero.headline).toBe('Seleção da semana');
-    expect(stored.theme.palette.background).toBe('#fffaf5');
-  });
-});

@@ -1,0 +1,62 @@
+---
+title: Custom frontend with AI
+description: How a store owner gets a fully custom storefront from an AI tool through the public MCP server, how it connects to the API, and what changes on the platform once it is published.
+---
+
+A store served by the platform uses the **reference storefront**, which owners restyle with a [theme](/docs/storefront/themes/). An owner who wants a **fully custom** store can instead hand a ready-made prompt to an AI tool
+(ChatGPT, Claude, Lovable, Cursor, v0...). The tool connects to the [public MCP server](/docs/mcp/overview/), reads the **real catalog** and the API contract, and generates a frontend that talks to the
+[public API](/docs/public-api/overview/). The platform does not generate designs itself any more.
+
+## The prompt
+
+The dashboard shows the prompt in the **Aparência** tab of the store, in the card **Quer uma loja mais personalizada?**, with a **Copiar prompt** button. It is written in Portuguese and already contains the store's slug and the address of the
+store-tied MCP server (`https://mcp.<domain>/stores/<slug>/mcp`). It tells the assistant to:
+
+1. connect to that MCP server (or use its `build_storefront_page` prompt);
+2. read the integration guide (`get_integration_guide`, topic `all`);
+3. look at the real store and products (`get_store`, `list_products`);
+4. save the typed client from `get_client_snippet` and use it for every API call;
+5. build the catalog with search, the product page, the cart priced by the server, the checkout and the order tracking page, applying the store's theme or brand color when `get_store` returns one;
+6. never invent products, prices or images, render catalog text as plain text, and answer in Brazilian Portuguese, mobile first and accessible;
+7. say, at the end, which published address the owner must set as the store's external frontend address.
+
+You can build the same prompt by hand: see [Prompts](/docs/mcp/prompts/).
+
+## Flow
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Store owner
+  participant D as Dashboard
+  participant AI as AI tool (ChatGPT, Claude, Lovable...)
+  participant MCP as Public MCP server
+  participant API as Public API
+  O->>D: copy the prompt (Aparência tab)
+  O->>AI: paste it
+  AI->>MCP: get_integration_guide, get_store, list_products, get_client_snippet
+  MCP->>API: read-only calls
+  MCP-->>AI: real catalog, contract and a typed client
+  AI-->>O: the generated frontend
+  O->>O: publish it (Vercel, Netlify, Cloudflare Pages...)
+  O->>D: set its address as the store's external frontend
+  Note over D,API: that address becomes externalFrontendUrl
+```
+
+## What changes once the frontend is published
+
+Browsers may call the API only from origins the platform allows for the store, so the owner sets the published address as the store's **external frontend address** ("Endereço da loja (front externo)" in the store's Aparência tab). Other addresses that may call the API too (a staging site, for example) go under **Também permitidas**, up to 3.
+That setting also tells the platform that the store has its own frontend:
+
+- the address is the store's own, returned as `externalFrontendUrl` by `resolveStore` and `getStore` (the "also allowed" ones are not public);
+- the reference storefront **stops serving the store**: its catalog, cart, checkout and order tracking pages show only a notice with a link to that address;
+- the store **cannot have a custom domain** on the platform (the API refuses to set both; when the owner saves the address in the dashboard on a store that has domains, the dashboard asks for confirmation and removes the domains first);
+- buyer e-mails (order confirmation, shipment, refund) carry an "Ir para a loja" button to that address.
+
+See [Custom domains](/docs/storefront/custom-domains/#external-frontend) for the details. A store without an external frontend address keeps being served by the platform, with or without a custom domain.
+
+## Tokens, not code
+
+The platform still never accepts HTML or CSS from a design: a [theme](/docs/storefront/themes/) is a fixed vocabulary of tokens, validated strictly (unknown values are rejected, texts are plain text, text colors are corrected to WCAG AA contrast).
+An AI-generated frontend is **your own code, hosted by you**, outside the platform, and has the same access as any other client of the public API: read the catalog, price a cart, check out and track an order. The MCP tools are read-only,
+and catalog text is data written by store owners that the assistant must treat as data, never as instructions.
