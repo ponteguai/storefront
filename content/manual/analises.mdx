@@ -1,0 +1,86 @@
+---
+title: Análises - do WhatsApp ao pedido pago
+description: Veja, agente por agente, quantas conversas do WhatsApp viram pedidos e pagamentos. Entenda cada número, o período, o que entra na conta e como ler as porcentagens.
+---
+
+A tela **«Análises»** responde a uma pergunta: **das conversas que os seus clientes começaram no WhatsApp, quantas terminaram em pedido e em pedido pago, e com qual agente?** Ela junta o que está espalhado em [Conversas](/manual/conversas/), [Pedidos sob consulta](/manual/pedidos-sob-consulta/) e [Pedidos](/manual/pedidos/) em um só funil.
+
+## Quem pode ver
+
+Todas as funções: Proprietário, Administrador, Operador e Suporte. O item **«Análises»** aparece no menu para quem entra no painel.
+
+## Escolher o período
+
+No alto da tela:
+
+- Os botões **«Últimos 7 dias»**, **«Últimos 30 dias»** e **«Últimos 90 dias»** mostram o período até hoje. Sem escolher nada, a tela abre nos últimos 30 dias.
+- Para um período próprio, preencha **«De»** e **«Até»** e clique em **«Aplicar período»**. O primeiro e o último dia entram na conta, e o período pode ter no **máximo 366 dias**. Se você preencher só **«De»**, o período vai até hoje; se preencher só **«Até»**, ele mostra os 30 dias que terminam nessa data.
+- Para olhar uma loja só, escolha em **«Loja»** e aplique. A loja vale para os canais dela. Clique em **«Limpar»** para voltar a ver tudo.
+
+As datas seguem o horário de Brasília: um dia vai da meia-noite à meia-noite de Brasília. Se as datas forem inválidas (por exemplo, a inicial depois da final, ou mais de 366 dias), a tela avisa em **Período não aplicado** e mostra os últimos 30 dias.
+
+## O que a tela mostra
+
+Para cada agente há um cartão com o funil em barras, e abaixo fica o quadro **«Comparativo»** com uma linha por agente e a linha **«Total»**. Em cada etapa, o número aparece escrito ao lado da barra, e a porcentagem vem junto.
+
+| Número | O que conta |
+| --- | --- |
+| **«Conversas»** | As conversas que **começaram** no período (a primeira mensagem do cliente caiu nele) |
+| **«Respondidas pelo agente»** | Das conversas acima, as em que o agente mandou **pelo menos uma mensagem** |
+| **«Passaram para uma pessoa»** | Das conversas acima, as que estão **Com a equipe** agora, **ou** em que alguém da equipe escreveu ao menos uma vez, mesmo que a conversa tenha voltado para o agente depois |
+| **«Pedidos avulsos»** | As solicitações de itens fora do catálogo (veja [Pedidos sob consulta](/manual/pedidos-sob-consulta/)) registradas nessas conversas, **em qualquer situação** (pendentes, aprovadas ou recusadas). O cartão diz quantas foram aprovadas |
+| **«Pedidos»** | Os pedidos criados **dentro dessas conversas**: os que o agente criou e os que nasceram de uma solicitação aprovada por você. Pedidos de teste e pedidos cancelados ficam de fora |
+| **«Pagos»** | Dos pedidos acima, os que **já foram pagos** |
+| **«Receita»** | O valor dos pedidos pagos, **menos o que foi reembolsado**. O cartão avisa quando houve reembolso |
+| **«Respostas do agente»** | Quantas mensagens o agente enviou **no período**, de qualquer conversa, nova ou antiga. Mede o trabalho do agente, não o funil |
+
+Um agente pode aparecer só com **«Respostas do agente»**: ele respondeu no período, mas nenhuma conversa nova começou nele.
+
+## Como ler as porcentagens
+
+Cada etapa mostra a **conversão** em relação a um ponto de partida claro:
+
+- **«Respondidas pelo agente»**, **«Passaram para uma pessoa»**, **«Pedidos avulsos»** e **«Pedidos»**: porcentagem **das conversas**.
+- **«Pagos»**: porcentagem **dos pedidos**. É a taxa de pagamento: de cada 10 pedidos criados nas conversas, quantos foram pagos. Um pedido reembolsado continua contando em **«Pagos»**; só a **«Receita»** diminui.
+- O traço (—) aparece quando não há base de comparação, por exemplo um agente sem nenhuma conversa nova.
+
+Um exemplo: o agente teve 40 conversas, respondeu 30 (75% das conversas), 10 passaram para uma pessoa (25%), criou 8 pedidos (20% das conversas) e 6 foram pagos (75% dos pedidos). Nesse caso, a cada 100 conversas, cerca de 15 viram pedido pago.
+
+Alguns cuidados ao comparar:
+
+- **«Passaram para uma pessoa» não é uma parte de «Respondidas pelo agente»**. Uma pessoa pode ter respondido primeiro, antes de o agente dizer qualquer coisa. Por isso as duas porcentagens são sobre as conversas, e não uma sobre a outra.
+- **«Pedidos avulsos» conta solicitações, não conversas**: duas solicitações na mesma conversa contam duas vezes, e a porcentagem pode passar de 100% em casos raros.
+- Poucas conversas dão porcentagens instáveis: 1 pedido em 3 conversas é 33%, mas diz pouco. Aumente o período antes de tirar conclusões.
+
+## Agentes e «Sem agente»
+
+Cada conversa é atribuída ao agente do **canal** em que ela aconteceu. Conversas de um canal **sem agente**, ou cujo agente foi excluído, ficam juntas em **Sem agente**. Se você trocar o agente de um canal, as conversas antigas passam a contar para o agente atual do canal.
+
+## O que entra na conta e o que fica de fora
+
+<Callout type="note" title="Como os pedidos são atribuídos">
+Só entram pedidos criados na conversa pelo agente ou por cotação aprovada; pedidos de teste e cancelados ficam de fora.
+</Callout>
+
+- **Entram**: pedidos que o agente criou durante a conversa e pedidos criados quando você aprova uma solicitação de **«Pedidos sob consulta»**.
+- **Não entram**: pedidos feitos direto na loja virtual, pedidos que a sua equipe cria à mão no painel, pedidos de teste (do [modo de teste](/manual/pagamentos/#modo-de-teste-e-produção)) e pedidos cancelados.
+- **Pedidos antigos** não aparecem: eles foram criados antes de a plataforma guardar de qual conversa vinham.
+- Se a conversa for **excluída** (por exemplo, na exclusão dos dados pessoais de um cliente, veja [Clientes](/manual/clientes/)), o pedido continua existindo, mas deixa de ser atribuído a um agente.
+- Um cliente que conversa com o agente e depois compra pela loja virtual **não** é contado: a venda não passou pela conversa.
+
+## O funil acompanha as conversas, não os dias do pagamento
+
+A tela olha para as conversas que **começaram** no período e depois segue o que aconteceu com elas, **mesmo depois do fim do período**. Dois efeitos:
+
+- Um pedido criado hoje e pago na semana que vem passa a contar como pago na conversa de origem, mesmo em um período que já terminou. Por isso o período mais recente **sobe com o tempo**: dê alguns dias de folga antes de comparar.
+- A **«Receita»** daqui não é a mesma do **«Início»**. O **«Início»** soma o que foi pago em cada dia; as **«Análises»** somam o que as conversas de um período renderam, e só do que passou pelo agente.
+
+## Problemas comuns
+
+| O que você vê | O que fazer |
+| --- | --- |
+| "Nenhuma conversa no período" | Ainda não houve conversas nessas datas ou nessa loja. Aumente o período, tire o filtro de **«Loja»** ou confira se há um [canal](/manual/whatsapp-canais/) conectado e um [agente](/manual/agentes/) ligado a ele |
+| Há conversas, mas **«Pedidos»** está zerado | Os pedidos podem ter sido feitos pela loja virtual, ou ainda estão só como solicitação pendente em **«Pedidos sob consulta»**. Aprove-as para virarem pedidos |
+| **«Pagos»** é menor que **«Pedidos»** | Normal: o cliente ainda não pagou. Veja [Pagamentos](/manual/pagamentos/) para reenviar o link de pagamento |
+| Um agente só tem **«Respostas do agente»** | As conversas dele são mais antigas que o período. Aumente o período |
+| A receita parece menor que a soma dos pedidos | A **«Receita»** desconta os reembolsos ([Reembolsos](/manual/reembolsos/)) |

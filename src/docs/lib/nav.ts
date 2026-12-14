@@ -25,7 +25,7 @@ export const MANUAL_NAV: NavSection[] = [
   { title: "Comece por aqui", pages: ["primeiros-passos", "glossario"] },
   { title: "Vender", pages: ["catalogo", "loja", "aparencia", "pagamentos"] },
   { title: "Pedidos e clientes", pages: ["pedidos", "envios", "reembolsos", "clientes", "pedidos-sob-consulta"] },
-  { title: "WhatsApp e IA", pages: ["whatsapp-canais", "agentes", "conversas", "acesso-por-ia"] },
+  { title: "WhatsApp e IA", pages: ["whatsapp-canais", "agentes", "conversas", "analises", "acesso-por-ia"] },
   { title: "Domínio e equipe", pages: ["dominios", "equipe", "atividade", "assinatura", "conta-suspensa"] },
   { title: "Cuidados e ajuda", pages: ["seguranca", "checklist-de-lancamento", "problemas-e-faq"] },
 ];

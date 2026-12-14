@@ -17,14 +17,27 @@ Proprietário, Administrador e Operador aprovam ou recusam. Os demais veem a men
 2. O agente registra a solicitação (itens, quantidades e observações) e responde ao cliente, em primeira pessoa, que anotou o pedido e que ele deve aguardar que o agente retorna com a cotação. Ele não fala em "equipe" e não informa preço nem prazo.
 3. O número ao lado de **«Pedidos sob consulta»** no menu e o cartão **Pedidos sob consulta pendentes** do **«Início»** mostram quantas aguardam você.
 4. Você define o preço e aprova (ou recusa).
-5. Ao aprovar, o painel cria o pedido, que fica **Aguardando pagamento**. Gere o link de pagamento e envie ao cliente (veja [Pedidos](/manual/pedidos/#link-de-pagamento)).
+5. Ao aprovar, o painel cria o pedido, que fica **Aguardando pagamento**. Por padrão, a plataforma já **envia a cotação ao cliente pelo WhatsApp**, na mesma conversa, com os itens, o total e o link de pagamento (veja abaixo).
 
 ## Como aprovar
 
 1. Abra **«Pedidos sob consulta»**. A aba **Pendentes** é a primeira.
 2. Cada cartão mostra o contato (nome ou telefone), a loja, quando foi pedido e as observações. **Ver conversa** abre o atendimento para você conferir o que foi combinado.
 3. Em **Preço unitário de cada item**, digite o valor de cada item em reais (por exemplo `149,90`). Abaixo de cada campo aparece a quantidade e o subtotal, e embaixo, o **Total do pedido**.
-4. Clique em **«Aprovar e criar pedido»**. O pedido é criado e a página dele abre.
+4. Deixe marcada a opção **«Enviar a cotação ao cliente por WhatsApp»** (ela vem marcada) ou desmarque se preferir falar com o cliente por conta própria.
+5. Clique em **«Aprovar e criar pedido»**. O pedido é criado e a página dele abre.
+
+### O que o cliente recebe
+
+A mensagem sai pelo canal de WhatsApp da loja, com o nome do cliente, cada item com quantidade e preço, o total e, se a loja tem o [Pagar.me](/manual/pagamentos/) configurado, o **link de pagamento**. Ela também fica registrada na conversa, e o agente a vê quando o cliente responder. Sem o Pagar.me, a mensagem pede que o cliente responda para combinar o pagamento.
+
+Depois de aprovar, o painel avisa o resultado:
+
+- **Enviada:** o cliente recebeu a cotação.
+- **Sem canal conectado:** o pedido foi criado, mas a loja não tem um canal de WhatsApp conectado. Avise o cliente por outro meio.
+- **Falha no envio:** o pedido foi criado, mas a mensagem não saiu. Avise o cliente pela conversa ou gere o link na página do pedido.
+
+O pedido criado guarda a conversa de origem e aparece nas [Análises](/manual/analises/) como pedido sob consulta.
 
 <Callout type="warning" title="Preço zero não vai para o link de pagamento">
 Itens com preço zero não podem ser cobrados por link de pagamento. Se for o caso, deixe o preço certo ou marque o pedido como pago manualmente depois.

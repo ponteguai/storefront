@@ -39,6 +39,7 @@ describe("manual: pages and navigation", () => {
         "whatsapp-canais",
         "agentes",
         "conversas",
+        "analises",
         "dominios",
         "equipe",
         "assinatura",
@@ -152,5 +153,6 @@ describe("manual: search", () => {
     expect(search("rastreio")[0]?.url).toMatch(/^\/manual\//);
     expect(search("taxa sobre faturamento").some((hit) => hit.url.startsWith("/manual/assinatura"))).toBe(true);
     expect(search("devolver ao agente").some((hit) => hit.url.startsWith("/manual/conversas"))).toBe(true);
+    expect(search("conversas que viram pedido pago").some((hit) => hit.url.startsWith("/manual/analises"))).toBe(true);
   });
 });
