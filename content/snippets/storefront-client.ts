@@ -52,10 +52,25 @@ export interface StoreProfile {
   /** The store has its own frontend (its main address): do not render the store, point visitors to this address. */
   externalFrontendUrl: string | null;
   theme: StoreTheme | null;
+  /** Home banners showing now, in display order (zero to six): show them before the products. Each is a picture for wide screens and an optional one for phones, with optional text and button over it, and an optional link (an https address, or a page of the store such as "/perfumes"). */
+  banners: StoreBanner[];
   /** The store's payment gateway uses a sandbox key: orders placed now are TEST orders. Show a notice and do not index the store. */
   testMode: boolean;
   /** False: the store has no payment gateway. Label the button "Fazer pedido" and never offer a payment link. Older APIs omit it: treat missing as true. */
   onlinePayments: boolean;
+}
+
+export interface StoreBanner {
+  id: string;
+  imageUrl: string;
+  mobileImageUrl: string | null;
+  alt: string;
+  title: string | null;
+  text: string | null;
+  ctaLabel: string | null;
+  link: string | null;
+  tone: "dark" | "light";
+  position: "left" | "right";
 }
 
 export interface Product {
@@ -148,6 +163,21 @@ export interface RefundSummary {
   status: "pending" | "partial" | "full";
   refundedCents: number;
   pendingCents: number;
+}
+
+export interface ReviewRequest {
+  /** Stars, a whole number from 1 to 5 */
+  rating: number;
+  /** Plain text up to 1000 characters; blank or null means no comment */
+  comment?: string | null;
+}
+
+export interface ReviewForm {
+  store: { name: string; slug: string };
+  reference: string;
+  /** False until something was delivered (and always for a cancelled order) */
+  canReview: boolean;
+  review: { rating: number; comment: string | null; updatedAt: string } | null;
 }
 
 export interface PublicOrder {
@@ -309,6 +339,25 @@ export function createStorefrontClient({ baseUrl, slug, fetch: fetchImpl }: Stor
         body: options,
       });
       return data.checkoutUrl;
+    },
+
+    /** Whether the order can be rated yet (it was delivered) and what the buyer already said. */
+    async getOrderReview(token: string): Promise<ReviewForm> {
+      return (await request<ReviewForm>(`/v1/public/orders/${encodeURIComponent(token)}/review`)).data;
+    },
+
+    /** Rates the order, or replaces the earlier review (one per order). 422: not delivered yet. */
+    async rateOrder(token: string, input: ReviewRequest): Promise<ReviewForm> {
+      return (await request<ReviewForm>(`/v1/public/orders/${encodeURIComponent(token)}/review`, { method: "POST", body: input })).data;
+    },
+
+    /** The same, from the code of the review link the store sends after delivery: `<store address>/avaliar/<code>`. */
+    async getReviewByCode(code: string): Promise<ReviewForm> {
+      return (await request<ReviewForm>(`/v1/public/reviews/${encodeURIComponent(code)}`)).data;
+    },
+
+    async rateByCode(code: string, input: ReviewRequest): Promise<ReviewForm> {
+      return (await request<ReviewForm>(`/v1/public/reviews/${encodeURIComponent(code)}`, { method: "POST", body: input })).data;
     },
   };
 }

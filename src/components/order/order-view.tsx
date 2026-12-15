@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, CircleAlert, Loader2, PackageOpen, RefreshCw } from "lucide-react";
 import { RefundBanner } from "./refund-banner";
+import { ReviewForm } from "./review-form";
 import { Shipments } from "./shipments";
 import { Button, buttonClass } from "@/components/ui/button";
 import { useStore, getBrowserApi } from "@/components/store/store-provider";
 import { TestOrderBanner } from "@/components/store/test-mode";
 import { isApiError } from "@/lib/api/client";
 import { describeApiError } from "@/lib/api/messages";
-import type { PublicOrder } from "@/lib/api/schemas";
+import type { PublicOrder, ReviewFormData } from "@/lib/api/schemas";
 import { formatBRL, formatDateTime } from "@/lib/format/money";
 import { formatCep } from "@/lib/checkout/address";
 import {
@@ -165,6 +166,19 @@ export function OrderView({ token, notice }: { token: string; notice: OrderNotic
   const { href } = useStore();
   const [state, setState] = useState<State>({ status: "loading" });
   const [refreshing, setRefreshing] = useState(false);
+  const [reviewForm, setReviewForm] = useState<ReviewFormData | null>(null);
+  // The review is an extra: the page works when it cannot be read, and it is read again when a shipment changes
+  const shipmentsKey = state.status === "ready" ? state.order.shipments.map((shipment) => shipment.status).join(",") : null;
+
+  useEffect(() => {
+    if (shipmentsKey === null) return;
+    const controller = new AbortController();
+    getBrowserApi()
+      .getOrderReview(token, { signal: controller.signal })
+      .then(setReviewForm)
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [token, shipmentsKey]);
 
   const load = useCallback(async (signal?: AbortSignal): Promise<State | null> => {
     try {
@@ -274,6 +288,15 @@ export function OrderView({ token, notice }: { token: string; notice: OrderNotic
       <DeliveryInfo address={order.shippingAddress} />
 
       <Shipments shipments={order.shipments} />
+
+      {reviewForm && (reviewForm.canReview || reviewForm.review) ? (
+        <section aria-labelledby="avaliacao" className="rounded-xl border border-gray-200 bg-white p-4">
+          <h2 id="avaliacao" className="mb-3 text-lg font-semibold text-gray-950">
+            Avaliação
+          </h2>
+          <ReviewForm key={reviewForm.review?.updatedAt ?? "new"} form={reviewForm} save={(input) => getBrowserApi().rateOrder(token, input)} />
+        </section>
+      ) : null}
 
       <section aria-labelledby="itens" className="rounded-xl border border-gray-200 bg-white p-4">
         <h2 id="itens" className="text-lg font-semibold text-gray-950">

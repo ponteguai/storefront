@@ -27,6 +27,63 @@ export function httpUrlOrNull(value: string | null | undefined): string | null {
 
 const hexOrNull = (value: string | null | undefined): string | null => (value && HEX_RE.test(value) ? value.toLowerCase() : null);
 
+/** A page of the store (`/perfumes`): one slash then URL-safe characters, never protocol-relative or with a scheme. */
+const INTERNAL_PATH_RE = /^\/(?!\/)[A-Za-z0-9\-._~!$&'()*+,;=:@%/?#[\]]*$/;
+
+/** A banner link: an https address (opens in a new tab) or a page of the store; anything else (`javascript:`, `http:`) is dropped. */
+export function bannerLinkOrNull(value: string | null | undefined): { href: string; external: boolean } | null {
+  if (!value) return null;
+  if (value.startsWith("/")) return INTERNAL_PATH_RE.test(value) ? { href: value, external: false } : null;
+  const href = httpsUrlOrNull(value);
+  return href ? { href, external: true } : null;
+}
+
+const textOrNull = (value: unknown, max: number): string | null => (typeof value === "string" && value.trim() !== "" ? value.trim().slice(0, max) : null);
+
+export interface StoreBanner {
+  id: string;
+  imageUrl: string;
+  mobileImageUrl: string | null;
+  alt: string;
+  title: string | null;
+  text: string | null;
+  ctaLabel: string | null;
+  /** Null: not clickable. `external`: an https address, to open in a new tab. */
+  link: { href: string; external: boolean } | null;
+  tone: "dark" | "light";
+  position: "left" | "right";
+}
+
+const MAX_BANNERS = 6;
+
+/** Banners are tenant content: each one is checked on its own, and a broken one is dropped instead of breaking the page. Older APIs have none. */
+export function parseBanners(value: unknown): StoreBanner[] {
+  if (!Array.isArray(value)) return [];
+  const banners: StoreBanner[] = [];
+  for (const raw of value.slice(0, MAX_BANNERS)) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const item = raw as Record<string, unknown>;
+    const imageUrl = httpsUrlOrNull(typeof item.imageUrl === "string" ? item.imageUrl : null);
+    const alt = textOrNull(item.alt, 200);
+    if (imageUrl === null || alt === null) continue;
+    const link = bannerLinkOrNull(typeof item.link === "string" ? item.link : null);
+    banners.push({
+      id: textOrNull(item.id, 64) ?? `banner-${banners.length}`,
+      imageUrl,
+      mobileImageUrl: httpsUrlOrNull(typeof item.mobileImageUrl === "string" ? item.mobileImageUrl : null),
+      alt,
+      title: textOrNull(item.title, 80),
+      text: textOrNull(item.text, 200),
+      // A button needs somewhere to go
+      ctaLabel: link ? textOrNull(item.ctaLabel, 40) : null,
+      link,
+      tone: item.tone === "light" ? "light" : "dark",
+      position: item.position === "left" ? "left" : "right",
+    });
+  }
+  return banners;
+}
+
 const nullableString = z
   .string()
   .nullish()
@@ -60,6 +117,8 @@ export const storeProfileSchema = z.object({
   redirectToSlug: nullableString,
   /** null = the default look derived from `primaryColor`; an unusable theme is also null. */
   theme: z.unknown().optional().transform((value) => parseStoreTheme(value)),
+  /** Banners of the home page, in order; only the ones that are showing now. Older APIs: none. The profile is cached for a short time. */
+  banners: z.unknown().optional().transform((value) => parseBanners(value)),
   /** The store's gateway uses a sandbox key: orders placed now are test orders. The profile is cached up to 60 s. */
   testMode: flag,
   /** The store has a payment gateway. False: orders are placed without paying and the store arranges the payment. */
@@ -205,6 +264,22 @@ export type PublicOrder = z.infer<typeof publicOrderSchema>;
 export type ShipmentEvent = z.infer<typeof shipmentEventSchema>;
 
 export const paymentLinkSchema = z.object({ checkoutUrl: nullableString.transform(httpUrlOrNull) });
+
+/** `GET /v1/public/orders/{token}/review` and `/v1/public/reviews/{code}`: who the buyer rates and what they already said. */
+export const reviewFormSchema = z.object({
+  store: z.object({ name: z.string(), slug: z.string() }),
+  reference: z.string(),
+  canReview: z.boolean(),
+  review: z
+    .object({
+      rating: z.number().int().min(1).max(5),
+      comment: nullableString,
+      updatedAt: z.string(),
+    })
+    .nullish()
+    .transform((value) => value ?? null),
+});
+export type ReviewFormData = z.infer<typeof reviewFormSchema>;
 
 /** `GET /v1/public/postal-codes/{postalCode}`: prefill for the address form. Blank strings count as missing. */
 export const postalCodeAddressSchema = z.object({

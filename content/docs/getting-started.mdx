@@ -41,6 +41,7 @@ The response carries what a header and footer need (name, logo, brand color, con
   "redirectToSlug": null,
   "externalFrontendUrl": null,
   "theme": null,
+  "banners": [],
   "testMode": false,
   "onlinePayments": true
 }
@@ -48,6 +49,7 @@ The response carries what a header and footer need (name, logo, brand color, con
 
 A `404` means the slug is unknown or the store is not active. If `redirectToSlug` is set, the slug was renamed: use the new one.
 If `externalFrontendUrl` is set, the store has its own frontend: do not render the store, point visitors to that address ([Custom domains](/docs/storefront/custom-domains/#external-frontend)).
+`banners` are the owner's home-page banners that are showing now (switched on and inside their schedule), in display order. Show them before the products, for example as a carousel: use `imageUrl` on wide screens and `mobileImageUrl` on phones when it is not `null`. A banner with a `title` has its text and button (`ctaLabel`) drawn over the picture (`tone` says whether the picture is dark or light, `position` which side the text sits on); without a `title` the picture already carries its text, so make the whole banner the link and name it with `alt`. `link` is optional: an https address (open it in a new tab) or a page of the store such as `/perfumes`.
 `testMode: true` means the store's payment gateway uses a sandbox key: orders placed now are **test orders** and no real payment happens.
 Show a visible notice and do not let search engines index the store ([Test mode](/docs/concepts/#test-mode)). The profile is cached for up to 60 seconds.
 `onlinePayments: false` means the store has no payment gateway: orders are placed without paying and the store arranges the payment ([Stores without online payment](/docs/public-api/checkout-flow/#stores-without-online-payment)).

@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-14
+
+Needs API 0.7.0 for the review routes.
+
+### Added
+
+- **Order review.** The tracking page (`/s/<slug>/pedido/<token>`) has an "Avaliação" section once the order is delivered: 1 to 5 stars (accessible radio group) and an optional comment, and the buyer can change it. The new page `/s/<slug>/avaliar/<code>` (not indexed, no referrer) is where the review request link opens. The API client has `getOrderReview`, `rateOrder`, `getReviewByCode` and `rateByCode`.
+- Docs: the public API guide "Order reviews", the OpenAPI specs synced from API 0.7.0, the generated client snippet and the MCP guide, and the manual page "Avaliações".
+
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- **Home banners in the Ponteguai storefront.** A store's home page shows its banners (API 0.6.0, `banners` on the public profile) as a carousel above the hero: scroll-snap with arrows, dots, autoplay that pauses on hover, focus, a hidden tab, the pause button and `prefers-reduced-motion`. The wide picture is used from 768 px and the phone picture below it; a banner with a title draws its text and button over the picture, a picture that carries its own text is a link named by its description, and a link without a button label makes the whole banner the link. Links are an https address (new tab) or a page of the store (prefixed with the slug in path mode). Every banner is checked on the way in: an insecure picture, a missing description or an unsafe link drops that banner, not the page. Older APIs have none.
+- The manual's "Aparência" chapter explains the banners; the OpenAPI specs are synced from API 0.6.0 and the MCP guides mention the field.
+
 ## [0.2.0] - 2026-12-12
 
 ### Changed

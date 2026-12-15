@@ -1,0 +1,54 @@
+---
+title: Order reviews
+description: Let buyers rate a delivered order - from the tracking page or from the review link the store sends - and how to build both pages.
+---
+
+After an order is delivered the buyer can rate it: 1 to 5 stars and an optional comment, **one review per order** (rating again replaces what they said). The store owner reads the reviews in the dashboard. Nothing is shown publicly, so there is no review list in this API.
+
+There are two ways in, and both end in the same form:
+
+- the **tracking page**, which already has the order token: add a section to it;
+- the **review link** the store sends by e-mail and WhatsApp a day after the delivery (and a reminder a few days later, if the buyer did not answer): `<store address>/avaliar/<code>`. Build that route in your storefront. The `code` is the order id, a dot and a signature, so the page needs neither the token nor a login.
+
+<Endpoint id="getOrderReview" />
+
+```bash
+curl https://api.example.com/v1/public/orders/k3Jq8vZ0mR2xN7bYtP5wL9cHdA4sUeG1fXoV6iKnTzE/review
+```
+
+```json schema=ReviewForm
+{
+  "store": { "name": "Minha Loja", "slug": "minha-loja" },
+  "reference": "A1B2C3D4",
+  "canReview": true,
+  "review": null
+}
+```
+
+`canReview` is `false` until something was delivered, and always for a cancelled order: show "you can rate after the delivery" instead of the form. When `review` is set, show what the buyer said and offer to change it.
+
+<Endpoint id="rateOrder" />
+
+```bash
+curl -X POST https://api.example.com/v1/public/orders/k3Jq8vZ0mR2xN7bYtP5wL9cHdA4sUeG1fXoV6iKnTzE/review \
+  -H 'Content-Type: application/json' \
+  -d '{ "rating": 5, "comment": "Chegou rápido e bem embalado." }'
+```
+
+```json schema=ReviewRequest
+{ "rating": 5, "comment": "Chegou rápido e bem embalado." }
+```
+
+The answer is the updated form. `rating` must be a whole number from 1 to 5 and `comment` is plain text of up to 1000 characters (blank means no comment); anything else is a `400`. Before the delivery the answer is `422`. Show the comment as text: never as HTML.
+
+## The review link
+
+<Endpoint id="getReviewByCode" />
+
+<Endpoint id="rateByCode" />
+
+Same shapes as above, addressed by the code from the link. A code that was not issued by the platform (or was changed) is a `404`. The page is private to the buyer: do not index it, send no referrer, and do not cache it.
+
+## What the store sends
+
+The store opts in per channel in the dashboard (e-mail is on by default, WhatsApp is off): one message a day after the delivery and one reminder, four days after the delivery, only if the buyer has not rated. Test orders, cancelled orders and buyers whose data was erased get nothing. The link points to the store's own frontend (`externalFrontendUrl`), its custom domain, or the platform address, in that order.
