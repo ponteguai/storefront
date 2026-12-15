@@ -9,6 +9,7 @@ import {
   productSchema,
   publicOrderSchema,
   quoteSchema,
+  reviewFormSchema,
   storeProfileSchema,
   themePreviewSchema,
   type CartLineInput,
@@ -18,6 +19,7 @@ import {
   type Product,
   type PublicOrder,
   type Quote,
+  type ReviewFormData,
   type StoreProfile,
 } from "./schemas";
 
@@ -204,6 +206,21 @@ export function createApiClient(options: ApiClientOptions) {
 
     getOrder: (token: string, call?: CallOptions): Promise<PublicOrder> =>
       request({ path: `/v1/public/orders/${encodeURIComponent(token)}`, schema: publicOrderSchema, options: call }),
+
+    /** Whether the order can be rated yet, and what the buyer already said (from the tracking token). */
+    getOrderReview: (token: string, call?: CallOptions): Promise<ReviewFormData> =>
+      request({ path: `/v1/public/orders/${encodeURIComponent(token)}/review`, schema: reviewFormSchema, options: call }),
+
+    /** Rates an order (or replaces the earlier review). 422: not delivered yet. */
+    rateOrder: (token: string, input: { rating: number; comment: string | null }, call?: CallOptions): Promise<ReviewFormData> =>
+      request({ method: "POST", path: `/v1/public/orders/${encodeURIComponent(token)}/review`, body: input, schema: reviewFormSchema, options: call }),
+
+    /** The same, from the code of a review link (`<store>/avaliar/<code>`). */
+    getReviewByCode: (code: string, call?: CallOptions): Promise<ReviewFormData> =>
+      request({ path: `/v1/public/reviews/${encodeURIComponent(code)}`, schema: reviewFormSchema, options: call }),
+
+    rateByCode: (code: string, input: { rating: number; comment: string | null }, call?: CallOptions): Promise<ReviewFormData> =>
+      request({ method: "POST", path: `/v1/public/reviews/${encodeURIComponent(code)}`, body: input, schema: reviewFormSchema, options: call }),
 
     /** Street, neighborhood, city and UF of a CEP (8 digits, hyphen optional). 404: unknown CEP; 503: CEP databases down. */
     lookupPostalCode: (postalCode: string, call?: CallOptions): Promise<PostalCodeAddress> =>

@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-14
+
+Needs API 0.7.0 for the review routes.
+
+### Added
+
+- **Order review.** The tracking page (`/s/<slug>/pedido/<token>`) has an "Avaliação" section once the order is delivered: 1 to 5 stars (accessible radio group) and an optional comment, and the buyer can change it. The new page `/s/<slug>/avaliar/<code>` (not indexed, no referrer) is where the review request link opens. The API client has `getOrderReview`, `rateOrder`, `getReviewByCode` and `rateByCode`.
+- Docs: the public API guide "Order reviews", the OpenAPI specs synced from API 0.7.0, the generated client snippet and the MCP guide, and the manual page "Avaliações".
+
 ## [0.3.0] - 2026-12-14
 
 ### Added

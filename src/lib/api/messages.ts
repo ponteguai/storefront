@@ -1,6 +1,6 @@
 import { isApiError } from "./client";
 
-export type ErrorContext = "quote" | "checkout" | "order" | "payment" | "catalog";
+export type ErrorContext = "quote" | "checkout" | "order" | "payment" | "catalog" | "review";
 
 function waitText(seconds: number | null): string {
   if (!seconds || seconds < 1) return "alguns instantes";
@@ -22,13 +22,15 @@ export function describeApiError(error: unknown, context: ErrorContext): string 
     return `Muitas tentativas em pouco tempo. Aguarde ${waitText(error.retryAfterSeconds)} e tente de novo.`;
   }
   if (error.status === 404) {
-    return context === "order" || context === "payment" ? "Pedido não encontrado." : "Não encontramos o que você procura.";
+    return context === "order" || context === "payment" || context === "review" ? "Pedido não encontrado." : "Não encontramos o que você procura.";
   }
   if (error.status === 400) {
+    if (context === "review") return "Escolha de 1 a 5 estrelas. O comentário pode ter até 1000 caracteres.";
     if (context === "checkout") return "Não foi possível finalizar o pedido. Confira seus dados e os itens do carrinho.";
     if (context === "quote") return "Alguns itens do carrinho não estão mais disponíveis.";
     return "Requisição inválida.";
   }
+  if (error.status === 422 && context === "review") return "Você poderá avaliar o pedido depois que ele for entregue.";
   if (error.status === 422 && context === "payment") {
     return "Este pedido não está aguardando pagamento ou a loja ainda não aceita pagamento online. Fale com a loja.";
   }

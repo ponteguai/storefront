@@ -265,6 +265,22 @@ export type ShipmentEvent = z.infer<typeof shipmentEventSchema>;
 
 export const paymentLinkSchema = z.object({ checkoutUrl: nullableString.transform(httpUrlOrNull) });
 
+/** `GET /v1/public/orders/{token}/review` and `/v1/public/reviews/{code}`: who the buyer rates and what they already said. */
+export const reviewFormSchema = z.object({
+  store: z.object({ name: z.string(), slug: z.string() }),
+  reference: z.string(),
+  canReview: z.boolean(),
+  review: z
+    .object({
+      rating: z.number().int().min(1).max(5),
+      comment: nullableString,
+      updatedAt: z.string(),
+    })
+    .nullish()
+    .transform((value) => value ?? null),
+});
+export type ReviewFormData = z.infer<typeof reviewFormSchema>;
+
 /** `GET /v1/public/postal-codes/{postalCode}`: prefill for the address form. Blank strings count as missing. */
 export const postalCodeAddressSchema = z.object({
   postalCode: z.string(),
